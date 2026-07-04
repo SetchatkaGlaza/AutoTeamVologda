@@ -12,6 +12,7 @@ const {
   handleUncaughtException,
   handleUnhandledRejection 
 } = require('./middlewares/errorHandler');
+const { checkSessionExpiry, addUserInfoToLocals } = require('./middlewares/auth');
 
 // Импортируем роутеры
 const publicRoutes = require('./routes/public');
@@ -37,6 +38,65 @@ app.use((req, res, next) => {
   res.locals.appUrl = config.appUrl;
   res.locals.currentYear = new Date().getFullYear();
   next();
+});
+
+// Middleware проверки истечения сессии (для всех маршрутов)
+app.use(checkSessionExpiry);
+
+// Middleware добавления информации о пользователе в locals
+app.use(addUserInfoToLocals);
+
+// ============================================
+// ТЕСТОВЫЕ МАРШРУТЫ ДЛЯ ПРОВЕРКИ АУТЕНТИФИКАЦИИ
+// (должны быть ДО подключения роутеров!)
+// ============================================
+
+// Тест: защищенный маршрут (требует авторизации)
+app.get('/test-auth', (req, res) => {
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({
+      success: false,
+      message: 'Не авторизован',
+      hint: 'Перейдите на /admin/login и войдите с email: admin@autoteamvologda.ru, password: admin123',
+    });
+  }
+  
+  res.json({
+    success: true,
+    message: 'Вы авторизованы!',
+    user: {
+      id: req.session.userId,
+      email: req.session.userEmail,
+      role: req.session.userRole,
+      isAdmin: req.session.isAdmin,
+      loginTime: new Date(req.session.loginTime).toISOString(),
+    },
+    sessionId: req.sessionID,
+  });
+});
+
+// Тест: принудительный logout
+app.get('/test-logout', (req, res) => {
+  if (req.session) {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({
+          success: false,
+          message: 'Ошибка при выходе',
+        });
+      }
+      
+      res.json({
+        success: true,
+        message: 'Вы успешно вышли из системы',
+      });
+    });
+  } else {
+    res.json({
+      success: true,
+      message: 'Сессия уже пуста',
+    });
+  }
 });
 
 // ============================================
@@ -96,6 +156,7 @@ async function startServer() {
       console.log(`║  🛡️  CSRF:     ✅ Protection Enabled           ║`);
       console.log(`║  🛣️  Routes:   ✅ Public + Admin + API         ║`);
       console.log(`║  ⚠️  Errors:   ✅ Centralized Handler          ║`);
+      console.log(`║  🔑 Auth:     ✅ requireAdmin Middleware      ║`);
       console.log('╚══════════════════════════════════════════════╝');
       console.log('');
     });
