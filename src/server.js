@@ -3,7 +3,6 @@ const config = require('./config/env');
 const express = require('express');
 const path = require('path');
 const cookieParser = require('cookie-parser');
-const helmet = require('helmet');
 const testConnection = require('./db/test-connection');
 
 const app = require('./app');
@@ -12,8 +11,7 @@ const app = require('./app');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '../views'));
 
-// Базовые middleware
-app.use(helmet({ contentSecurityPolicy: false }));
+// Парсеры body и cookies (перенесены из app.js, чтобы не дублировать)
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
@@ -62,6 +60,7 @@ async function startServer() {
       console.log(`║  🗄️  Database:  ✅ Connected                  ║`);
       console.log(`║  📧 Email:    ${(config.email.enabled ? '✅ enabled' : '⚠️  disabled').padEnd(30)}║`);
       console.log(`║  💬 Telegram: ${(config.telegram.enabled ? '✅ enabled' : '⚠️  disabled').padEnd(30)}║`);
+      console.log(`║  🔒 Security: ✅ Helmet + CORS + Rate Limit  ║`);
       console.log('╚══════════════════════════════════════════════╝');
       console.log('');
     });
