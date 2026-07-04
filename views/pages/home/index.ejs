@@ -1,6 +1,39 @@
-<%- include('../../layouts/main.ejs', { body: `
-  <section style="padding: 100px 20px; text-align: center;">
-    <h2 style="font-size: 48px; color: #111;">Добро пожаловать в ATV</h2>
-    <p style="color: #6B7280;">Структура проекта успешно создана. Этап 1 завершен.</p>
-  </section>
-` }) %>
+<!-- views/pages/home/index.ejs -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/dist/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <%- include('../../partials/header/header.ejs') %>
+  
+  <main>
+    <section style="padding: 100px 20px; text-align: center; min-height: 80vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+      <h1 style="font-family: 'Sora', sans-serif; font-size: 72px; font-weight: 700; color: #111111; margin-bottom: 24px;">
+        AutoTeamVologda
+      </h1>
+      <p style="font-family: 'Manrope', sans-serif; font-size: 24px; color: #6B7280; margin-bottom: 48px; max-width: 600px;">
+        Возвращаем автомобилям новую жизнь
+      </p>
+      <div style="display: flex; gap: 16px;">
+        <a href="/services" style="padding: 16px 32px; background: #0EA5E9; color: white; text-decoration: none; border-radius: 8px; font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 600;">
+          Наши услуги
+        </a>
+        <a href="/booking" style="padding: 16px 32px; background: #111111; color: white; text-decoration: none; border-radius: 8px; font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 600;">
+          Записаться
+        </a>
+      </div>
+    </section>
+  </main>
+  
+  <%- include('../../partials/footer/footer.ejs') %>
+  
+  <script type="module" src="/dist/main.js"></script>
+</body>
+</html>

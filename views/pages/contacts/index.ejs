@@ -1,0 +1,48 @@
+<!-- views/pages/contacts/index.ejs -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/dist/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <%- include('../../partials/header/header.ejs') %>
+  
+  <main>
+    <section style="padding: 60px 20px; max-width: 800px; margin: 0 auto;">
+      <h1 style="font-family: 'Sora', sans-serif; font-size: 56px; font-weight: 700; color: #111111; margin-bottom: 40px;">Контакты</h1>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+        <div>
+          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 20px;">Адрес</h3>
+          <p style="color: #6B7280; font-family: 'Manrope', sans-serif; font-size: 16px; margin-bottom: 10px;">г. Вологда, ул. Саммера, д. 70</p>
+          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 20px; margin-top: 30px;">Телефон</h3>
+          <a href="tel:+79997909091" style="color: #0EA5E9; font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 600; text-decoration: none;">+7 (999) 790-90-91</a>
+          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 20px; margin-top: 30px;">Режим работы</h3>
+          <p style="color: #6B7280; font-family: 'Manrope', sans-serif; font-size: 16px;">Пн-Вс: 09:00 - 21:00</p>
+        </div>
+        <div>
+          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 20px;">Напишите нам</h3>
+          <form id="contactForm" method="POST" action="/contacts" style="display: flex; flex-direction: column; gap: 15px;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="text" name="name" placeholder="Ваше имя" required style="padding: 16px 20px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; font-family: 'Manrope', sans-serif;">
+            <input type="email" name="email" placeholder="Email" required style="padding: 16px 20px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; font-family: 'Manrope', sans-serif;">
+            <textarea name="message" placeholder="Сообщение" rows="4" required style="padding: 16px 20px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; font-family: 'Manrope', sans-serif;"></textarea>
+            <button type="submit" style="padding: 16px 32px; background: #0EA5E9; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 600; cursor: pointer; font-family: 'Manrope', sans-serif;">
+              Отправить
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  
+  <%- include('../../partials/footer/footer.ejs') %>
+  
+  <script type="module" src="/dist/main.js"></script>
+</body>
+</html>

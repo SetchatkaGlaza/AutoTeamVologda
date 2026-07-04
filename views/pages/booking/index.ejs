@@ -1,0 +1,54 @@
+<!-- views/pages/booking/index.ejs -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/dist/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <%- include('../../partials/header/header.ejs') %>
+  
+  <main>
+    <section style="padding: 60px 20px; max-width: 600px; margin: 0 auto;">
+      <h1 style="font-family: 'Sora', sans-serif; font-size: 56px; font-weight: 700; color: #111111; margin-bottom: 40px;">Запись на сервис</h1>
+      <form id="bookingForm" method="POST" action="/booking" style="display: flex; flex-direction: column; gap: 20px;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label style="display: block; margin-bottom: 8px; color: #374151; font-family: 'Manrope', sans-serif; font-weight: 500;">Ваше имя</label>
+          <input type="text" name="name" required style="width: 100%; padding: 16px 20px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; font-family: 'Manrope', sans-serif;">
+        </div>
+        <div>
+          <label style="display: block; margin-bottom: 8px; color: #374151; font-family: 'Manrope', sans-serif; font-weight: 500;">Телефон</label>
+          <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required style="width: 100%; padding: 16px 20px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; font-family: 'Manrope', sans-serif;">
+        </div>
+        <div>
+          <label style="display: block; margin-bottom: 8px; color: #374151; font-family: 'Manrope', sans-serif; font-weight: 500;">Услуга</label>
+          <select name="service" required style="width: 100%; padding: 16px 20px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; font-family: 'Manrope', sans-serif;">
+            <option value="">Выберите услугу</option>
+            <option value="pokraska">Покраска</option>
+            <option value="svarka">Сварка</option>
+            <option value="polirovka">Полировка</option>
+            <option value="remont-bamperov">Ремонт бамперов</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; margin-bottom: 8px; color: #374151; font-family: 'Manrope', sans-serif; font-weight: 500;">Комментарий</label>
+          <textarea name="comment" rows="4" style="width: 100%; padding: 16px 20px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; font-family: 'Manrope', sans-serif;"></textarea>
+        </div>
+        <button type="submit" style="padding: 16px 32px; background: #10B981; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 600; cursor: pointer; font-family: 'Manrope', sans-serif;">
+          Отправить заявку
+        </button>
+      </form>
+    </section>
+  </main>
+  
+  <%- include('../../partials/footer/footer.ejs') %>
+  
+  <script type="module" src="/dist/main.js"></script>
+</body>
+</html>

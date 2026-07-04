@@ -1,0 +1,48 @@
+<!-- views/pages/services/index.ejs -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/dist/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <%- include('../../partials/header/header.ejs') %>
+  
+  <main>
+    <section style="padding: 60px 20px; max-width: 1200px; margin: 0 auto;">
+      <h1 style="font-family: 'Sora', sans-serif; font-size: 56px; font-weight: 700; color: #111111; margin-bottom: 48px;">Наши услуги</h1>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+        <div style="padding: 30px; border: 1px solid #e5e7eb; border-radius: 16px;">
+          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 15px;">Покраска автомобиля</h3>
+          <p style="color: #6B7280; font-family: 'Manrope', sans-serif; font-size: 16px;">Профессиональная покраска кузова с соблюдением всех технологических норм</p>
+          <p style="color: #0EA5E9; font-weight: bold; margin-top: 15px; font-family: 'Inter', sans-serif;">от 8 000 ₽</p>
+        </div>
+        <div style="padding: 30px; border: 1px solid #e5e7eb; border-radius: 16px;">
+          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 15px;">Сварочные работы</h3>
+          <p style="color: #6B7280; font-family: 'Manrope', sans-serif; font-size: 16px;">Восстановление геометрии кузова и замена силовых элементов</p>
+          <p style="color: #0EA5E9; font-weight: bold; margin-top: 15px; font-family: 'Inter', sans-serif;">от 2 000 ₽</p>
+        </div>
+        <div style="padding: 30px; border: 1px solid #e5e7eb; border-radius: 16px;">
+          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 15px;">Полировка</h3>
+          <p style="color: #6B7280; font-family: 'Manrope', sans-serif; font-size: 16px;">Возвращаем автомобилю заводской блеск и глубину цвета</p>
+          <p style="color: #0EA5E9; font-weight: bold; margin-top: 15px; font-family: 'Inter', sans-serif;">1 000 ₽/элемент</p>
+        </div>
+        <div style="padding: 30px; border: 1px solid #e5e7eb; border-radius: 16px;">
+          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 15px;">Ремонт бамперов</h3>
+          <p style="color: #6B7280; font-family: 'Manrope', sans-serif; font-size: 16px;">Восстанавливаем бамперы любой сложности</p>
+          <p style="color: #0EA5E9; font-weight: bold; margin-top: 15px; font-family: 'Inter', sans-serif;">от 5 000 ₽</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  
+  <%- include('../../partials/footer/footer.ejs') %>
+  
+  <script type="module" src="/dist/main.js"></script>
+</body>
+</html>
