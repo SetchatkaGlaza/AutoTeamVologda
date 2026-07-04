@@ -13,9 +13,7 @@ const app = require('./app');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '../views'));
 
-// Парсеры body и cookies
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Cookie parser (нужен для сессий)
 app.use(cookieParser());
 
 // Статика
@@ -46,7 +44,6 @@ app.get('/', (req, res) => {
 
 // Установить тестовую сессию
 app.get('/test-session/set', (req, res) => {
-  // Устанавливаем тестовые данные в сессию
   req.session.testData = {
     message: 'Привет из сессии!',
     timestamp: new Date().toISOString(),
@@ -84,6 +81,67 @@ app.get('/test-session/clear', (req, res) => {
 });
 
 // ============================================
+// ТЕСТОВЫЕ МАРШРУТЫ ДЛЯ ПРОВЕРКИ CSRF
+// ============================================
+
+// GET-запрос: показываем форму с CSRF-токеном
+app.get('/test-csrf', (req, res) => {
+  res.render('pages/test-csrf', {
+    title: 'Тест CSRF-защиты',
+    csrfToken: res.locals.csrfToken,
+  });
+});
+
+// POST-запрос: обрабатываем форму (CSRF проверяется автоматически)
+app.post('/test-csrf', (req, res) => {
+  // Безопасно извлекаем данные из body
+  const testField = req.body?.testField || '';
+  
+  res.json({
+    success: true,
+    message: 'Форма успешно отправлена!',
+    data: {
+      testField,
+      csrfTokenValid: true,
+    },
+  });
+});
+
+// ============================================
+// ОБРАБОТЧИКИ ОШИБОК
+// ============================================
+
+// 404 - Страница не найдена
+app.use((req, res) => {
+  res.status(404).render('pages/errors/404', {
+    title: 'Страница не найдена',
+    url: req.originalUrl,
+  });
+});
+
+// 500 - Внутренняя ошибка сервера
+app.use((err, req, res, next) => {
+  errorLogger.error('Server error', {
+    error: err.message,
+    stack: err.stack,
+    url: req.originalUrl,
+  });
+  
+  // Если это CSRF-ошибка
+  if (err.code === 'EBADCSRFTOKEN') {
+    return res.status(403).render('pages/errors/csrf-error', {
+      title: 'Ошибка безопасности',
+      message: 'Неверный CSRF-токен. Обновите страницу и попробуйте снова.',
+    });
+  }
+  
+  res.status(500).render('pages/errors/500', {
+    title: 'Ошибка сервера',
+    error: config.isDev ? err.message : 'Произошла внутренняя ошибка сервера',
+  });
+});
+
+// ============================================
 // ЗАПУСК СЕРВЕРА
 // ============================================
 
@@ -116,6 +174,7 @@ async function startServer() {
       console.log(`║  🔒 Security: ✅ Helmet + CORS + Rate Limit  ║`);
       console.log(`║  📝 Logging:  ✅ Winston (Console + Files)   ║`);
       console.log(`║  🔐 Sessions: ✅ PostgreSQL Store             ║`);
+      console.log(`║  🛡️  CSRF:     ✅ Protection Enabled           ║`);
       console.log('╚══════════════════════════════════════════════╝');
       console.log('');
     });
