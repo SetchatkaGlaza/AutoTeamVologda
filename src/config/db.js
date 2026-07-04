@@ -1,6 +1,8 @@
+// src/config/db.js
+const knex = require('knex');
 const config = require('./env');
 
-// Конфигурация для Knex.js
+// Конфигурация Knex для PostgreSQL
 const knexConfig = {
   client: 'pg',
   connection: {
@@ -11,7 +13,16 @@ const knexConfig = {
     password: config.db.password,
     timezone: 'UTC',
   },
-  pool: config.db.pool,
+  pool: {
+    min: config.db.pool.min,
+    max: config.db.pool.max,
+    // Обработка ошибок соединения
+    afterCreate: (conn, done) => {
+      conn.query('SELECT 1', (err) => {
+        done(err, conn);
+      });
+    },
+  },
   migrations: {
     directory: './src/db/migrations',
     tableName: 'knex_migrations',
@@ -19,6 +30,14 @@ const knexConfig = {
   seeds: {
     directory: './src/db/seeds',
   },
+  // Логирование SQL-запросов в режиме разработки
+  debug: config.isDev,
 };
 
-module.exports = knexConfig;
+// Создаем экземпляр Knex
+const db = knex(knexConfig);
+
+module.exports = {
+  db,
+  knexConfig,
+};
