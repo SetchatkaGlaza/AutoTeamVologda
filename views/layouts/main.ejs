@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'AutoTeamVologda' %></title>
+  <link rel="stylesheet" href="/dist/main.css">
+</head>
+<body>
+  <header>
+    <!-- Сюда подключим partials/header -->
+    <h1>AutoTeamVologda (ATV)</h1>
+  </header>
+
+  <main>
+    <%- body %>
+  </main>
+
+  <footer>
+    <!-- Сюда подключим partials/footer -->
+    <p>© 2024 AutoTeamVologda. Возвращаем автомобилям новую жизнь.</p>
+  </footer>
+
+  <script type="module" src="/dist/main.js"></script>
+</body>
+</html>
