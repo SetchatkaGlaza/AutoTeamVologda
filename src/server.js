@@ -5,6 +5,7 @@ const path = require('path');
 const cookieParser = require('cookie-parser');
 const testConnection = require('./db/test-connection');
 const { errorLogger } = require('./utils/logger');
+const { sessionPool } = require('./middlewares/session');
 
 const app = require('./app');
 
@@ -28,14 +29,64 @@ app.use((req, res, next) => {
   next();
 });
 
-// Базовый маршрут
+// ============================================
+// БАЗОВЫЕ МАРШРУТЫ
+// ============================================
+
+// Главная страница
 app.get('/', (req, res) => {
   res.render('pages/home/index', {
     title: 'Главная | AutoTeamVologda',
   });
 });
 
-// Функция запуска сервера
+// ============================================
+// ТЕСТОВЫЕ МАРШРУТЫ ДЛЯ ПРОВЕРКИ СЕССИЙ
+// ============================================
+
+// Установить тестовую сессию
+app.get('/test-session/set', (req, res) => {
+  // Устанавливаем тестовые данные в сессию
+  req.session.testData = {
+    message: 'Привет из сессии!',
+    timestamp: new Date().toISOString(),
+    visitCount: (req.session.testData?.visitCount || 0) + 1,
+  };
+  
+  res.json({
+    success: true,
+    message: 'Сессия установлена',
+    sessionData: req.session.testData,
+    sessionId: req.sessionID,
+  });
+});
+
+// Получить данные сессии
+app.get('/test-session/get', (req, res) => {
+  res.json({
+    success: true,
+    sessionId: req.sessionID,
+    sessionData: req.session.testData || null,
+    isAuthenticated: res.locals.isAuthenticated(),
+    isAdmin: res.locals.isAdmin(),
+    currentUser: res.locals.getCurrentUser(),
+  });
+});
+
+// Очистить тестовую сессию
+app.get('/test-session/clear', (req, res) => {
+  delete req.session.testData;
+  
+  res.json({
+    success: true,
+    message: 'Сессия очищена',
+  });
+});
+
+// ============================================
+// ЗАПУСК СЕРВЕРА
+// ============================================
+
 async function startServer() {
   try {
     // Проверяем подключение к БД
@@ -64,6 +115,7 @@ async function startServer() {
       console.log(`║  💬 Telegram: ${(config.telegram.enabled ? '✅ enabled' : '⚠️  disabled').padEnd(30)}║`);
       console.log(`║  🔒 Security: ✅ Helmet + CORS + Rate Limit  ║`);
       console.log(`║  📝 Logging:  ✅ Winston (Console + Files)   ║`);
+      console.log(`║  🔐 Sessions: ✅ PostgreSQL Store             ║`);
       console.log('╚══════════════════════════════════════════════╝');
       console.log('');
     });
@@ -89,7 +141,13 @@ async function startServer() {
     
     process.on('SIGTERM', () => {
       console.log('🛑 SIGTERM received. Shutting down gracefully...');
-      server.close(() => process.exit(0));
+      server.close(() => {
+        // Закрываем пул сессий
+        sessionPool.end().then(() => {
+          console.log('✅ Session pool closed');
+          process.exit(0);
+        });
+      });
     });
     
   } catch (error) {
