@@ -3,6 +3,10 @@ const express = require('express');
 const router = express.Router();
 const publicController = require('../controllers/publicController');
 
+// ============================================
+// ОСНОВНЫЕ МАРШРУТЫ
+// ============================================
+
 // Главная страница
 router.get('/', publicController.home);
 
@@ -28,10 +32,38 @@ router.post('/contacts', publicController.contactsSubmit);
 // Политика конфиденциальности
 router.get('/privacy', publicController.privacy);
 
+// ============================================
+// ТЕСТОВЫЕ МАРШРУТЫ ДЛЯ ПРОВЕРКИ ОШИБОК
+// ============================================
+
+// Тест 404 ошибки
+router.get('/test-404', (req, res, next) => {
+  const { NotFoundError } = require('../utils/errors');
+  next(new NotFoundError('Тестовая страница не найдена'));
+});
+
+// Тест 500 ошибки
+router.get('/test-500', (req, res, next) => {
+  throw new Error('Тестовая ошибка сервера');
+});
+
+// Тест валидации
+router.get('/test-validation', (req, res, next) => {
+  const { ValidationError } = require('../utils/errors');
+  next(new ValidationError('Неверные данные', [
+    { field: 'email', message: 'Email обязателен' },
+    { field: 'phone', message: 'Телефон слишком короткий' }
+  ]));
+});
+
+// ============================================
+// ОБРАБОТКА 404 (должна быть ПОСЛЕДНЕЙ!)
+// ============================================
+
 // Обработка 404 для публичных страниц
 router.use((req, res) => {
   res.status(404).render('pages/errors/404', {
-    title: 'Страница не найдена',
+    title: 'Страница не найдена | AutoTeamVologda',
     url: req.originalUrl,
   });
 });

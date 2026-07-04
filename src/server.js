@@ -6,6 +6,12 @@ const cookieParser = require('cookie-parser');
 const testConnection = require('./db/test-connection');
 const { errorLogger } = require('./utils/logger');
 const { sessionPool } = require('./middlewares/session');
+const { 
+  notFoundHandler, 
+  errorHandler,
+  handleUncaughtException,
+  handleUnhandledRejection 
+} = require('./middlewares/errorHandler');
 
 // Импортируем роутеры
 const publicRoutes = require('./routes/public');
@@ -37,47 +43,24 @@ app.use((req, res, next) => {
 // ПОДКЛЮЧЕНИЕ РОУТЕРОВ
 // ============================================
 
-// API routes (без CSRF-защиты, используется X-CSRF-Token)
+// API routes
 app.use('/api', apiRoutes);
 
 // Admin routes
 app.use('/admin', adminRoutes);
 
-// Public routes (должны быть последними)
+// Public routes
 app.use('/', publicRoutes);
 
 // ============================================
-// ОБРАБОТЧИКИ ОШИБОК
+// ОБРАБОТЧИКИ ОШИБОК (в самом конце!)
 // ============================================
 
-// 404 - Страница не найдена
-app.use((req, res) => {
-  res.status(404).render('pages/errors/404', {
-    title: 'Страница не найдена',
-    url: req.originalUrl,
-  });
-});
+// 404 handler
+app.use(notFoundHandler);
 
-// 500 - Внутренняя ошибка сервера
-app.use((err, req, res, next) => {
-  errorLogger.error('Server error', {
-    error: err.message,
-    stack: err.stack,
-    url: req.originalUrl,
-  });
-  
-  if (err.code === 'EBADCSRFTOKEN') {
-    return res.status(403).render('pages/errors/csrf-error', {
-      title: 'Ошибка безопасности',
-      message: 'Неверный CSRF-токен. Обновите страницу и попробуйте снова.',
-    });
-  }
-  
-  res.status(500).render('pages/errors/500', {
-    title: 'Ошибка сервера',
-    error: config.isDev ? err.message : 'Произошла внутренняя ошибка сервера',
-  });
-});
+// Global error handler
+app.use(errorHandler);
 
 // ============================================
 // ЗАПУСК СЕРВЕРА
@@ -112,27 +95,14 @@ async function startServer() {
       console.log(`║  🔐 Sessions: ✅ PostgreSQL Store             ║`);
       console.log(`║  🛡️  CSRF:     ✅ Protection Enabled           ║`);
       console.log(`║  🛣️  Routes:   ✅ Public + Admin + API         ║`);
+      console.log(`║  ⚠️  Errors:   ✅ Centralized Handler          ║`);
       console.log('╚══════════════════════════════════════════════╝');
       console.log('');
     });
     
-    process.on('unhandledRejection', (err) => {
-      errorLogger.error('Unhandled Rejection', {
-        error: err.message,
-        stack: err.stack,
-      });
-      console.error('❌ Unhandled Rejection:', err);
-      server.close(() => process.exit(1));
-    });
-    
-    process.on('uncaughtException', (err) => {
-      errorLogger.error('Uncaught Exception', {
-        error: err.message,
-        stack: err.stack,
-      });
-      console.error('❌ Uncaught Exception:', err);
-      server.close(() => process.exit(1));
-    });
+    // Обработка необработанных исключений
+    process.on('unhandledRejection', (err) => handleUnhandledRejection(err, server));
+    process.on('uncaughtException', handleUncaughtException);
     
     process.on('SIGTERM', () => {
       console.log('🛑 SIGTERM received. Shutting down gracefully...');
