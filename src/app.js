@@ -6,6 +6,18 @@ const app = express();
 const securityMiddleware = require('./middlewares/security');
 const corsMiddleware = require('./middlewares/cors');
 const { globalLimiter } = require('./middlewares/rateLimiter');
+const requestLogger = require('./middlewares/requestLogger');
+const securityLoggerMiddleware = require('./middlewares/securityLogger');
+
+// ============================================
+// MIDDLEWARE ЛОГИРОВАНИЯ (должны быть первыми)
+// ============================================
+
+// Логирование HTTP-запросов
+app.use(requestLogger);
+
+// Логирование событий безопасности
+app.use(securityLoggerMiddleware);
 
 // ============================================
 // MIDDLEWARE БЕЗОПАСНОСТИ
@@ -21,7 +33,7 @@ app.use(corsMiddleware);
 app.use(globalLimiter);
 
 // ============================================
-// БАЗОВЫЕ MIDDLEWARE (будут расширены позже)
+// БАЗОВЫЕ MIDDLEWARE
 // ============================================
 
 // Trust proxy (важно для rate limiting за Nginx)

@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 30
+    },
+    "auditLog": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\.a4e67a3c90904a0802c3547e1972c5dbffd24c33-audit.json",
+    "files": [
+        {
+            "date": 1783202574136,
+            "name": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\error-2026-07-05.log",
+            "hash": "a847e274ef968c46ae32ca43edfc3fc56a69660711ddba98f24bfa696abce721"
+        }
+    ],
+    "hashType": "sha256"
+}

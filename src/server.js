@@ -4,6 +4,7 @@ const express = require('express');
 const path = require('path');
 const cookieParser = require('cookie-parser');
 const testConnection = require('./db/test-connection');
+const { errorLogger } = require('./utils/logger');
 
 const app = require('./app');
 
@@ -11,7 +12,7 @@ const app = require('./app');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '../views'));
 
-// Парсеры body и cookies (перенесены из app.js, чтобы не дублировать)
+// Парсеры body и cookies
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
@@ -41,6 +42,7 @@ async function startServer() {
     const dbConnected = await testConnection();
     
     if (!dbConnected) {
+      errorLogger.error('Database connection failed');
       console.error('');
       console.error('🛑 Сервер не может быть запущен без подключения к базе данных.');
       console.error('   Проверьте настройки PostgreSQL и файл .env');
@@ -61,13 +63,27 @@ async function startServer() {
       console.log(`║  📧 Email:    ${(config.email.enabled ? '✅ enabled' : '⚠️  disabled').padEnd(30)}║`);
       console.log(`║  💬 Telegram: ${(config.telegram.enabled ? '✅ enabled' : '⚠️  disabled').padEnd(30)}║`);
       console.log(`║  🔒 Security: ✅ Helmet + CORS + Rate Limit  ║`);
+      console.log(`║  📝 Logging:  ✅ Winston (Console + Files)   ║`);
       console.log('╚══════════════════════════════════════════════╝');
       console.log('');
     });
     
     // Обработка необработанных исключений
     process.on('unhandledRejection', (err) => {
+      errorLogger.error('Unhandled Rejection', {
+        error: err.message,
+        stack: err.stack,
+      });
       console.error('❌ Unhandled Rejection:', err);
+      server.close(() => process.exit(1));
+    });
+    
+    process.on('uncaughtException', (err) => {
+      errorLogger.error('Uncaught Exception', {
+        error: err.message,
+        stack: err.stack,
+      });
+      console.error('❌ Uncaught Exception:', err);
       server.close(() => process.exit(1));
     });
     
@@ -77,6 +93,10 @@ async function startServer() {
     });
     
   } catch (error) {
+    errorLogger.error('Critical server startup error', {
+      error: error.message,
+      stack: error.stack,
+    });
     console.error('❌ Критическая ошибка при запуске сервера:', error);
     process.exit(1);
   }
