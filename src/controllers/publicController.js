@@ -4,16 +4,35 @@ const serviceService = require('../services/serviceService');
 const db = require('../db/knex');
 
 // ============================================
-// ГЛАВНАЯ СТРАНИЦА
+// ГЛАВНАЯ СТРАНИЦА (обновленная с отзывами)
 // ============================================
 exports.home = async (req, res) => {
   try {
-    // Получаем активные услуги для главной страницы
+    const serviceService = require('../services/serviceService');
+    const reviewService = require('../services/reviewService');
+    
+    // Получаем активные услуги
     let services = [];
     try {
       services = await serviceService.getAllActive();
     } catch (err) {
       logger.warn('Could not load services for home page', { error: err.message });
+    }
+    
+    // Получаем последние опубликованные отзывы
+    let reviews = [];
+    try {
+      reviews = await reviewService.getRecent(6);
+    } catch (err) {
+      logger.warn('Could not load reviews for home page', { error: err.message });
+    }
+    
+    // Получаем статистику отзывов
+    let reviewStats = null;
+    try {
+      reviewStats = await reviewService.getStats();
+    } catch (err) {
+      logger.warn('Could not load review stats', { error: err.message });
     }
     
     // Получаем опубликованные работы из галереи (если таблица существует)
@@ -27,17 +46,6 @@ exports.home = async (req, res) => {
       // Таблица gallery ещё не создана
     }
     
-    // Получаем опубликованные отзывы (если таблица существует)
-    let reviews = [];
-    try {
-      reviews = await db('reviews')
-        .where({ is_published: true })
-        .orderBy('created_at', 'desc')
-        .limit(10);
-    } catch (err) {
-      // Таблица reviews ещё не создана
-    }
-    
     res.render('pages/home/index', {
       title: 'AutoTeamVologda — Профессиональный ремонт автомобилей в Вологде',
       metaDescription: 'Автосервис AutoTeamVologda в Вологде. Качественный ремонт автомобилей любых марок. Кузовной ремонт, покраска, полировка, ремонт бамперов.',
@@ -46,6 +54,7 @@ exports.home = async (req, res) => {
       services,
       gallery,
       reviews,
+      reviewStats,
     });
   } catch (error) {
     logger.error('Error loading home page', {
@@ -59,6 +68,7 @@ exports.home = async (req, res) => {
       services: [],
       gallery: [],
       reviews: [],
+      reviewStats: null,
     });
   }
 };
@@ -304,71 +314,31 @@ exports.galleryDetail = async (req, res) => {
 };
 
 // ============================================
-// СТРАНИЦА ОТЗЫВОВ
+// СТРАНИЦА ОТЗЫВОВ (с использованием сервиса)
 // ============================================
 exports.reviews = async (req, res) => {
   try {
-    const { page = 1 } = req.query;
-    const limit = 10;
-    const offset = (page - 1) * limit;
+    const { page = 1, rating } = req.query;
+    const reviewService = require('../services/reviewService');
     
-    let reviews = [];
-    let total = 0;
-    let averageRating = 0;
-    let ratingStats = {};
+    // Получаем опубликованные отзывы с пагинацией
+    const { reviews, pagination } = await reviewService.getPublished({
+      page: parseInt(page),
+      limit: 10,
+      rating: rating ? parseInt(rating) : null,
+    });
     
-    try {
-      // Получаем опубликованные отзывы
-      const query = db('reviews').where({ is_published: true });
-      
-      const countResult = await query.clone().count('id as count').first();
-      total = parseInt(countResult.count) || 0;
-      
-      reviews = await query
-        .orderBy('created_at', 'desc')
-        .limit(limit)
-        .offset(offset);
-      
-      // Средняя оценка
-      const avgResult = await db('reviews')
-        .where({ is_published: true })
-        .avg('rating as avg')
-        .first();
-      averageRating = parseFloat(avgResult.avg) || 0;
-      
-      // Статистика по оценкам (сколько 5-звёздочных, 4-звёздочных и т.д.)
-      const stats = await db('reviews')
-        .where({ is_published: true })
-        .select('rating')
-        .count('id as count')
-        .groupBy('rating');
-      
-      ratingStats = {
-        5: 0, 4: 0, 3: 0, 2: 0, 1: 0,
-      };
-      stats.forEach(s => {
-        ratingStats[s.rating] = parseInt(s.count);
-      });
-    } catch (err) {
-      // Таблица reviews ещё не создана
-    }
-    
-    const totalPages = Math.ceil(total / limit);
+    // Получаем статистику
+    const stats = await reviewService.getStats();
     
     res.render('pages/reviews/index', {
       title: 'Отзывы клиентов | AutoTeamVologda',
-      metaDescription: 'Отзывы наших клиентов о качестве услуг автосервиса AutoTeamVologda в Вологде.',
+      metaDescription: `Отзывы наших клиентов о качестве услуг автосервиса AutoTeamVologda в Вологде. Средняя оценка: ${stats.averageRating.toFixed(1)} из 5 на основе ${stats.published} отзывов.`,
       metaKeywords: 'отзывы автосервис вологда, отзывы клиентов, рейтинг',
       reviews,
-      total,
-      averageRating: averageRating.toFixed(1),
-      ratingStats,
-      pagination: {
-        current: parseInt(page),
-        total: totalPages,
-        hasNext: page < totalPages,
-        hasPrev: page > 1,
-      },
+      pagination,
+      stats,
+      currentRating: rating ? parseInt(rating) : null,
     });
   } catch (error) {
     logger.error('Error loading reviews page', {
@@ -380,10 +350,9 @@ exports.reviews = async (req, res) => {
       title: 'Отзывы клиентов | AutoTeamVologda',
       metaDescription: 'Отзывы наших клиентов.',
       reviews: [],
-      total: 0,
-      averageRating: 0,
-      ratingStats: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
-      pagination: { current: 1, total: 0, hasNext: false, hasPrev: false },
+      pagination: { current: 1, total: 0, totalPages: 0, hasNext: false, hasPrev: false },
+      stats: { total: 0, published: 0, pending: 0, averageRating: 0, ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } },
+      currentRating: null,
     });
   }
 };

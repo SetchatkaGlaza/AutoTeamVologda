@@ -1,19 +1,695 @@
-<%- include('../../layouts/main.ejs', { body: `
-  <section style="padding: 60px 20px; max-width: 800px; margin: 0 auto;">
-    <h1 style="font-size: 36px; color: #111; margin-bottom: 40px;">Отзывы клиентов</h1>
-    <div style="padding: 30px; background: #f9fafb; border-radius: 12px; margin-bottom: 20px;">
-      <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
-        <strong style="color: #111;">Иван Петров</strong>
-        <span style="color: #fbbf24;">★★★★★</span>
-      </div>
-      <p style="color: #6B7280;">Отличный сервис! Быстро и качественно сделали кузовной ремонт.</p>
+<!-- views/pages/reviews/index.ejs -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <% if (typeof metaDescription !== 'undefined' && metaDescription) { %>
+    <meta name="description" content="<%= metaDescription %>">
+  <% } %>
+  <% if (typeof metaKeywords !== 'undefined' && metaKeywords) { %>
+    <meta name="keywords" content="<%= metaKeywords %>">
+  <% } %>
+  <link rel="stylesheet" href="/dist/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Schema.org микроразметка для отзывов -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutoRepair",
+    "name": "AutoTeamVologda",
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "<%= stats.averageRating.toFixed(1) %>",
+      "reviewCount": "<%= stats.published %>",
+      "bestRating": "5",
+      "worstRating": "1"
+    }
+  }
+  </script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: #FFFFFF;
+      color: #111111;
+      line-height: 1.6;
+    }
+    
+    /* Breadcrumbs */
+    .breadcrumbs {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 32px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .breadcrumbs a {
+      color: #6B7280;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    
+    .breadcrumbs a:hover {
+      color: #0EA5E9;
+    }
+    
+    .breadcrumbs .separator {
+      color: #E5E7EB;
+    }
+    
+    .breadcrumbs .current {
+      color: #111111;
+      font-weight: 500;
+    }
+    
+    /* Hero блок */
+    .hero {
+      background: radial-gradient(circle at 50% 0%, #E0F2FE 0%, #FFFFFF 60%);
+      padding: 80px 32px 60px;
+      text-align: center;
+    }
+    
+    .hero h1 {
+      font-family: 'Sora', sans-serif;
+      font-size: 64px;
+      font-weight: 700;
+      color: #111111;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    
+    .hero p {
+      font-family: 'Manrope', sans-serif;
+      font-size: 20px;
+      color: #6B7280;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    /* Блок статистики */
+    .stats-block {
+      max-width: 1200px;
+      margin: -40px auto 60px;
+      background: #F8F9FA;
+      border-radius: 24px;
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      position: relative;
+      z-index: 10;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+    
+    .stats-left {
+      text-align: center;
+      min-width: 200px;
+    }
+    
+    .stats-rating {
+      font-family: 'Sora', sans-serif;
+      font-size: 96px;
+      font-weight: 700;
+      color: #111111;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    
+    .stats-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #6B7280;
+      margin-bottom: 12px;
+    }
+    
+    .stats-stars {
+      color: #F59E0B;
+      font-size: 24px;
+      letter-spacing: 2px;
+    }
+    
+    .stats-center {
+      flex: 1;
+    }
+    
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    
+    .stats-bar-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #6B7280;
+      min-width: 60px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .stats-bar-track {
+      flex: 1;
+      height: 8px;
+      background: #E5E7EB;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .stats-bar-fill {
+      height: 100%;
+      background: #F59E0B;
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+    
+    .stats-bar-count {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: #6B7280;
+      min-width: 80px;
+      text-align: right;
+    }
+    
+    .stats-right {
+      text-align: center;
+    }
+    
+    .btn-primary {
+      display: inline-block;
+      padding: 16px 32px;
+      background: #0EA5E9;
+      color: #FFFFFF;
+      text-decoration: none;
+      border-radius: 8px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      background: #2563EB;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(14, 165, 233, 0.3);
+    }
+    
+    /* Фильтры */
+    .filters {
+      max-width: 1200px;
+      margin: 0 auto 48px;
+      padding: 0 32px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .filter-btn {
+      padding: 10px 24px;
+      background: transparent;
+      color: #6B7280;
+      border: 1px solid #E5E7EB;
+      border-radius: 24px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    
+    .filter-btn:hover {
+      border-color: #0EA5E9;
+      color: #0EA5E9;
+    }
+    
+    .filter-btn.active {
+      background: #111111;
+      color: #FFFFFF;
+      border-color: #111111;
+    }
+    
+    /* Сетка отзывов */
+    .reviews-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    
+    .review-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 20px;
+      padding: 32px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .review-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(17, 17, 17, 0.08);
+      border-color: #0EA5E9;
+    }
+    
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    
+    .review-avatar {
+      width: 48px;
+      height: 48px;
+      background: #E0F2FE;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Sora', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0EA5E9;
+    }
+    
+    .review-quote {
+      font-size: 32px;
+      color: #E5E7EB;
+      line-height: 1;
+    }
+    
+    .review-stars {
+      color: #F59E0B;
+      font-size: 18px;
+      margin-bottom: 16px;
+      letter-spacing: 2px;
+    }
+    
+    .review-text {
+      font-family: 'Manrope', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #2A2A2A;
+      margin-bottom: 24px;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .review-footer {
+      border-top: 1px solid #F8F9FA;
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .review-author {
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #111111;
+      margin-bottom: 4px;
+    }
+    
+    .review-service {
+      display: inline-block;
+      background: #F8F9FA;
+      color: #6B7280;
+      font-size: 12px;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .review-date {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #9CA3AF;
+    }
+    
+    /* Пагинация */
+    .pagination {
+      max-width: 1200px;
+      margin: 0 auto 80px;
+      padding: 0 32px;
+      text-align: center;
+    }
+    
+    .btn-load-more {
+      display: inline-block;
+      padding: 16px 40px;
+      background: transparent;
+      color: #111111;
+      border: 1px solid #111111;
+      border-radius: 8px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .btn-load-more:hover {
+      background: #111111;
+      color: #FFFFFF;
+    }
+    
+    .btn-load-more.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    
+    /* SEO блок */
+    .seo-block {
+      max-width: 800px;
+      margin: 0 auto 80px;
+      padding: 0 32px;
+    }
+    
+    .seo-block h2 {
+      font-family: 'Sora', sans-serif;
+      font-size: 32px;
+      font-weight: 600;
+      color: #111111;
+      margin-bottom: 24px;
+    }
+    
+    .seo-block p {
+      font-family: 'Manrope', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: #2A2A2A;
+      margin-bottom: 16px;
+    }
+    
+    /* Пустое состояние */
+    .empty-state {
+      text-align: center;
+      padding: 80px 32px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+      opacity: 0.5;
+    }
+    
+    .empty-state h3 {
+      font-family: 'Sora', sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: #111111;
+      margin-bottom: 12px;
+    }
+    
+    .empty-state p {
+      color: #6B7280;
+      font-size: 16px;
+    }
+    
+    /* Адаптивность */
+    @media (max-width: 1024px) {
+      .reviews-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .stats-block {
+        flex-direction: column;
+        gap: 32px;
+      }
+      
+      .hero h1 {
+        font-size: 48px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .hero {
+        padding: 48px 20px 40px;
+      }
+      
+      .hero h1 {
+        font-size: 40px;
+      }
+      
+      .hero p {
+        font-size: 17px;
+      }
+      
+      .stats-block {
+        margin: -20px 20px 40px;
+        padding: 32px 24px;
+      }
+      
+      .stats-rating {
+        font-size: 64px;
+      }
+      
+      .reviews-grid {
+        grid-template-columns: 1fr;
+        padding: 0 20px 48px;
+      }
+      
+      .review-card {
+        padding: 24px;
+      }
+      
+      .filters {
+        padding: 0 20px;
+      }
+      
+      .seo-block {
+        padding: 0 20px;
+      }
+      
+      .seo-block h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header (упрощённый) -->
+  <header style="position: sticky; top: 0; z-index: 1000; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border-bottom: 1px solid #E5E7EB;">
+    <div style="max-width: 1440px; margin: 0 auto; padding: 0 24px; height: 80px; display: flex; align-items: center; justify-content: space-between;">
+      <a href="/" style="font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 700; color: #111111; text-decoration: none;">ATV</a>
+      <nav style="display: flex; gap: 32px;">
+        <a href="/" style="font-size: 16px; font-weight: 500; color: #2A2A2A; text-decoration: none;">Главная</a>
+        <a href="/services" style="font-size: 16px; font-weight: 500; color: #2A2A2A; text-decoration: none;">Услуги</a>
+        <a href="/gallery" style="font-size: 16px; font-weight: 500; color: #2A2A2A; text-decoration: none;">Галерея</a>
+        <a href="/reviews" style="font-size: 16px; font-weight: 500; color: #0EA5E9; text-decoration: none;">Отзывы</a>
+        <a href="/contacts" style="font-size: 16px; font-weight: 500; color: #2A2A2A; text-decoration: none;">Контакты</a>
+      </nav>
+      <a href="/booking" style="padding: 12px 24px; background: #0EA5E9; color: white; text-decoration: none; border-radius: 8px; font-size: 16px; font-weight: 600;">Записаться</a>
     </div>
-    <div style="padding: 30px; background: #f9fafb; border-radius: 12px;">
-      <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
-        <strong style="color: #111;">Мария Сидорова</strong>
-        <span style="color: #fbbf24;">★★★★☆</span>
-      </div>
-      <p style="color: #6B7280;">Хорошая работа, рекомендую!</p>
-    </div>
+  </header>
+  
+  <!-- Breadcrumbs -->
+  <nav class="breadcrumbs">
+    <a href="/">Главная</a>
+    <span class="separator">→</span>
+    <span class="current">Отзывы</span>
+  </nav>
+  
+  <!-- Hero блок -->
+  <section class="hero">
+    <h1>Нам доверяют</h1>
+    <p>Более <%= stats.published %> автомобилей вернули себе первозданный вид благодаря нашей команде.</p>
   </section>
-` }) %>
+  
+  <!-- Блок статистики -->
+  <% if (stats.published > 0) { %>
+    <div class="stats-block">
+      <div class="stats-left">
+        <div class="stats-rating"><%= stats.averageRating.toFixed(1) %></div>
+        <div class="stats-label">Средняя оценка</div>
+        <div class="stats-stars">★★★★★</div>
+      </div>
+      
+      <div class="stats-center">
+        <% const totalRating = stats.ratingDistribution[5] + stats.ratingDistribution[4] + stats.ratingDistribution[3] + stats.ratingDistribution[2] + stats.ratingDistribution[1]; %>
+        <% for (let i = 5; i >= 1; i--) { %>
+          <% const count = stats.ratingDistribution[i] || 0; %>
+          <% const percentage = totalRating > 0 ? (count / totalRating * 100) : 0; %>
+          <div class="stats-bar">
+            <div class="stats-bar-label">
+              <%= i %> ★
+            </div>
+            <div class="stats-bar-track">
+              <div class="stats-bar-fill" style="width: <%= percentage %>%"></div>
+            </div>
+            <div class="stats-bar-count"><%= count %> <%= count === 1 ? 'отзыв' : (count >= 2 && count <= 4 ? 'отзыва' : 'отзывов') %></div>
+          </div>
+        <% } %>
+      </div>
+      
+      <div class="stats-right">
+        <button class="btn-primary" onclick="openReviewModal()">Оставить отзыв</button>
+      </div>
+    </div>
+  <% } %>
+  
+  <!-- Фильтры по рейтингу -->
+  <div class="filters">
+    <a href="/reviews" class="filter-btn <%= !currentRating ? 'active' : '' %>">Все отзывы</a>
+    <a href="/reviews?rating=5" class="filter-btn <%= currentRating === 5 ? 'active' : '' %>">5 ★</a>
+    <a href="/reviews?rating=4" class="filter-btn <%= currentRating === 4 ? 'active' : '' %>">4 ★</a>
+    <a href="/reviews?rating=3" class="filter-btn <%= currentRating === 3 ? 'active' : '' %>">3 ★</a>
+    <a href="/reviews?rating=2" class="filter-btn <%= currentRating === 2 ? 'active' : '' %>">2 ★</a>
+    <a href="/reviews?rating=1" class="filter-btn <%= currentRating === 1 ? 'active' : '' %>">1 ★</a>
+  </div>
+  
+  <!-- Сетка отзывов -->
+  <% if (reviews && reviews.length > 0) { %>
+    <div class="reviews-grid">
+      <% reviews.forEach(function(review) { %>
+        <article class="review-card">
+          <div class="review-header">
+            <div class="review-avatar">
+              <%= review.customer_name.charAt(0).toUpperCase() %>
+            </div>
+            <div class="review-quote">"</div>
+          </div>
+          
+          <div class="review-stars">
+            <% for (let i = 1; i <= 5; i++) { %>
+              <%= i <= review.rating ? '★' : '☆' %>
+            <% } %>
+          </div>
+          
+          <div class="review-text">
+            <%= review.text %>
+          </div>
+          
+          <div class="review-footer">
+            <div>
+              <div class="review-author"><%= review.customer_name %></div>
+              <% if (review.service_type) { %>
+                <span class="review-service"><%= review.service_type %></span>
+              <% } %>
+            </div>
+            <div class="review-date">
+              <%= new Date(review.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) %>
+            </div>
+          </div>
+          
+          <% if (review.admin_response) { %>
+            <div style="margin-top: 20px; padding: 16px; background: #F8F9FA; border-radius: 12px; border-left: 3px solid #0EA5E9;">
+              <div style="font-size: 13px; color: #6B7280; margin-bottom: 8px; font-weight: 600;">Ответ AutoTeamVologda:</div>
+              <div style="font-size: 14px; color: #2A2A2A; line-height: 1.5;"><%= review.admin_response %></div>
+            </div>
+          <% } %>
+        </article>
+      <% }); %>
+    </div>
+    
+    <!-- Пагинация -->
+    <% if (pagination && pagination.totalPages > 1) { %>
+      <div class="pagination">
+        <% if (pagination.hasNext) { %>
+          <a href="/reviews?page=<%= pagination.current + 1 %><%= currentRating ? '&rating=' + currentRating : '' %>" class="btn-load-more">
+            Показать еще отзывы
+          </a>
+        <% } else { %>
+          <div class="btn-load-more disabled">Вы просмотрели все отзывы</div>
+        <% } %>
+      </div>
+    <% } %>
+  <% } else { %>
+    <!-- Пустое состояние -->
+    <div class="empty-state">
+      <div class="empty-state-icon">💬</div>
+      <h3>Отзывов пока нет</h3>
+      <p>Будьте первым, кто оставит отзыв о нашей работе!</p>
+      <button class="btn-primary" style="margin-top: 24px;" onclick="openReviewModal()">Оставить отзыв</button>
+    </div>
+  <% } %>
+  
+  <!-- SEO блок -->
+  <section class="seo-block">
+    <h2>Отзывы о кузовном ремонте в Вологде</h2>
+    <p>
+      AutoTeamVologda — это премиальное детейлинг-ателье в Вологде, специализирующееся на кузовном ремонте, покраске, сварке и полировке автомобилей. 
+      Наши клиенты ценят качество работы, честные цены и индивидуальный подход к каждому автомобилю.
+    </p>
+    <p>
+      Мы гордимся высоким рейтингом и благодарностью наших клиентов. Каждый отзыв — это история преображения автомобиля, 
+      который получил вторую жизнь благодаря мастерству нашей команды. Мы используем только сертифицированные материалы 
+      ведущих мировых производителей и современное оборудование для достижения идеального результата.
+    </p>
+    <p>
+      Если вы ищете надежный автосервис в Вологде для покраски авто, ремонта бамперов, полировки кузова или сварочных работ — 
+      обратите внимание на опыт наших клиентов. Мы всегда открыты к диалогу и готовы ответить на ваши вопросы.
+    </p>
+  </section>
+  
+  <!-- Footer -->
+  <footer style="background: #111111; color: #FFFFFF; padding: 64px 32px 32px;">
+    <div style="max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px;">
+      <div>
+        <div style="font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 700; margin-bottom: 16px;">ATV</div>
+        <p style="color: #6B7280; font-size: 14px;">Возвращаем автомобилям новую жизнь</p>
+      </div>
+      <div>
+        <h4 style="font-size: 12px; text-transform: uppercase; color: #6B7280; margin-bottom: 16px;">Меню</h4>
+        <ul style="list-style: none;">
+          <li style="margin-bottom: 8px;"><a href="/" style="color: #FFFFFF; text-decoration: none; font-size: 14px;">Главная</a></li>
+          <li style="margin-bottom: 8px;"><a href="/services" style="color: #FFFFFF; text-decoration: none; font-size: 14px;">Услуги</a></li>
+          <li style="margin-bottom: 8px;"><a href="/gallery" style="color: #FFFFFF; text-decoration: none; font-size: 14px;">Галерея</a></li>
+          <li style="margin-bottom: 8px;"><a href="/contacts" style="color: #FFFFFF; text-decoration: none; font-size: 14px;">Контакты</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="font-size: 12px; text-transform: uppercase; color: #6B7280; margin-bottom: 16px;">Контакты</h4>
+        <a href="tel:+79997909091" style="display: block; font-size: 18px; font-weight: 700; color: #FFFFFF; text-decoration: none; margin-bottom: 8px;">+7 (999) 790-90-91</a>
+        <p style="color: #6B7280; font-size: 14px;">г. Вологда, ул. Саммера, д. 70</p>
+        <p style="color: #6B7280; font-size: 14px;">Пн-Вс: 09:00 - 21:00</p>
+      </div>
+      <div>
+        <h4 style="font-size: 12px; text-transform: uppercase; color: #6B7280; margin-bottom: 16px;">Мы в соцсетях</h4>
+        <a href="https://vk.com/autoteamvologda" target="_blank" style="color: #FFFFFF; text-decoration: none; font-size: 14px;">ВКонтакте</a>
+      </div>
+    </div>
+    <div style="max-width: 1440px; margin: 48px auto 0; padding-top: 24px; border-top: 1px solid #2A2A2A; text-align: center;">
+      <p style="color: #6B7280; font-size: 14px;">© <%= typeof currentYear !== 'undefined' ? currentYear : new Date().getFullYear() %> AutoTeamVologda. Все права защищены.</p>
+    </div>
+  </footer>
+  
+  <script>
+    function openReviewModal() {
+      alert('Форма отзыва будет доступна после завершения разработки. Сейчас вы можете оставить отзыв в нашей группе ВКонтакте: https://vk.com/autoteamvologda');
+    }
+  </script>
+</body>
+</html>
