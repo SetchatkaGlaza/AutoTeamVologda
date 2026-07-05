@@ -1,14 +1,116 @@
-$primary-color: #0EA5E9;
-$text-color: #111111;
+// ============================================
+// ГЛАВНЫЙ ФАЙЛ СТИЛЕЙ
+// ============================================
+
+// Импорт переменных и миксинов (должны быть первыми)
+@import 'variables';
+@import 'mixins';
+
+// Импорт базовых стилей
+@import 'reset';
+@import 'typography';
+
+// Здесь позже добавим компоненты:
+// @import 'components/buttons';
+// @import 'components/forms';
+// @import 'components/cards';
+// @import 'components/header';
+// @import 'components/footer';
+
+// Здесь позже добавим утилиты:
+// @import 'utilities/animations';
+// @import 'utilities/helpers';
+
+// Здесь позже добавим страницы:
+// @import 'pages/home';
+// @import 'pages/services';
+// @import 'pages/gallery';
+
+// ============================================
+// БАЗОВЫЕ СТИЛИ САЙТА
+// ============================================
 
 body {
-  font-family: 'Manrope', sans-serif;
-  color: $text-color;
-  margin: 0;
-  padding: 0;
-  background-color: #FFFFFF;
+  overflow-x: hidden;
 }
 
-h1, h2, h3 {
-  font-family: 'Sora', sans-serif;
+// Контейнер
+.container {
+  @include container;
+}
+
+.container-narrow {
+  @include container-narrow;
+}
+
+// Секции
+.section {
+  padding: $spacing-5xl 0;
+  
+  @include mobile {
+    padding: $spacing-3xl 0;
+  }
+}
+
+// Скрытие элементов
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  @include visually-hidden;
+}
+
+// Flex утилиты
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  @include flex-center;
+}
+
+.flex-between {
+  @include flex-between;
+}
+
+.flex-column {
+  @include flex-column;
+}
+
+// Grid утилиты
+.grid {
+  display: grid;
+}
+
+.grid-2 {
+  @include grid-cols(2);
+  
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.grid-3 {
+  @include grid-cols(3);
+  
+  @include tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.grid-4 {
+  @include grid-cols(4);
+  
+  @include tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
 }

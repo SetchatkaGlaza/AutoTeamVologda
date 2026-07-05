@@ -1,0 +1,184 @@
+// ============================================
+// ТИПОГРАФИКА (Глобальные стили)
+// ============================================
+
+// Заголовки
+h1, .h1 {
+  @include heading-1;
+}
+
+h2, .h2 {
+  @include heading-2;
+}
+
+h3, .h3 {
+  @include heading-3;
+}
+
+h4, .h4 {
+  @include heading-4;
+}
+
+h5, .h5 {
+  @include heading-5;
+}
+
+h6, .h6 {
+  @include heading-6;
+}
+
+// Основной текст
+p {
+  @include body-text;
+  margin-bottom: $spacing-md;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Увеличенный текст
+.text-lg {
+  @include body-text-lg;
+}
+
+// Мелкий текст
+.text-sm {
+  font-family: $font-body;
+  font-size: $font-size-body-sm;
+  line-height: $line-height-relaxed;
+  color: $color-text-tertiary;
+}
+
+// Подпись
+.text-caption {
+  font-family: $font-ui;
+  font-size: $font-size-caption;
+  line-height: $line-height-normal;
+  color: $color-text-tertiary;
+}
+
+// Overline (метка)
+.text-overline {
+  @include overline;
+}
+
+// Моноширинный текст
+.text-mono {
+  font-family: $font-mono;
+  font-size: $font-size-body-sm;
+}
+
+// Выделение
+strong, b {
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+// Курсив
+em, i {
+  font-style: italic;
+}
+
+// Ссылки в тексте
+.text-link {
+  color: $color-electric-blue;
+  text-decoration: underline;
+  transition: text-decoration $transition-fast $easing-default;
+  
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+// Списки
+.text-list {
+  @include body-text;
+  padding-left: $spacing-lg;
+  margin-bottom: $spacing-md;
+  
+  li {
+    margin-bottom: $spacing-sm;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+  
+  &.text-list--bullet {
+    list-style-type: disc;
+  }
+  
+  &.text-list--number {
+    list-style-type: decimal;
+  }
+}
+
+// Цитата
+blockquote {
+  @include body-text-lg;
+  font-style: italic;
+  color: $color-text-secondary;
+  border-left: 3px solid $color-electric-blue;
+  padding-left: $spacing-lg;
+  margin: $spacing-xl 0;
+}
+
+// Код
+code {
+  font-family: $font-mono;
+  font-size: $font-size-body-sm;
+  background: $color-bg-secondary;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $border-radius-sm;
+}
+
+// Разделитель
+hr {
+  border: none;
+  border-top: 1px solid $color-border-light;
+  margin: $spacing-3xl 0;
+}
+
+// Выравнивание
+.text-left {
+  text-align: left;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+// Трансформация текста
+.text-uppercase {
+  text-transform: uppercase;
+}
+
+.text-lowercase {
+  text-transform: lowercase;
+}
+
+.text-capitalize {
+  text-transform: capitalize;
+}
+
+// Обрезка текста
+.text-truncate {
+  @include text-truncate;
+}
+
+.text-clamp-2 {
+  @include line-clamp(2);
+}
+
+.text-clamp-3 {
+  @include line-clamp(3);
+}
+
+.text-clamp-4 {
+  @include line-clamp(4);
+}

@@ -1,0 +1,202 @@
+// ============================================
+// ЦВЕТОВАЯ ПАЛИТРА
+// ============================================
+
+// Основные цвета
+$color-white: #FFFFFF;
+$color-black: #111111;
+$color-electric-blue: #0EA5E9;
+
+// Акцентные цвета
+$color-amber: #F59E0B; // Звезды рейтинга, предупреждения
+$color-green: #10B981; // Успех, подтверждение
+$color-red: #EF4444; // Ошибки, удаление
+
+// Нейтральные цвета (текст)
+$color-text-primary: #111111;
+$color-text-secondary: #2A2A2A;
+$color-text-tertiary: #6B7280;
+$color-text-disabled: #9CA3AF;
+
+// Нейтральные цвета (фоны и границы)
+$color-bg-primary: #FFFFFF;
+$color-bg-secondary: #F8F9FA;
+$color-bg-tertiary: #F3F4F6;
+$color-border-light: #E5E7EB;
+$color-border-medium: #D1D5DB;
+
+// Специальные цвета
+$color-overlay: rgba(17, 17, 17, 0.6);
+$color-glass: rgba(255, 255, 255, 0.95);
+
+// Градиенты
+$gradient-hero: linear-gradient(180deg, rgba(17, 17, 17, 0.8) 0%, rgba(17, 17, 17, 0.4) 100%);
+$gradient-radial-light: radial-gradient(circle at 50% 0%, #E0F2FE 0%, #FFFFFF 60%);
+$gradient-radial-dark: radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.1) 0%, transparent 60%);
+
+// ============================================
+// ТИПОГРАФИКА
+// ============================================
+
+// Шрифтовые семейства
+$font-heading: 'Sora', sans-serif;
+$font-body: 'Manrope', sans-serif;
+$font-ui: 'Inter', sans-serif;
+$font-label: 'Space Grotesk', sans-serif;
+$font-mono: 'JetBrains Mono', monospace;
+
+// Размеры шрифтов (Desktop)
+$font-size-h1: 72px;
+$font-size-h2: 56px;
+$font-size-h3: 40px;
+$font-size-h4: 32px;
+$font-size-h5: 24px;
+$font-size-h6: 20px;
+$font-size-body-lg: 18px;
+$font-size-body: 16px;
+$font-size-body-sm: 14px;
+$font-size-caption: 12px;
+$font-size-overline: 14px;
+
+// Размеры шрифтов (Mobile)
+$font-size-h1-mobile: 40px;
+$font-size-h2-mobile: 36px;
+$font-size-h3-mobile: 32px;
+$font-size-h4-mobile: 28px;
+$font-size-h5-mobile: 22px;
+$font-size-h6-mobile: 18px;
+
+// Межстрочные интервалы
+$line-height-tight: 1.1;
+$line-height-snug: 1.25;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.6;
+$line-height-loose: 1.7;
+
+// Начертания шрифтов
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// Letter spacing
+$letter-spacing-tight: -0.02em;
+$letter-spacing-normal: 0;
+$letter-spacing-wide: 0.05em;
+$letter-spacing-wider: 0.1em;
+
+// ============================================
+// ОТСТУПЫ И РАЗМЕРЫ (8px Grid System)
+// ============================================
+
+// Базовая единица
+$spacing-unit: 8px;
+
+// Размеры отступов
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+$spacing-2xl: 48px;
+$spacing-3xl: 64px;
+$spacing-4xl: 96px;
+$spacing-5xl: 128px;
+
+// Контейнеры
+$container-max-width: 1440px;
+$container-padding: 32px;
+$container-padding-mobile: 20px;
+
+// Размеры компонентов
+$button-height-lg: 64px;
+$button-height-md: 48px;
+$button-height-sm: 32px;
+$input-height: 56px;
+$header-height: 80px;
+$footer-padding-top: 96px;
+$footer-padding-bottom: 48px;
+
+// Скругления
+$border-radius-xs: 4px;
+$border-radius-sm: 6px;
+$border-radius-md: 8px;
+$border-radius-lg: 12px;
+$border-radius-xl: 16px;
+$border-radius-2xl: 20px;
+$border-radius-3xl: 24px;
+$border-radius-full: 9999px;
+
+// ============================================
+// BREAKPOINTS (Адаптивность)
+// ============================================
+
+$breakpoint-mobile: 320px;
+$breakpoint-tablet: 768px;
+$breakpoint-laptop: 1366px;
+$breakpoint-desktop: 1920px;
+
+// ============================================
+// ТЕНИ
+// ============================================
+
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+$shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+$shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1);
+$shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.25);
+$shadow-card: 0 4px 20px rgba(0, 0, 0, 0.05);
+$shadow-card-hover: 0 12px 32px rgba(17, 17, 17, 0.08);
+$shadow-button: 0 10px 25px rgba(14, 165, 233, 0.3);
+
+// ============================================
+// АНИМАЦИИ И TRANSITIONS
+// ============================================
+
+$transition-fast: 150ms;
+$transition-normal: 300ms;
+$transition-slow: 600ms;
+
+$easing-default: cubic-bezier(0.4, 0, 0.2, 1);
+$easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+$easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+$easing-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+// ============================================
+// Z-INDEX (Слои)
+// ============================================
+
+$z-index-base: 0;
+$z-index-dropdown: 100;
+$z-index-sticky: 200;
+$z-index-header: 1000;
+$z-index-modal-backdrop: 1500;
+$z-index-modal: 2000;
+$z-index-tooltip: 3000;
+$z-index-toast: 4000;
+
+// ============================================
+// МАППИНГИ (Для удобства использования)
+// ============================================
+
+// Цвета кнопок
+$button-primary-bg: $color-electric-blue;
+$button-primary-text: $color-white;
+$button-primary-hover: #2563EB;
+
+$button-secondary-bg: $color-black;
+$button-secondary-text: $color-white;
+$button-secondary-hover: #2A2A2A;
+
+$button-outline-bg: transparent;
+$button-outline-text: $color-black;
+$button-outline-border: $color-black;
+
+// Цвета форм
+$input-bg: $color-white;
+$input-border: $color-border-medium;
+$input-border-focus: $color-electric-blue;
+$input-text: $color-text-primary;
+$input-placeholder: $color-text-tertiary;
+$input-error: $color-red;
+$input-success: $color-green;
