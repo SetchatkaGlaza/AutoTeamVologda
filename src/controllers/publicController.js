@@ -428,11 +428,27 @@ exports.booking = async (req, res) => {
 };
 
 // ============================================
-// ОБРАБОТКА ФОРМЫ ЗАПИСИ
+// ОБРАБОТКА ФОРМЫ ЗАПИСИ (с использованием сервиса)
 // ============================================
 exports.bookingSubmit = async (req, res) => {
   try {
     const { name, phone, email, service_id, car_model, date, time, comment } = req.body;
+    const bookingService = require('../services/bookingService');
+    
+    // Защита от спама: не более 3 заявок с одного IP за 10 минут
+    const hasRecent = await bookingService.hasRecentBookingFromIP(req.ip, 10);
+    if (hasRecent) {
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.status(429).json({
+          success: false,
+          message: 'Слишком много заявок. Пожалуйста, попробуйте позже.',
+        });
+      }
+      return res.status(429).render('pages/errors/500', {
+        title: 'Слишком много заявок',
+        error: 'Вы уже отправляли заявку недавно. Пожалуйста, подождите 10 минут.',
+      });
+    }
     
     // Валидация
     const errors = {};
@@ -454,7 +470,15 @@ exports.bookingSubmit = async (req, res) => {
     }
     
     if (Object.keys(errors).length > 0) {
-      const services = await serviceService.getAllActive();
+      const services = await require('../services/serviceService').getAllActive();
+      
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.status(400).json({
+          success: false,
+          message: 'Ошибка валидации',
+          errors,
+        });
+      }
       
       return res.status(400).render('pages/booking/index', {
         title: 'Запись на сервис | AutoTeamVologda',
@@ -466,63 +490,39 @@ exports.bookingSubmit = async (req, res) => {
       });
     }
     
-    // Сохраняем заявку в БД (если таблица существует)
-    let bookingId = null;
-    try {
-      const [booking] = await db('bookings')
-        .insert({
-          name: name.trim(),
-          phone: phone.trim(),
-          email: email ? email.trim() : null,
-          service_id: parseInt(service_id),
-          car_model: car_model ? car_model.trim() : null,
-          preferred_date: date || null,
-          preferred_time: time || null,
-          comment: comment ? comment.trim() : null,
-          status: 'new',
-          source: 'website',
-          ip_address: req.ip,
-          user_agent: req.get('User-Agent'),
-          created_at: new Date(),
-          updated_at: new Date(),
-        })
-        .returning('id');
-      
-      bookingId = booking.id;
-      
-      logger.info('New booking created', {
-        bookingId,
-        name,
-        phone,
-        service_id,
-        ip: req.ip,
-      });
-      
-      // TODO: Отправка email-уведомления (этап 7.4)
-      // TODO: Отправка Telegram-уведомления (этап 7.5)
-      
-    } catch (err) {
-      logger.error('Error saving booking to database', {
-        error: err.message,
-        stack: err.stack,
-        name,
-        phone,
-      });
-      
-      // Даже если БД недоступна, логируем заявку (будет обработана позже)
-      logger.warn('Booking saved to logs only (DB unavailable)', {
-        name,
-        phone,
-        service_id,
-      });
-    }
+    // Создаем заявку через сервис
+    const booking = await bookingService.create({
+      customer_name: name.trim(),
+      phone: phone.trim(),
+      email: email ? email.trim() : null,
+      service_id: parseInt(service_id),
+      car_model: car_model ? car_model.trim() : null,
+      desired_date: date || null,
+      desired_time_slot: time || null,
+      comment: comment ? comment.trim() : null,
+      status: 'new',
+      source: 'website',
+      ip_address: req.ip,
+      user_agent: req.get('User-Agent'),
+    });
+    
+    logger.info('New booking created via website', {
+      bookingId: booking.id,
+      name,
+      phone,
+      service_id,
+      ip: req.ip,
+    });
+    
+    // TODO: Отправка email-уведомления (этап 7.4)
+    // TODO: Отправка Telegram-уведомления (этап 7.5)
     
     // Для AJAX-запросов возвращаем JSON
     if (req.xhr || req.headers.accept?.includes('application/json')) {
-      return res.json({
+      return res.status(201).json({
         success: true,
         message: 'Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время.',
-        bookingId,
+        bookingId: booking.id,
       });
     }
     

@@ -143,82 +143,78 @@ exports.logout = (req, res) => {
 // DASHBOARD (Главная панель)
 // ============================================
 
-/**
- * Dashboard с метриками и последними заявками
- */
+/// Dashboard (с использованием bookingService)
 exports.dashboard = async (req, res) => {
-  const db = require('../db/knex');
+  const bookingService = require('../services/bookingService');
   
-  // Инициализируем статистику нулями
-  const stats = {
-    newBookings: 0,
-    pendingBookings: 0,
-    pendingReviews: 0,
-    monthBookings: 0,
-    activeServices: 0,
-    publishedGallery: 0,
-  };
-  
-  let recentBookings = [];
-  
-  // Безопасные запросы к БД (каждый в отдельном try/catch)
   try {
-    const result = await db('bookings').where({ status: 'new' }).count('id as count').first();
-    stats.newBookings = parseInt(result.count) || 0;
-  } catch (err) {
-    // Таблица bookings ещё не создана — игнорируем
+    // Получаем статистику
+    const stats = await bookingService.getStats();
+    
+    // Получаем последние заявки
+    const recentBookings = await bookingService.getRecent(5);
+    
+    // Получаем дополнительные метрики (если таблицы существуют)
+    let pendingReviews = 0;
+    let activeServices = 0;
+    let publishedGallery = 0;
+    
+    try {
+      const reviewsResult = await db('reviews')
+        .where({ is_published: false })
+        .count('id as count').first();
+      pendingReviews = parseInt(reviewsResult.count) || 0;
+    } catch (err) {}
+    
+    try {
+      const servicesResult = await db('services')
+        .where({ is_active: true })
+        .count('id as count').first();
+      activeServices = parseInt(servicesResult.count) || 0;
+    } catch (err) {}
+    
+    try {
+      const galleryResult = await db('gallery')
+        .where({ is_published: true })
+        .count('id as count').first();
+      publishedGallery = parseInt(galleryResult.count) || 0;
+    } catch (err) {}
+    
+    res.render('pages/admin/dashboard', {
+      title: 'Панель управления | AutoTeamVologda',
+      layout: false,
+      stats: {
+        newBookings: stats.new,
+        pendingBookings: stats.contacted + stats.confirmed,
+        pendingReviews,
+        monthBookings: stats.monthBookings,
+        activeServices,
+        publishedGallery,
+      },
+      recentBookings,
+    });
+    
+  } catch (error) {
+    logger.error('Dashboard error', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    // Даже при ошибке показываем dashboard с нулями
+    res.render('pages/admin/dashboard', {
+      title: 'Панель управления | AutoTeamVologda',
+      layout: false,
+      stats: {
+        newBookings: 0,
+        pendingBookings: 0,
+        pendingReviews: 0,
+        monthBookings: 0,
+        activeServices: 0,
+        publishedGallery: 0,
+      },
+      recentBookings: [],
+    });
   }
-  
-  try {
-    const result = await db('bookings')
-      .whereIn('status', ['contacted', 'confirmed'])
-      .count('id as count').first();
-    stats.pendingBookings = parseInt(result.count) || 0;
-  } catch (err) {}
-  
-  try {
-    const result = await db('reviews')
-      .where({ is_published: false })
-      .count('id as count').first();
-    stats.pendingReviews = parseInt(result.count) || 0;
-  } catch (err) {}
-  
-  try {
-    const result = await db('bookings')
-      .where('status', 'completed')
-      .whereRaw("created_at >= date_trunc('month', CURRENT_DATE)")
-      .count('id as count').first();
-    stats.monthBookings = parseInt(result.count) || 0;
-  } catch (err) {}
-  
-  try {
-    const result = await db('services')
-      .where({ is_active: true })
-      .count('id as count').first();
-    stats.activeServices = parseInt(result.count) || 0;
-  } catch (err) {}
-  
-  try {
-    const result = await db('gallery')
-      .where({ is_published: true })
-      .count('id as count').first();
-    stats.publishedGallery = parseInt(result.count) || 0;
-  } catch (err) {}
-  
-  try {
-    recentBookings = await db('bookings')
-      .select('bookings.*', 'services.title as service_title')
-      .leftJoin('services', 'bookings.service_id', 'services.id')
-      .orderBy('bookings.created_at', 'desc')
-      .limit(5);
-  } catch (err) {}
-  
-  res.render('pages/admin/dashboard', {
-    title: 'Панель управления | AutoTeamVologda',
-    layout: false, // используем include напрямую в шаблоне
-    stats,
-    recentBookings,
-  });
 };
 
 // ============================================
