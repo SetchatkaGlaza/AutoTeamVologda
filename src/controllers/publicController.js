@@ -634,6 +634,46 @@ exports.privacyPolicy = async (req, res) => {
 };
 
 // ============================================
+// ДИНАМИЧЕСКИЕ СТРАНИЦЫ (О компании, FAQ, Условия)
+// ============================================
+
+// Универсальный метод для загрузки динамических страниц
+const loadDynamicPage = async (req, res, slug) => {
+  try {
+    const pageService = require('../services/pageService');
+    const page = await pageService.findBySlug(slug);
+    
+    if (!page) {
+      return res.status(404).render('pages/errors/404', {
+        title: 'Страница не найдена | AutoTeamVologda',
+        url: req.originalUrl,
+      });
+    }
+    
+    res.render('pages/dynamic/index', {
+      title: page.seo_title || page.title,
+      metaDescription: page.seo_description || '',
+      page,
+    });
+  } catch (error) {
+    logger.error('Error loading dynamic page', {
+      error: error.message,
+      slug,
+    });
+    
+    res.status(500).render('pages/errors/500', {
+      title: 'Ошибка сервера | AutoTeamVologda',
+      error: error.message,
+    });
+  }
+};
+
+exports.about = (req, res) => loadDynamicPage(req, res, 'about');
+exports.faq = (req, res) => loadDynamicPage(req, res, 'faq');
+exports.terms = (req, res) => loadDynamicPage(req, res, 'terms');
+exports.privacyPolicy = (req, res) => loadDynamicPage(req, res, 'privacy-policy');
+
+// ============================================
 // ОБРАБОТКА ФОРМЫ КОНТАКТОВ
 // ============================================
 exports.contactsSubmit = async (req, res) => {
@@ -744,13 +784,7 @@ exports.privacy = (req, res) => {
 // ============================================
 // СТРАНИЦА "О НАС" (если нужна)
 // ============================================
-exports.about = (req, res) => {
-  res.render('pages/about/index', {
-    title: 'О нас | AutoTeamVologda',
-    metaDescription: 'Узнайте больше о автосервисе AutoTeamVologda. Наша история, команда, преимущества.',
-    metaKeywords: 'о нас, автосервис вологда, история, команда',
-  });
-};
+exports.about = (req, res) => loadDynamicPage(req, res, 'about');
 
 // ============================================
 // ПОИСК (AJAX)

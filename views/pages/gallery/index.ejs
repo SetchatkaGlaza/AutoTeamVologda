@@ -1,16 +1,518 @@
-<%- include('../../layouts/main.ejs', { body: `
-  <section style="padding: 60px 20px; max-width: 1200px; margin: 0 auto;">
-    <h1 style="font-size: 36px; color: #111; margin-bottom: 40px;">Галерея работ</h1>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
-      <div style="aspect-ratio: 1; background: #f3f4f6; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #9ca3af;">
-        Изображение 1
-      </div>
-      <div style="aspect-ratio: 1; background: #f3f4f6; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #9ca3af;">
-        Изображение 2
-      </div>
-      <div style="aspect-ratio: 1; background: #f3f4f6; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #9ca3af;">
-        Изображение 3
-      </div>
-    </div>
+<!-- views/pages/gallery/index.ejs -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <% if (typeof metaDescription !== 'undefined' && metaDescription) { %>
+    <meta name="description" content="<%= metaDescription %>">
+  <% } %>
+  <% if (typeof metaKeywords !== 'undefined' && metaKeywords) { %>
+    <meta name="keywords" content="<%= metaKeywords %>">
+  <% } %>
+  <link rel="stylesheet" href="/dist/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: #FFFFFF;
+      color: #111111;
+      line-height: 1.6;
+    }
+    
+    /* Breadcrumbs */
+    .breadcrumbs {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 32px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .breadcrumbs a {
+      color: #6B7280;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    
+    .breadcrumbs a:hover {
+      color: #0EA5E9;
+    }
+    
+    .breadcrumbs .separator {
+      color: #E5E7EB;
+    }
+    
+    .breadcrumbs .current {
+      color: #111111;
+      font-weight: 500;
+    }
+    
+    /* Hero блок */
+    .hero {
+      background: radial-gradient(circle at 50% 0%, #E0F2FE 0%, #FFFFFF 60%);
+      padding: 80px 32px 60px;
+      text-align: center;
+    }
+    
+    .hero h1 {
+      font-family: 'Sora', sans-serif;
+      font-size: 64px;
+      font-weight: 700;
+      color: #111111;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    
+    .hero p {
+      font-family: 'Manrope', sans-serif;
+      font-size: 20px;
+      color: #6B7280;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    /* Фильтры категорий */
+    .filters {
+      max-width: 1200px;
+      margin: 0 auto 48px;
+      padding: 0 32px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .filter-btn {
+      padding: 10px 24px;
+      background: transparent;
+      color: #6B7280;
+      border: 1px solid #E5E7EB;
+      border-radius: 24px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .filter-btn:hover {
+      border-color: #0EA5E9;
+      color: #0EA5E9;
+    }
+    
+    .filter-btn.active {
+      background: #111111;
+      color: #FFFFFF;
+      border-color: #111111;
+    }
+    
+    .filter-btn .icon {
+      font-size: 16px;
+    }
+    
+    /* Сетка галереи */
+    .gallery-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    
+    .gallery-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 20px;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    
+    .gallery-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(17, 17, 17, 0.08);
+      border-color: #0EA5E9;
+    }
+    
+    .gallery-card-image {
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .gallery-card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .gallery-card-image .placeholder {
+      font-size: 64px;
+      opacity: 0.3;
+    }
+    
+    .gallery-card-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .gallery-card-featured {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: #F59E0B;
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .gallery-card-content {
+      padding: 24px;
+    }
+    
+    .gallery-card-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: #111111;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    
+    .gallery-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: #6B7280;
+      margin-bottom: 12px;
+    }
+    
+    .gallery-card-meta .separator {
+      color: #E5E7EB;
+    }
+    
+    .gallery-card-description {
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #6B7280;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .gallery-card-stats {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #F8F9FA;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      color: #9CA3AF;
+    }
+    
+    .gallery-card-stats span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    /* Пагинация */
+    .pagination {
+      max-width: 1200px;
+      margin: 0 auto 80px;
+      padding: 0 32px;
+      text-align: center;
+    }
+    
+    .btn-load-more {
+      display: inline-block;
+      padding: 16px 40px;
+      background: transparent;
+      color: #111111;
+      border: 1px solid #111111;
+      border-radius: 8px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .btn-load-more:hover {
+      background: #111111;
+      color: #FFFFFF;
+    }
+    
+    .btn-load-more.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    
+    /* Пустое состояние */
+    .empty-state {
+      text-align: center;
+      padding: 80px 32px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+      opacity: 0.5;
+    }
+    
+    .empty-state h3 {
+      font-family: 'Sora', sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: #111111;
+      margin-bottom: 12px;
+    }
+    
+    .empty-state p {
+      color: #6B7280;
+      font-size: 16px;
+    }
+    
+    /* SEO блок */
+    .seo-block {
+      max-width: 800px;
+      margin: 0 auto 80px;
+      padding: 0 32px;
+    }
+    
+    .seo-block h2 {
+      font-family: 'Sora', sans-serif;
+      font-size: 32px;
+      font-weight: 600;
+      color: #111111;
+      margin-bottom: 24px;
+    }
+    
+    .seo-block p {
+      font-family: 'Manrope', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: #2A2A2A;
+      margin-bottom: 16px;
+    }
+    
+    /* Адаптивность */
+    @media (max-width: 1024px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .hero h1 {
+        font-size: 48px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .hero {
+        padding: 48px 20px 40px;
+      }
+      
+      .hero h1 {
+        font-size: 40px;
+      }
+      
+      .hero p {
+        font-size: 17px;
+      }
+      
+      .gallery-grid {
+        grid-template-columns: 1fr;
+        padding: 0 20px 48px;
+      }
+      
+      .filters {
+        padding: 0 20px;
+      }
+      
+      .seo-block {
+        padding: 0 20px;
+      }
+      
+      .seo-block h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('../../partials/header/header.ejs') %>
+  
+  <!-- Breadcrumbs -->
+  <nav class="breadcrumbs">
+    <a href="/">Главная</a>
+    <span class="separator">→</span>
+    <span class="current">Галерея работ</span>
+  </nav>
+  
+  <!-- Hero блок -->
+  <section class="hero">
+    <h1>Наши работы</h1>
+    <p>Более <%= typeof works !== 'undefined' && works ? works.length : 0 %> успешно завершённых проектов. Каждая работа — это история преображения автомобиля.</p>
   </section>
-` }) %>
+  
+  <!-- Фильтры категорий -->
+  <% if (typeof categories !== 'undefined' && categories && categories.length > 0) { %>
+    <div class="filters">
+      <a href="/gallery" class="filter-btn <%= !currentCategory ? 'active' : '' %>">
+        <span class="icon">📁</span> Все работы
+      </a>
+      <% categories.forEach(function(cat) { %>
+        <a href="/gallery?category=<%= cat.slug %>" class="filter-btn <%= currentCategory === cat.slug ? 'active' : '' %>">
+          <span class="icon"><%= cat.icon || '📁' %></span> <%= cat.name %>
+        </a>
+      <% }); %>
+    </div>
+  <% } %>
+  
+  <!-- Сетка галереи -->
+  <% if (typeof works !== 'undefined' && works && works.length > 0) { %>
+    <div class="gallery-grid">
+      <% works.forEach(function(work) { %>
+        <a href="/gallery/<%= work.slug %>" class="gallery-card">
+          <div class="gallery-card-image">
+            <% if (work.images && work.images.after && work.images.after.length > 0) { %>
+              <img src="<%= work.images.after[0].file_path_thumb || work.images.after[0].file_path %>" alt="<%= work.title %>" loading="lazy">
+            <% } else if (work.images && work.images.before && work.images.before.length > 0) { %>
+              <img src="<%= work.images.before[0].file_path_thumb || work.images.before[0].file_path %>" alt="<%= work.title %>" loading="lazy">
+            <% } else { %>
+              <div class="placeholder">🚗</div>
+            <% } %>
+            
+            <% if (work.category_name) { %>
+              <div class="gallery-card-badge">
+                <%= work.category_name %>
+              </div>
+            <% } %>
+            
+            <% if (work.is_featured) { %>
+              <div class="gallery-card-featured">★ Избранное</div>
+            <% } %>
+          </div>
+          
+          <div class="gallery-card-content">
+            <h3 class="gallery-card-title"><%= work.title %></h3>
+            
+            <div class="gallery-card-meta">
+              <% if (work.car_brand || work.car_model) { %>
+                <span><%= work.car_brand %> <%= work.car_model %></span>
+              <% } %>
+              <% if (work.work_duration_days) { %>
+                <span class="separator">•</span>
+                <span><%= work.work_duration_days %> <%= work.work_duration_days === 1 ? 'день' : (work.work_duration_days >= 2 && work.work_duration_days <= 4 ? 'дня' : 'дней') %></span>
+              <% } %>
+            </div>
+            
+            <% if (work.description) { %>
+              <p class="gallery-card-description"><%= work.description %></p>
+            <% } %>
+            
+            <div class="gallery-card-stats">
+              <span>👁️ <%= work.views_count || 0 %> просмотров</span>
+              <% if (work.work_cost) { %>
+                <span>💰 от <%= Math.round(work.work_cost).toLocaleString('ru-RU') %> ₽</span>
+              <% } %>
+            </div>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+    
+    <!-- Пагинация -->
+    <% if (typeof pagination !== 'undefined' && pagination && pagination.totalPages > 1) { %>
+      <div class="pagination">
+        <% if (pagination.hasNext) { %>
+          <a href="/gallery?page=<%= pagination.current + 1 %><%= currentCategory ? '&category=' + currentCategory : '' %>" class="btn-load-more">
+            Показать еще работы
+          </a>
+        <% } else { %>
+          <div class="btn-load-more disabled">Вы просмотрели все работы</div>
+        <% } %>
+      </div>
+    <% } %>
+  <% } else { %>
+    <!-- Пустое состояние -->
+    <div class="empty-state">
+      <div class="empty-state-icon">🖼️</div>
+      <h3>Работ пока нет</h3>
+      <p>В этой категории пока нет опубликованных работ. Загляните позже или посмотрите работы в других категориях.</p>
+      <a href="/gallery" class="btn-load-more" style="margin-top: 24px;">Смотреть все работы</a>
+    </div>
+  <% } %>
+  
+  <!-- SEO блок -->
+  <section class="seo-block">
+    <h2>Галерея работ автосервиса в Вологде</h2>
+    <p>
+      В нашей галерее представлены реальные примеры работ AutoTeamVologda — премиального детейлинг-ателье в Вологде. 
+      Каждая работа сопровождается фотографиями «до» и «после», что позволяет объективно оценить качество наших услуг.
+    </p>
+    <p>
+      Мы специализируемся на кузовном ремонте, покраске автомобилей, полировке кузова и фар, а также ремонте бамперов любой сложности. 
+      Используем только сертифицированные материалы ведущих мировых производителей и современное оборудование для достижения идеального результата.
+    </p>
+    <p>
+      Все работы выполняются опытными мастерами с гарантией качества. Если вы ищете надежный автосервис в Вологде — 
+      ознакомьтесь с нашим портфолио и убедитесь в профессионализме нашей команды.
+    </p>
+  </section>
+  
+  <%- include('../../partials/footer/footer.ejs') %>
+  
+  <script type="module" src="/dist/main.js"></script>
+</body>
+</html>

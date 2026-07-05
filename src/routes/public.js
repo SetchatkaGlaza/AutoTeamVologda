@@ -60,6 +60,22 @@ router.get('/test-validation', (req, res, next) => {
 router.get('/privacy-policy', publicController.privacyPolicy);
 
 // ============================================
+// ДИНАМИЧЕСКИЕ СТРАНИЦЫ
+// ============================================
+
+// О компании
+router.get('/about', publicController.about);
+
+// FAQ
+router.get('/faq', publicController.faq);
+
+// Условия использования
+router.get('/terms', publicController.terms);
+
+// Политика конфиденциальности
+router.get('/privacy-policy', publicController.privacyPolicy);
+
+// ============================================
 // ОБРАБОТКА 404 (должна быть ПОСЛЕДНЕЙ!)
 // ============================================
 
