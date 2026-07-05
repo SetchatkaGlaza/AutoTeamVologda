@@ -1,0 +1,374 @@
+<!-- views/pages/components/index.ejs -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <meta name="robots" content="<%= metaRobots || 'index, follow' %>">
+  <% if (typeof metaDescription !== 'undefined' && metaDescription) { %>
+    <meta name="description" content="<%= metaDescription %>">
+  <% } %>
+  <%- include('../../partials/fonts.ejs') %>
+  <link rel="stylesheet" href="/dist/main.css">
+  <style>
+    .components-demo {
+      padding: 40px 0;
+    }
+    
+    .component-section {
+      margin-bottom: 80px;
+      padding: 40px;
+      background: #F8F9FA;
+      border-radius: 16px;
+    }
+    
+    .component-section h2 {
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #E5E7EB;
+    }
+    
+    .component-group {
+      margin-bottom: 32px;
+    }
+    
+    .component-group h3 {
+      margin-bottom: 16px;
+      font-size: 20px;
+      color: #6B7280;
+    }
+    
+    .demo-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .demo-form {
+      max-width: 500px;
+    }
+    
+    .card-demo {
+      max-width: 400px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="components-demo">
+      <h1>UI Components Demo</h1>
+      <p style="color: #6B7280; margin-bottom: 48px;">
+        Демонстрация всех компонентов дизайн-системы AutoTeamVologda
+      </p>
+      
+      <!-- ============================================ -->
+      <!-- КНОПКИ -->
+      <!-- ============================================ -->
+      <section class="component-section">
+        <h2>Кнопки (Buttons)</h2>
+        
+        <div class="component-group">
+          <h3>Типы кнопок</h3>
+          <div class="demo-row">
+            <button class="btn btn--primary">Primary</button>
+            <button class="btn btn--secondary">Secondary</button>
+            <button class="btn btn--outline">Outline</button>
+            <button class="btn btn--ghost">Ghost</button>
+            <button class="btn btn--danger">Danger</button>
+          </div>
+        </div>
+        
+        <div class="component-group">
+          <h3>Размеры кнопок</h3>
+          <div class="demo-row">
+            <button class="btn btn--primary btn--lg">Large</button>
+            <button class="btn btn--primary btn--md">Medium</button>
+            <button class="btn btn--primary btn--sm">Small</button>
+          </div>
+        </div>
+        
+        <div class="component-group">
+          <h3>Состояния кнопок</h3>
+          <div class="demo-row">
+            <button class="btn btn--primary" disabled>Disabled</button>
+            <button class="btn btn--primary btn--loading">Loading</button>
+            <button class="btn btn--primary btn--full-width">Full Width</button>
+          </div>
+        </div>
+        
+        <div class="component-group">
+          <h3>Кнопки с иконками</h3>
+          <div class="demo-row">
+            <button class="btn btn--primary btn--icon">
+              <span class="icon">→</span>
+              <span>Записаться</span>
+            </button>
+            <button class="btn btn--outline btn--icon">
+              <span class="icon">←</span>
+              <span>Назад</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      
+      <!-- ============================================ -->
+      <!-- ФОРМЫ -->
+      <!-- ============================================ -->
+      <section class="component-section">
+        <h2>Формы (Forms)</h2>
+        
+        <div class="component-group">
+          <h3>Поля ввода</h3>
+          <form class="demo-form">
+            <div class="form-group">
+              <label class="form-label form-label--required">Имя</label>
+              <input type="text" class="form-input" placeholder="Введите ваше имя">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-input" placeholder="example@mail.ru">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label form-label--required">Телефон</label>
+              <input type="tel" class="form-input" placeholder="+7 (___) ___-__-__">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Сообщение</label>
+              <textarea class="form-textarea" placeholder="Введите сообщение..." rows="4"></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Услуга</label>
+              <select class="form-select">
+                <option value="">Выберите услугу</option>
+                <option value="pokraska">Покраска</option>
+                <option value="svarka">Сварка</option>
+                <option value="polirovka">Полировка</option>
+                <option value="remont-bamperov">Ремонт бамперов</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-checkbox">
+                <input type="checkbox">
+                <span>Согласен с политикой конфиденциальности</span>
+              </label>
+            </div>
+            
+            <button type="submit" class="btn btn--primary btn--lg btn--full-width">
+              Отправить заявку
+            </button>
+          </form>
+        </div>
+        
+        <div class="component-group">
+          <h3>Состояния полей</h3>
+          <form class="demo-form">
+            <div class="form-group">
+              <label class="form-label">Обычное поле</label>
+              <input type="text" class="form-input" placeholder="Normal state">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Поле с ошибкой</label>
+              <input type="text" class="form-input error" value="Некорректные данные">
+              <div class="form-error">
+                <span>⚠️</span>
+                <span>Пожалуйста, введите корректные данные</span>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Успешное поле</label>
+              <input type="text" class="form-input success" value="Корректные данные">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Заблокированное поле</label>
+              <input type="text" class="form-input" placeholder="Disabled" disabled>
+            </div>
+          </form>
+        </div>
+      </section>
+      
+      <!-- ============================================ -->
+      <!-- КАРТОЧКИ -->
+      <!-- ============================================ -->
+      <section class="component-section">
+        <h2>Карточки (Cards)</h2>
+        
+        <div class="component-group">
+          <h3>Базовые карточки</h3>
+          <div class="cards-grid cards-grid--3">
+            <div class="card">
+              <div class="card__header">
+                <div>
+                  <h3 class="card__title">Покраска автомобиля</h3>
+                  <p class="card__subtitle">Премиальное качество</p>
+                </div>
+              </div>
+              <div class="card__content">
+                Профессиональная покраска кузова с соблюдением всех технологических норм. Используем покрасочную камеру.
+              </div>
+              <div class="card__footer">
+                <button class="btn btn--primary btn--sm">Подробнее</button>
+              </div>
+            </div>
+            
+            <div class="card card--featured">
+              <div class="card__header">
+                <div>
+                  <h3 class="card__title">Сварочные работы</h3>
+                  <p class="card__subtitle">Восстановление геометрии</p>
+                </div>
+              </div>
+              <div class="card__content">
+                Восстановление геометрии кузова и замена силовых элементов. Полуавтоматическая сварка.
+              </div>
+              <div class="card__footer">
+                <button class="btn btn--primary btn--sm">Подробнее</button>
+              </div>
+            </div>
+            
+            <div class="card card--dark">
+              <div class="card__header">
+                <div>
+                  <h3 class="card__title">Полировка</h3>
+                  <p class="card__subtitle">Заводской блеск</p>
+                </div>
+              </div>
+              <div class="card__content">
+                Возвращаем автомобилю заводской блеск и глубину цвета. Удаляем царапины и потертости.
+              </div>
+              <div class="card__footer">
+                <button class="btn btn--primary btn--sm">Подробнее</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="component-group">
+          <h3>Карточки с изображением</h3>
+          <div class="cards-grid cards-grid--2">
+            <div class="card-image" style="height: 300px;">
+              <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px;">
+                🚗
+              </div>
+              <div class="card-image__overlay">
+                <h3 class="card-image__title">BMW X5 • Комплекс</h3>
+                <p class="card-image__description">Полная покраска кузова с полировкой</p>
+              </div>
+            </div>
+            
+            <div class="card-image" style="height: 300px;">
+              <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #10B981 0%, #059669 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px;">
+                🔧
+              </div>
+              <div class="card-image__overlay">
+                <h3 class="card-image__title">Toyota Camry • Сварка</h3>
+                <p class="card-image__description">Переварка порогов и днища</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- ============================================ -->
+      <!-- БЕЙДЖИ -->
+      <!-- ============================================ -->
+      <section class="component-section">
+        <h2>Бейджи (Badges)</h2>
+        
+        <div class="component-group">
+          <h3>Типы бейджей</h3>
+          <div class="demo-row">
+            <span class="badge badge--default">Default</span>
+            <span class="badge badge--primary">Primary</span>
+            <span class="badge badge--success">Success</span>
+            <span class="badge badge--warning">Warning</span>
+            <span class="badge badge--error">Error</span>
+          </div>
+        </div>
+        
+        <div class="component-group">
+          <h3>Размеры бейджей</h3>
+          <div class="demo-row">
+            <span class="badge badge--primary badge--sm">Small</span>
+            <span class="badge badge--primary">Medium</span>
+            <span class="badge badge--primary badge--lg">Large</span>
+          </div>
+        </div>
+        
+        <div class="component-group">
+          <h3>Бейджи с иконками</h3>
+          <div class="demo-row">
+            <span class="badge badge--success badge--with-icon">
+              <span class="icon">✓</span>
+              <span>Опубликовано</span>
+            </span>
+            <span class="badge badge--warning badge--with-icon">
+              <span class="icon">⏳</span>
+              <span>На модерации</span>
+            </span>
+            <span class="badge badge--error badge--with-icon">
+              <span class="icon">✗</span>
+              <span>Отклонено</span>
+            </span>
+          </div>
+        </div>
+        
+        <div class="component-group">
+          <h3>Примеры использования</h3>
+          <div class="demo-row">
+            <span class="badge badge--primary">Покраска</span>
+            <span class="badge badge--success">Завершена</span>
+            <span class="badge badge--warning">14 дней</span>
+            <span class="badge badge--default">BMW X5</span>
+          </div>
+        </div>
+      </section>
+      
+      <!-- ============================================ -->
+      <!-- ТИПОГРАФИКА -->
+      <!-- ============================================ -->
+      <section class="component-section">
+        <h2>Типографика (Typography)</h2>
+        
+        <div class="component-group">
+          <h3>Заголовки</h3>
+          <h1>H1: Заголовок первого уровня (Sora, 72px)</h1>
+          <h2>H2: Заголовок второго уровня (Sora, 56px)</h2>
+          <h3>H3: Заголовок третьего уровня (Sora, 40px)</h3>
+          <h4>H4: Заголовок четвертого уровня (Space Grotesk, 32px)</h4>
+          <h5>H5: Заголовок пятого уровня (Space Grotesk, 24px)</h5>
+          <h6>H6: Заголовок шестого уровня (Space Grotesk, 20px)</h6>
+        </div>
+        
+        <div class="component-group">
+          <h3>Основной текст</h3>
+          <p class="text-lg">Увеличенный текст (Body Large, 18px) — используется для лид-абзацев и вводных текстов.</p>
+          <p>Обычный текст (Body, 16px) — основной шрифт для контента. Manrope Regular, line-height 1.6.</p>
+          <p class="text-sm">Мелкий текст (Body Small, 14px) — используется для подписей и метаданных.</p>
+          <p class="text-caption">Подпись (Caption, 12px) — самый мелкий текст для бейджей и примечаний.</p>
+        </div>
+        
+        <div class="component-group">
+          <h3>Специальные стили</h3>
+          <p class="text-overline">OVERLINE — метка над заголовком (Space Grotesk, 14px, uppercase)</p>
+          <p><strong>Жирный текст</strong> — выделение важной информации</p>
+          <p><em>Курсив</em> — для цитат и акцентов</p>
+          <p><a href="#" class="text-link">Ссылка в тексте</a> — интерактивный элемент</p>
+          <p><code>Код</code> — для технических терминов</p>
+        </div>
+      </section>
+      
+    </div>
+  </div>
+</body>
+</html>

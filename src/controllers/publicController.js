@@ -867,3 +867,14 @@ exports.search = async (req, res) => {
     });
   }
 };
+
+// ============================================
+// ТЕСТОВАЯ СТРАНИЦА КОМПОНЕНТОВ
+// ============================================
+exports.components = (req, res) => {
+  res.render('pages/components/index', {
+    title: 'UI Components | AutoTeamVologda',
+    metaDescription: 'Демонстрация UI-компонентов дизайн-системы AutoTeamVologda',
+    metaRobots: 'noindex, nofollow', // Не индексировать тестовую страницу
+  });
+};

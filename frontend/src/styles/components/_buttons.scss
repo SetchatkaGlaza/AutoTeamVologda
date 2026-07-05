@@ -1,0 +1,114 @@
+// ============================================
+// КОМПОНЕНТ: КНОПКИ
+// ============================================
+
+.btn {
+  @include button-base;
+  
+  // Размеры по умолчанию (Medium)
+  @include button-size-md;
+  
+  // ============================================
+  // ТИПЫ КНОПОК
+  // ============================================
+  
+  &--primary {
+    @include button-primary;
+  }
+  
+  &--secondary {
+    @include button-secondary;
+  }
+  
+  &--outline {
+    @include button-outline;
+  }
+  
+  &--ghost {
+    @include button-ghost;
+  }
+  
+  &--danger {
+    @include button-base;
+    background: $color-red;
+    color: $color-white;
+    
+    &:hover:not(:disabled) {
+      background: darken($color-red, 10%);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba($color-red, 0.3);
+    }
+  }
+  
+  // ============================================
+  // РАЗМЕРЫ КНОПОК
+  // ============================================
+  
+  &--lg {
+    @include button-size-lg;
+  }
+  
+  &--md {
+    @include button-size-md;
+  }
+  
+  &--sm {
+    @include button-size-sm;
+  }
+  
+  // ============================================
+  // СОСТОЯНИЯ
+  // ============================================
+  
+  &--loading {
+    position: relative;
+    color: transparent;
+    pointer-events: none;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      margin: -10px 0 0 -10px;
+      border: 2px solid rgba($color-white, 0.3);
+      border-top-color: $color-white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+  }
+  
+  &--full-width {
+    width: 100%;
+  }
+  
+  &--icon {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-sm;
+    
+    .icon {
+      font-size: 1.2em;
+    }
+  }
+}
+
+// Анимация спиннера
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Группа кнопок
+.btn-group {
+  display: flex;
+  gap: $spacing-md;
+  flex-wrap: wrap;
+  
+  &--vertical {
+    flex-direction: column;
+  }
+}

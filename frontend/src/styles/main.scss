@@ -10,12 +10,19 @@
 @import 'reset';
 @import 'typography';
 
-// Здесь позже добавим компоненты:
-// @import 'components/buttons';
-// @import 'components/forms';
-// @import 'components/cards';
+// ============================================
+// КОМПОНЕНТЫ UI
+// ============================================
+@import 'components/buttons';
+@import 'components/forms';
+@import 'components/cards';
+@import 'components/badges';
+
+// Здесь позже добавим:
 // @import 'components/header';
 // @import 'components/footer';
+// @import 'components/modal';
+// @import 'components/toast';
 
 // Здесь позже добавим утилиты:
 // @import 'utilities/animations';
