@@ -530,47 +530,45 @@ exports.bookingSuccess = (req, res) => {
 };
 
 // ============================================
-// СТРАНИЦА КОНТАКТОВ
+// СТРАНИЦА КОНТАКТОВ (с использованием настроек из БД)
 // ============================================
 exports.contacts = async (req, res) => {
   try {
-    // Получаем настройки контактов из БД (если таблица существует)
-    let contacts = {
-      phone: '+7 (999) 790-90-91',
-      email: 'info@autoteamvologda.ru',
-      address: 'г. Вологда, ул. Саммера, д. 70',
-      workHours: 'Пн-Вс: 09:00 - 21:00',
-      mapLat: 59.2239,
-      mapLng: 39.8847,
-      vk: 'https://vk.com/autoteamvologda',
+    // Настройки уже загружены через middleware loadSettings
+    // и доступны в res.locals.settings
+    const settings = res.locals.settings;
+    
+    // Формируем объект контактов из настроек
+    const contacts = {
+      phone: settings.site_phone || '+7 (999) 790-90-91',
+      phoneRaw: settings.site_phone_raw || '+79997909091',
+      email: settings.site_email || 'info@autoteamvologda.ru',
+      address: settings.site_address || 'г. Вологда, ул. Саммера, д. 70',
+      workHours: settings.work_hours || 'Пн-Вс: 09:00 - 21:00',
+      workHoursStart: settings.work_hours_start || '09:00',
+      workHoursEnd: settings.work_hours_end || '21:00',
+      mapLat: settings.map_latitude || 59.2239,
+      mapLng: settings.map_longitude || 39.8847,
+      mapZoom: settings.map_zoom || 16,
+      vk: settings.vk_url || 'https://vk.com/autoteamvologda',
+      telegram: settings.telegram_url || '',
+      whatsapp: settings.whatsapp_number || '',
     };
     
-    try {
-      const settings = await db('settings')
-        .whereIn('key', [
-          'contact_phone', 'contact_email', 'contact_address',
-          'work_hours', 'map_lat', 'map_lng', 'vk_url'
-        ]);
-      
-      settings.forEach(s => {
-        switch (s.key) {
-          case 'contact_phone': contacts.phone = s.value; break;
-          case 'contact_email': contacts.email = s.value; break;
-          case 'contact_address': contacts.address = s.value; break;
-          case 'work_hours': contacts.workHours = s.value; break;
-          case 'map_lat': contacts.mapLat = parseFloat(s.value); break;
-          case 'map_lng': contacts.mapLng = parseFloat(s.value); break;
-          case 'vk_url': contacts.vk = s.value; break;
-        }
-      });
-    } catch (err) {
-      // Таблица settings ещё не создана — используем значения по умолчанию
-    }
+    // Определяем статус "Открыто/Закрыто" динамически
+    const now = new Date();
+    const currentTime = now.getHours() * 60 + now.getMinutes(); // минуты с полуночи
+    const [startH, startM] = contacts.workHoursStart.split(':').map(Number);
+    const [endH, endM] = contacts.workHoursEnd.split(':').map(Number);
+    const startMinutes = startH * 60 + startM;
+    const endMinutes = endH * 60 + endM;
+    
+    contacts.isOpen = currentTime >= startMinutes && currentTime < endMinutes;
     
     res.render('pages/contacts/index', {
-      title: 'Контакты | AutoTeamVologda',
-      metaDescription: 'Контактная информация автосервиса AutoTeamVologda в Вологде. Адрес, телефон, режим работы. Как добраться.',
-      metaKeywords: 'контакты автосервис вологда, адрес, телефон, режим работы',
+      title: 'Контакты AutoTeamVologda — Адрес, телефон, карта проезда в Вологде',
+      metaDescription: `Как добраться до мастерской AutoTeamVologda в Вологде. Адрес: ${contacts.address}, телефон ${contacts.phone}, режим работы: ${contacts.workHours}. Построить маршрут на карте.`,
+      metaKeywords: 'контакты автосервис вологда, адрес, телефон, режим работы, как добраться',
       contacts,
       csrfToken: res.locals.csrfToken,
     });
@@ -585,14 +583,52 @@ exports.contacts = async (req, res) => {
       metaDescription: 'Контактная информация.',
       contacts: {
         phone: '+7 (999) 790-90-91',
+        phoneRaw: '+79997909091',
         email: 'info@autoteamvologda.ru',
         address: 'г. Вологда, ул. Саммера, д. 70',
         workHours: 'Пн-Вс: 09:00 - 21:00',
         mapLat: 59.2239,
         mapLng: 39.8847,
+        mapZoom: 16,
         vk: 'https://vk.com/autoteamvologda',
+        isOpen: true,
       },
       csrfToken: res.locals.csrfToken,
+    });
+  }
+};
+
+// ============================================
+// ДИНАМИЧЕСКАЯ СТРАНИЦА (Политика конфиденциальности и др.)
+// ============================================
+exports.privacyPolicy = async (req, res) => {
+  try {
+    const pageService = require('../services/pageService');
+    
+    const page = await pageService.findBySlug('privacy-policy');
+    
+    if (!page) {
+      return res.status(404).render('pages/errors/404', {
+        title: 'Страница не найдена | AutoTeamVologda',
+        url: req.originalUrl,
+      });
+    }
+    
+    res.render('pages/privacy/index', {
+      title: page.seo_title || page.title,
+      metaDescription: page.seo_description || '',
+      metaRobots: 'noindex, follow', // Политика не приоритетна для SEO
+      page,
+    });
+  } catch (error) {
+    logger.error('Error loading privacy policy', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    res.status(500).render('pages/errors/500', {
+      title: 'Ошибка сервера | AutoTeamVologda',
+      error: error.message,
     });
   }
 };

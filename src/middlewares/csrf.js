@@ -9,6 +9,7 @@ const csrfExcludedRoutes = [
   '/test-session/',
 ];
 
+// Функция для проверки, нужно ли игнорировать CSRF
 const shouldIgnoreCSRF = (req) => {
   return csrfExcludedRoutes.some(route => req.path.startsWith(route));
 };
@@ -18,9 +19,13 @@ const generateToken = () => {
   return crypto.randomBytes(32).toString('hex');
 };
 
-// Middleware для генерации и проверки CSRF-токена
-const csrfMiddleware = (req, res, next) => {
+// ============================================
+// MIDDLEWARE 1: Генерация токена и передача в EJS
+// (должен быть ПЕРВЫМ, для GET-запросов)
+// ============================================
+const csrfTokenToLocals = (req, res, next) => {
   if (shouldIgnoreCSRF(req)) {
+    res.locals.csrfToken = '';
     return next();
   }
   
@@ -33,22 +38,45 @@ const csrfMiddleware = (req, res, next) => {
     return next();
   }
   
-  // Для POST/PUT/DELETE проверяем токен
+  // Для POST-запросов просто передаём токен (если он есть)
+  res.locals.csrfToken = req.session.csrfToken || '';
+  next();
+};
+
+// ============================================
+// MIDDLEWARE 2: Проверка токена для POST/PUT/DELETE
+// (должен быть ВТОРЫМ, для не-GET запросов)
+// ============================================
+const csrfMiddleware = (req, res, next) => {
+  // Пропускаем исключённые маршруты
+  if (shouldIgnoreCSRF(req)) {
+    return next();
+  }
+  
+  // GET, HEAD, OPTIONS не требуют проверки
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
+    return next();
+  }
+  
+  // Получаем токен из разных источников
   const bodyToken = req.body && req.body._csrf;
   const queryToken = req.query && req.query._csrf;
   const headerToken = req.headers['x-csrf-token'] || req.headers['x-xsrf-token'];
   
   const submittedToken = bodyToken || queryToken || headerToken;
+  const sessionToken = req.session && req.session.csrfToken;
   
-  if (!submittedToken || submittedToken !== req.session.csrfToken) {
+  // Проверяем совпадение
+  if (!submittedToken || !sessionToken || submittedToken !== sessionToken) {
     logger.warn('CSRF validation failed', {
       method: req.method,
       url: req.originalUrl,
       ip: req.ip,
       submittedToken: submittedToken ? 'present' : 'missing',
-      sessionToken: req.session.csrfToken ? 'present' : 'missing',
+      sessionToken: sessionToken ? 'present' : 'missing',
     });
     
+    // Для AJAX-запросов возвращаем JSON
     if (req.xhr || req.headers.accept?.includes('application/json')) {
       return res.status(403).json({
         success: false,
@@ -56,15 +84,20 @@ const csrfMiddleware = (req, res, next) => {
       });
     }
     
+    // Для обычных запросов показываем HTML-страницу
     return res.status(403).render('pages/errors/csrf-error', {
       title: 'Ошибка безопасности',
-      message: 'Неверный CSRF-токен. Возможно, срок действия сессии истек.',
+      message: 'Неверный CSRF-токен. Возможно, срок действия сессии истёк.',
     });
   }
   
   next();
 };
 
+// ============================================
+// ЭКСПОРТ — ОБА MIDDLEWARE!
+// ============================================
 module.exports = {
+  csrfTokenToLocals,
   csrfMiddleware,
 };
