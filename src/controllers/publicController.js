@@ -1,120 +1,830 @@
 // src/controllers/publicController.js
 const { logger } = require('../utils/logger');
+const serviceService = require('../services/serviceService');
+const db = require('../db/knex');
 
-// Главная страница
-exports.home = (req, res) => {
-  res.render('pages/home/index', {
-    title: 'AutoTeamVologda — Профессиональный ремонт автомобилей в Вологде',
-    metaDescription: 'Автосервис AutoTeamVologda в Вологде. Качественный ремонт автомобилей любых марок. Диагностика, кузовной ремонт, покраска, шиномонтаж.',
+// ============================================
+// ГЛАВНАЯ СТРАНИЦА
+// ============================================
+exports.home = async (req, res) => {
+  try {
+    // Получаем активные услуги для главной страницы
+    let services = [];
+    try {
+      services = await serviceService.getAllActive();
+    } catch (err) {
+      logger.warn('Could not load services for home page', { error: err.message });
+    }
+    
+    // Получаем опубликованные работы из галереи (если таблица существует)
+    let gallery = [];
+    try {
+      gallery = await db('gallery')
+        .where({ is_published: true })
+        .orderBy('created_at', 'desc')
+        .limit(6);
+    } catch (err) {
+      // Таблица gallery ещё не создана
+    }
+    
+    // Получаем опубликованные отзывы (если таблица существует)
+    let reviews = [];
+    try {
+      reviews = await db('reviews')
+        .where({ is_published: true })
+        .orderBy('created_at', 'desc')
+        .limit(10);
+    } catch (err) {
+      // Таблица reviews ещё не создана
+    }
+    
+    res.render('pages/home/index', {
+      title: 'AutoTeamVologda — Профессиональный ремонт автомобилей в Вологде',
+      metaDescription: 'Автосервис AutoTeamVologda в Вологде. Качественный ремонт автомобилей любых марок. Кузовной ремонт, покраска, полировка, ремонт бамперов.',
+      metaKeywords: 'автосервис вологда, кузовной ремонт, покраска авто, полировка, ремонт бамперов',
+      ogImage: '/images/og-home.jpg',
+      services,
+      gallery,
+      reviews,
+    });
+  } catch (error) {
+    logger.error('Error loading home page', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    res.render('pages/home/index', {
+      title: 'AutoTeamVologda — Профессиональный ремонт автомобилей в Вологде',
+      metaDescription: 'Автосервис AutoTeamVologda в Вологде.',
+      services: [],
+      gallery: [],
+      reviews: [],
+    });
+  }
+};
+
+// ============================================
+// СТРАНИЦА УСЛУГ (список)
+// ============================================
+exports.services = async (req, res) => {
+  try {
+    const services = await serviceService.getAllActive();
+    
+    res.render('pages/services/index', {
+      title: 'Услуги автосервиса в Вологде | AutoTeamVologda',
+      metaDescription: 'Полный спектр услуг автосервиса в Вологде: кузовной ремонт, покраска, сварка, полировка, ремонт бамперов. Запишитесь онлайн!',
+      metaKeywords: 'услуги автосервиса вологда, кузовной ремонт, покраска, сварка, полировка',
+      services,
+    });
+  } catch (error) {
+    logger.error('Error loading services page', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    res.render('pages/services/index', {
+      title: 'Услуги автосервиса | AutoTeamVologda',
+      metaDescription: 'Полный спектр услуг автосервиса в Вологде.',
+      services: [],
+    });
+  }
+};
+
+// ============================================
+// ДЕТАЛЬНАЯ СТРАНИЦА УСЛУГИ
+// ============================================
+exports.serviceDetail = async (req, res) => {
+  try {
+    const { slug } = req.params;
+    
+    // Получаем услугу по slug
+    const service = await serviceService.findBySlug(slug);
+    
+    if (!service) {
+      return res.status(404).render('pages/errors/404', {
+        title: 'Услуга не найдена | AutoTeamVologda',
+        url: req.originalUrl,
+      });
+    }
+    
+    // Получаем прайс-листы для этой услуги (если таблица существует)
+    let prices = [];
+    try {
+      prices = await db('service_prices')
+        .where({ service_id: service.id, is_active: true })
+        .orderBy('sort_order', 'asc');
+    } catch (err) {
+      // Таблица service_prices ещё не создана
+    }
+    
+    // Получаем связанные работы из галереи (если есть)
+    let relatedGallery = [];
+    try {
+      relatedGallery = await db('gallery')
+        .where({ service_id: service.id, is_published: true })
+        .orderBy('created_at', 'desc')
+        .limit(4);
+    } catch (err) {
+      // Таблица gallery ещё не создана
+    }
+    
+    // Breadcrumbs
+    const breadcrumbs = [
+      { title: 'Главная', url: '/' },
+      { title: 'Услуги', url: '/services' },
+      { title: service.title, url: `/services/${service.slug}` },
+    ];
+    
+    res.render('pages/services/detail', {
+      title: service.seo_title || `${service.title} в Вологде | AutoTeamVologda`,
+      metaDescription: service.seo_description || service.short_description,
+      metaKeywords: `${service.title.toLowerCase()}, ${service.title.toLowerCase()} вологда`,
+      ogImage: service.og_image || '/images/og-services.jpg',
+      service,
+      prices,
+      relatedGallery,
+      breadcrumbs,
+    });
+  } catch (error) {
+    logger.error('Error loading service detail', {
+      error: error.message,
+      stack: error.stack,
+      slug: req.params.slug,
+    });
+    
+    res.status(500).render('pages/errors/500', {
+      title: 'Ошибка сервера | AutoTeamVologda',
+      error: error.message,
+    });
+  }
+};
+
+// ============================================
+// СТРАНИЦА ГАЛЕРЕИ
+// ============================================
+exports.gallery = async (req, res) => {
+  try {
+    const { category, page = 1 } = req.query;
+    const limit = 12;
+    const offset = (page - 1) * limit;
+    
+    let gallery = [];
+    let total = 0;
+    let categories = [];
+    
+    // Получаем категории (если таблица существует)
+    try {
+      categories = await db('gallery_categories')
+        .where({ is_active: true })
+        .orderBy('sort_order', 'asc');
+    } catch (err) {
+      // Таблица gallery_categories ещё не создана
+    }
+    
+    // Получаем опубликованные работы
+    try {
+      const query = db('gallery')
+        .where({ is_published: true });
+      
+      if (category) {
+        query.where({ category_slug: category });
+      }
+      
+      // Получаем общее количество для пагинации
+      const countResult = await query.clone().count('id as count').first();
+      total = parseInt(countResult.count) || 0;
+      
+      // Получаем работы с пагинацией
+      gallery = await query
+        .orderBy('created_at', 'desc')
+        .limit(limit)
+        .offset(offset);
+    } catch (err) {
+      // Таблица gallery ещё не создана
+    }
+    
+    const totalPages = Math.ceil(total / limit);
+    
+    res.render('pages/gallery/index', {
+      title: 'Галерея работ | AutoTeamVologda',
+      metaDescription: 'Примеры наших работ: кузовной ремонт, покраска, полировка автомобилей в Вологде. До и после.',
+      metaKeywords: 'галерея работ, автосервис вологда, до и после, кузовной ремонт',
+      gallery,
+      categories,
+      currentCategory: category || null,
+      pagination: {
+        current: parseInt(page),
+        total: totalPages,
+        hasNext: page < totalPages,
+        hasPrev: page > 1,
+      },
+    });
+  } catch (error) {
+    logger.error('Error loading gallery page', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    res.render('pages/gallery/index', {
+      title: 'Галерея работ | AutoTeamVologda',
+      metaDescription: 'Примеры наших работ.',
+      gallery: [],
+      categories: [],
+      currentCategory: null,
+      pagination: { current: 1, total: 0, hasNext: false, hasPrev: false },
+    });
+  }
+};
+
+// ============================================
+// ДЕТАЛЬНАЯ СТРАНИЦА ГАЛЕРЕИ
+// ============================================
+exports.galleryDetail = async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    let galleryItem = null;
+    let relatedItems = [];
+    
+    try {
+      // Получаем работу по ID
+      galleryItem = await db('gallery')
+        .where({ id, is_published: true })
+        .first();
+      
+      if (!galleryItem) {
+        return res.status(404).render('pages/errors/404', {
+          title: 'Работа не найдена | AutoTeamVologda',
+          url: req.originalUrl,
+        });
+      }
+      
+      // Получаем связанные работы (из той же категории)
+      relatedItems = await db('gallery')
+        .where({ 
+          is_published: true, 
+          category_slug: galleryItem.category_slug 
+        })
+        .whereNot({ id: galleryItem.id })
+        .orderBy('created_at', 'desc')
+        .limit(4);
+    } catch (err) {
+      // Таблица gallery ещё не создана
+      return res.status(404).render('pages/errors/404', {
+        title: 'Работа не найдена | AutoTeamVologda',
+        url: req.originalUrl,
+      });
+    }
+    
+    const breadcrumbs = [
+      { title: 'Главная', url: '/' },
+      { title: 'Галерея', url: '/gallery' },
+      { title: galleryItem.title, url: `/gallery/${galleryItem.id}` },
+    ];
+    
+    res.render('pages/gallery/detail', {
+      title: `${galleryItem.title} | Галерея работ | AutoTeamVologda`,
+      metaDescription: galleryItem.description || galleryItem.title,
+      galleryItem,
+      relatedItems,
+      breadcrumbs,
+    });
+  } catch (error) {
+    logger.error('Error loading gallery detail', {
+      error: error.message,
+      stack: error.stack,
+      id: req.params.id,
+    });
+    
+    res.status(500).render('pages/errors/500', {
+      title: 'Ошибка сервера | AutoTeamVologda',
+      error: error.message,
+    });
+  }
+};
+
+// ============================================
+// СТРАНИЦА ОТЗЫВОВ
+// ============================================
+exports.reviews = async (req, res) => {
+  try {
+    const { page = 1 } = req.query;
+    const limit = 10;
+    const offset = (page - 1) * limit;
+    
+    let reviews = [];
+    let total = 0;
+    let averageRating = 0;
+    let ratingStats = {};
+    
+    try {
+      // Получаем опубликованные отзывы
+      const query = db('reviews').where({ is_published: true });
+      
+      const countResult = await query.clone().count('id as count').first();
+      total = parseInt(countResult.count) || 0;
+      
+      reviews = await query
+        .orderBy('created_at', 'desc')
+        .limit(limit)
+        .offset(offset);
+      
+      // Средняя оценка
+      const avgResult = await db('reviews')
+        .where({ is_published: true })
+        .avg('rating as avg')
+        .first();
+      averageRating = parseFloat(avgResult.avg) || 0;
+      
+      // Статистика по оценкам (сколько 5-звёздочных, 4-звёздочных и т.д.)
+      const stats = await db('reviews')
+        .where({ is_published: true })
+        .select('rating')
+        .count('id as count')
+        .groupBy('rating');
+      
+      ratingStats = {
+        5: 0, 4: 0, 3: 0, 2: 0, 1: 0,
+      };
+      stats.forEach(s => {
+        ratingStats[s.rating] = parseInt(s.count);
+      });
+    } catch (err) {
+      // Таблица reviews ещё не создана
+    }
+    
+    const totalPages = Math.ceil(total / limit);
+    
+    res.render('pages/reviews/index', {
+      title: 'Отзывы клиентов | AutoTeamVologda',
+      metaDescription: 'Отзывы наших клиентов о качестве услуг автосервиса AutoTeamVologda в Вологде.',
+      metaKeywords: 'отзывы автосервис вологда, отзывы клиентов, рейтинг',
+      reviews,
+      total,
+      averageRating: averageRating.toFixed(1),
+      ratingStats,
+      pagination: {
+        current: parseInt(page),
+        total: totalPages,
+        hasNext: page < totalPages,
+        hasPrev: page > 1,
+      },
+    });
+  } catch (error) {
+    logger.error('Error loading reviews page', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    res.render('pages/reviews/index', {
+      title: 'Отзывы клиентов | AutoTeamVologda',
+      metaDescription: 'Отзывы наших клиентов.',
+      reviews: [],
+      total: 0,
+      averageRating: 0,
+      ratingStats: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+      pagination: { current: 1, total: 0, hasNext: false, hasPrev: false },
+    });
+  }
+};
+
+// ============================================
+// СТРАНИЦА ЗАПИСИ НА СЕРВИС
+// ============================================
+exports.booking = async (req, res) => {
+  try {
+    // Получаем активные услуги для выпадающего списка
+    let services = [];
+    try {
+      services = await serviceService.getAllActive();
+    } catch (err) {
+      logger.warn('Could not load services for booking page', { error: err.message });
+    }
+    
+    res.render('pages/booking/index', {
+      title: 'Запись на сервис | AutoTeamVologda',
+      metaDescription: 'Запишитесь на ремонт автомобиля в автосервис AutoTeamVologda в Вологде онлайн. Быстро и удобно!',
+      metaKeywords: 'запись на сервис, автосервис вологда, онлайн запись',
+      services,
+      csrfToken: res.locals.csrfToken,
+      formData: {}, // Для восстановления формы при ошибке
+      errors: {},
+    });
+  } catch (error) {
+    logger.error('Error loading booking page', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    res.render('pages/booking/index', {
+      title: 'Запись на сервис | AutoTeamVologda',
+      metaDescription: 'Запишитесь на ремонт автомобиля.',
+      services: [],
+      csrfToken: res.locals.csrfToken,
+      formData: {},
+      errors: {},
+    });
+  }
+};
+
+// ============================================
+// ОБРАБОТКА ФОРМЫ ЗАПИСИ
+// ============================================
+exports.bookingSubmit = async (req, res) => {
+  try {
+    const { name, phone, email, service_id, car_model, date, time, comment } = req.body;
+    
+    // Валидация
+    const errors = {};
+    
+    if (!name || name.trim().length < 2) {
+      errors.name = 'Имя должно содержать минимум 2 символа';
+    }
+    
+    if (!phone || !/^\+?[0-9\s\-\(\)]{10,20}$/.test(phone)) {
+      errors.phone = 'Введите корректный номер телефона';
+    }
+    
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = 'Введите корректный email';
+    }
+    
+    if (!service_id) {
+      errors.service_id = 'Выберите услугу';
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      const services = await serviceService.getAllActive();
+      
+      return res.status(400).render('pages/booking/index', {
+        title: 'Запись на сервис | AutoTeamVologda',
+        metaDescription: 'Запишитесь на ремонт автомобиля.',
+        services,
+        csrfToken: res.locals.csrfToken,
+        formData: { name, phone, email, service_id, car_model, date, time, comment },
+        errors,
+      });
+    }
+    
+    // Сохраняем заявку в БД (если таблица существует)
+    let bookingId = null;
+    try {
+      const [booking] = await db('bookings')
+        .insert({
+          name: name.trim(),
+          phone: phone.trim(),
+          email: email ? email.trim() : null,
+          service_id: parseInt(service_id),
+          car_model: car_model ? car_model.trim() : null,
+          preferred_date: date || null,
+          preferred_time: time || null,
+          comment: comment ? comment.trim() : null,
+          status: 'new',
+          source: 'website',
+          ip_address: req.ip,
+          user_agent: req.get('User-Agent'),
+          created_at: new Date(),
+          updated_at: new Date(),
+        })
+        .returning('id');
+      
+      bookingId = booking.id;
+      
+      logger.info('New booking created', {
+        bookingId,
+        name,
+        phone,
+        service_id,
+        ip: req.ip,
+      });
+      
+      // TODO: Отправка email-уведомления (этап 7.4)
+      // TODO: Отправка Telegram-уведомления (этап 7.5)
+      
+    } catch (err) {
+      logger.error('Error saving booking to database', {
+        error: err.message,
+        stack: err.stack,
+        name,
+        phone,
+      });
+      
+      // Даже если БД недоступна, логируем заявку (будет обработана позже)
+      logger.warn('Booking saved to logs only (DB unavailable)', {
+        name,
+        phone,
+        service_id,
+      });
+    }
+    
+    // Для AJAX-запросов возвращаем JSON
+    if (req.xhr || req.headers.accept?.includes('application/json')) {
+      return res.json({
+        success: true,
+        message: 'Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время.',
+        bookingId,
+      });
+    }
+    
+    // Для обычных форм — редирект на страницу успеха
+    res.redirect('/booking/success');
+    
+  } catch (error) {
+    logger.error('Error processing booking', {
+      error: error.message,
+      stack: error.stack,
+      body: req.body,
+    });
+    
+    if (req.xhr || req.headers.accept?.includes('application/json')) {
+      return res.status(500).json({
+        success: false,
+        message: 'Произошла ошибка при отправке заявки. Пожалуйста, попробуйте позже.',
+      });
+    }
+    
+    res.status(500).render('pages/errors/500', {
+      title: 'Ошибка сервера | AutoTeamVologda',
+      error: error.message,
+    });
+  }
+};
+
+// ============================================
+// СТРАНИЦА УСПЕШНОЙ ЗАПИСИ
+// ============================================
+exports.bookingSuccess = (req, res) => {
+  res.render('pages/booking/success', {
+    title: 'Заявка отправлена | AutoTeamVologda',
+    metaDescription: 'Ваша заявка успешно отправлена. Мы свяжемся с вами в ближайшее время.',
   });
 };
 
-// Страница услуг
-exports.services = (req, res) => {
-  res.render('pages/services/index', {
-    title: 'Услуги автосервиса | AutoTeamVologda',
-    metaDescription: 'Полный спектр услуг автосервиса в Вологде: диагностика, кузовной ремонт, покраска, шиномонтаж, замена масла и фильтров.',
-  });
+// ============================================
+// СТРАНИЦА КОНТАКТОВ
+// ============================================
+exports.contacts = async (req, res) => {
+  try {
+    // Получаем настройки контактов из БД (если таблица существует)
+    let contacts = {
+      phone: '+7 (999) 790-90-91',
+      email: 'info@autoteamvologda.ru',
+      address: 'г. Вологда, ул. Саммера, д. 70',
+      workHours: 'Пн-Вс: 09:00 - 21:00',
+      mapLat: 59.2239,
+      mapLng: 39.8847,
+      vk: 'https://vk.com/autoteamvologda',
+    };
+    
+    try {
+      const settings = await db('settings')
+        .whereIn('key', [
+          'contact_phone', 'contact_email', 'contact_address',
+          'work_hours', 'map_lat', 'map_lng', 'vk_url'
+        ]);
+      
+      settings.forEach(s => {
+        switch (s.key) {
+          case 'contact_phone': contacts.phone = s.value; break;
+          case 'contact_email': contacts.email = s.value; break;
+          case 'contact_address': contacts.address = s.value; break;
+          case 'work_hours': contacts.workHours = s.value; break;
+          case 'map_lat': contacts.mapLat = parseFloat(s.value); break;
+          case 'map_lng': contacts.mapLng = parseFloat(s.value); break;
+          case 'vk_url': contacts.vk = s.value; break;
+        }
+      });
+    } catch (err) {
+      // Таблица settings ещё не создана — используем значения по умолчанию
+    }
+    
+    res.render('pages/contacts/index', {
+      title: 'Контакты | AutoTeamVologda',
+      metaDescription: 'Контактная информация автосервиса AutoTeamVologda в Вологде. Адрес, телефон, режим работы. Как добраться.',
+      metaKeywords: 'контакты автосервис вологда, адрес, телефон, режим работы',
+      contacts,
+      csrfToken: res.locals.csrfToken,
+    });
+  } catch (error) {
+    logger.error('Error loading contacts page', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    res.render('pages/contacts/index', {
+      title: 'Контакты | AutoTeamVologda',
+      metaDescription: 'Контактная информация.',
+      contacts: {
+        phone: '+7 (999) 790-90-91',
+        email: 'info@autoteamvologda.ru',
+        address: 'г. Вологда, ул. Саммера, д. 70',
+        workHours: 'Пн-Вс: 09:00 - 21:00',
+        mapLat: 59.2239,
+        mapLng: 39.8847,
+        vk: 'https://vk.com/autoteamvologda',
+      },
+      csrfToken: res.locals.csrfToken,
+    });
+  }
 };
 
-// Детальная страница услуги
-exports.serviceDetail = (req, res) => {
-  const { slug } = req.params;
-  
-  // Здесь будет запрос к БД для получения услуги по slug
-  // Пока что возвращаем заглушку
-  res.render('pages/services/detail', {
-    title: `${slug} | AutoTeamVologda`,
-    serviceSlug: slug,
-  });
+// ============================================
+// ОБРАБОТКА ФОРМЫ КОНТАКТОВ
+// ============================================
+exports.contactsSubmit = async (req, res) => {
+  try {
+    const { name, email, phone, message } = req.body;
+    
+    // Валидация
+    const errors = {};
+    
+    if (!name || name.trim().length < 2) {
+      errors.name = 'Имя должно содержать минимум 2 символа';
+    }
+    
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = 'Введите корректный email';
+    }
+    
+    if (!message || message.trim().length < 10) {
+      errors.message = 'Сообщение должно содержать минимум 10 символов';
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.status(400).json({
+          success: false,
+          errors,
+        });
+      }
+      
+      return res.status(400).render('pages/contacts/index', {
+        title: 'Контакты | AutoTeamVologda',
+        metaDescription: 'Контактная информация.',
+        contacts: {},
+        csrfToken: res.locals.csrfToken,
+        formData: { name, email, phone, message },
+        errors,
+      });
+    }
+    
+    // Сохраняем сообщение в БД (если таблица существует)
+    try {
+      await db('contact_messages').insert({
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone ? phone.trim() : null,
+        message: message.trim(),
+        ip_address: req.ip,
+        user_agent: req.get('User-Agent'),
+        is_read: false,
+        created_at: new Date(),
+      });
+      
+      logger.info('New contact message received', {
+        name,
+        email,
+        ip: req.ip,
+      });
+      
+      // TODO: Отправка email-уведомления (этап 7.4)
+      
+    } catch (err) {
+      logger.error('Error saving contact message', {
+        error: err.message,
+        stack: err.stack,
+      });
+    }
+    
+    if (req.xhr || req.headers.accept?.includes('application/json')) {
+      return res.json({
+        success: true,
+        message: 'Сообщение успешно отправлено! Мы ответим вам в ближайшее время.',
+      });
+    }
+    
+    res.redirect('/contacts?success=1');
+    
+  } catch (error) {
+    logger.error('Error processing contact form', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    if (req.xhr || req.headers.accept?.includes('application/json')) {
+      return res.status(500).json({
+        success: false,
+        message: 'Произошла ошибка при отправке сообщения.',
+      });
+    }
+    
+    res.status(500).render('pages/errors/500', {
+      title: 'Ошибка сервера | AutoTeamVologda',
+      error: error.message,
+    });
+  }
 };
 
-// Галерея
-exports.gallery = (req, res) => {
-  res.render('pages/gallery/index', {
-    title: 'Галерея работ | AutoTeamVologda',
-    metaDescription: 'Примеры наших работ: кузовной ремонт, покраска, полировка автомобилей в Вологде.',
-  });
-};
-
-// Детальная страница галереи
-exports.galleryDetail = (req, res) => {
-  const { id } = req.params;
-  
-  res.render('pages/gallery/detail', {
-    title: 'Работа из галереи | AutoTeamVologda',
-    galleryId: id,
-  });
-};
-
-// Отзывы
-exports.reviews = (req, res) => {
-  res.render('pages/reviews/index', {
-    title: 'Отзывы клиентов | AutoTeamVologda',
-    metaDescription: 'Отзывы наших клиентов о качестве услуг автосервиса AutoTeamVologda в Вологде.',
-  });
-};
-
-// Запись на сервис
-exports.booking = (req, res) => {
-  res.render('pages/booking/index', {
-    title: 'Запись на сервис | AutoTeamVologda',
-    metaDescription: 'Запишитесь на ремонт автомобиля в автосервис AutoTeamVologda в Вологде онлайн.',
-  });
-};
-
-// Обработка формы записи
-exports.bookingSubmit = (req, res) => {
-  const { name, phone, service, date, comment } = req.body;
-  
-  logger.info('New booking request', {
-    name,
-    phone,
-    service,
-    date,
-    comment,
-    ip: req.ip,
-  });
-  
-  // Здесь будет сохранение в БД и отправка уведомлений
-  
-  res.json({
-    success: true,
-    message: 'Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время.',
-  });
-};
-
-// Контакты
-exports.contacts = (req, res) => {
-  res.render('pages/contacts/index', {
-    title: 'Контакты | AutoTeamVologda',
-    metaDescription: 'Контактная информация автосервиса AutoTeamVologda в Вологде. Адрес, телефон, режим работы.',
-  });
-};
-
-// Обработка формы контактов
-exports.contactsSubmit = (req, res) => {
-  const { name, email, phone, message } = req.body;
-  
-  logger.info('New contact request', {
-    name,
-    email,
-    phone,
-    message,
-    ip: req.ip,
-  });
-  
-  // Здесь будет сохранение в БД и отправка email
-  
-  res.json({
-    success: true,
-    message: 'Сообщение успешно отправлено! Мы ответим вам в ближайшее время.',
-  });
-};
-
-// Политика конфиденциальности
+// ============================================
+// ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ
+// ============================================
 exports.privacy = (req, res) => {
   res.render('pages/privacy/index', {
     title: 'Политика конфиденциальности | AutoTeamVologda',
+    metaDescription: 'Политика конфиденциальности автосервиса AutoTeamVologda. Как мы обрабатываем ваши персональные данные.',
+    metaRobots: 'noindex, follow',
   });
+};
+
+// ============================================
+// СТРАНИЦА "О НАС" (если нужна)
+// ============================================
+exports.about = (req, res) => {
+  res.render('pages/about/index', {
+    title: 'О нас | AutoTeamVologda',
+    metaDescription: 'Узнайте больше о автосервисе AutoTeamVologda. Наша история, команда, преимущества.',
+    metaKeywords: 'о нас, автосервис вологда, история, команда',
+  });
+};
+
+// ============================================
+// ПОИСК (AJAX)
+// ============================================
+exports.search = async (req, res) => {
+  try {
+    const { q } = req.query;
+    
+    if (!q || q.trim().length < 2) {
+      return res.json({
+        success: true,
+        results: [],
+        query: q || '',
+      });
+    }
+    
+    const query = q.trim().toLowerCase();
+    const results = [];
+    
+    // Поиск по услугам
+    try {
+      const services = await db('services')
+        .where({ is_active: true })
+        .where(function() {
+          this.where('title', 'ilike', `%${query}%`)
+              .orWhere('short_description', 'ilike', `%${query}%`);
+        })
+        .limit(5);
+      
+      services.forEach(s => {
+        results.push({
+          type: 'service',
+          title: s.title,
+          description: s.short_description,
+          url: `/services/${s.slug}`,
+          icon: '🔧',
+        });
+      });
+    } catch (err) {}
+    
+    // Поиск по галерее
+    try {
+      const gallery = await db('gallery')
+        .where({ is_published: true })
+        .where('title', 'ilike', `%${query}%`)
+        .limit(3);
+      
+      gallery.forEach(g => {
+        results.push({
+          type: 'gallery',
+          title: g.title,
+          description: g.description || '',
+          url: `/gallery/${g.id}`,
+          icon: '🖼️',
+        });
+      });
+    } catch (err) {}
+    
+    logger.info('Search performed', {
+      query: q,
+      resultsCount: results.length,
+    });
+    
+    res.json({
+      success: true,
+      results,
+      query: q,
+    });
+  } catch (error) {
+    logger.error('Error performing search', {
+      error: error.message,
+      stack: error.stack,
+      query: req.query.q,
+    });
+    
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка при выполнении поиска',
+      results: [],
+    });
+  }
 };
