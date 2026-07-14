@@ -1,5 +1,33 @@
 <!-- views/partials/hero/hero.ejs -->
-<section class="hero">
+<section class="hero" id="hero">
+  
+  <!-- Видео-фон -->
+  <div class="hero__video-wrapper">
+    <!-- 
+      Видео загружается лениво через JS (heroVideo.js).
+      Атрибут data-src содержит путь к видео.
+      Poster — изображение-заглушка, показывается до загрузки видео.
+    -->
+    <video 
+      class="hero__video" 
+      id="heroVideo"
+      data-src="/videos/hero-bg.mp4"
+      poster="/images/hero-poster.jpg"
+      muted 
+      loop 
+      playsinline
+      preload="none"
+      aria-hidden="true"
+    >
+      <!-- Fallback для старых браузеров -->
+      Your browser does not support the video tag.
+    </video>
+  </div>
+
+  <!-- Затемняющий оверлей -->
+  <div class="hero__overlay"></div>
+
+  <!-- Контент -->
   <div class="hero__container">
     
     <!-- Overline (метка) -->
@@ -24,7 +52,7 @@
         <span class="icon">📞</span>
         <span>Рассчитать стоимость</span>
       </a>
-      <a href="/gallery" class="btn btn--outline btn--lg btn--icon">
+      <a href="/gallery" class="btn btn--outline btn--lg btn--icon" style="color: white; border-color: white;">
         <span class="icon">🖼️</span>
         <span>Смотреть работы</span>
       </a>
