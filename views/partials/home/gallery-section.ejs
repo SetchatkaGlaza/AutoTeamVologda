@@ -1,0 +1,87 @@
+<!-- views/partials/home/gallery-section.ejs -->
+<section class="gallery-section" id="gallery">
+  <div class="container">
+    
+    <!-- Заголовок секции -->
+    <div class="gallery-section__header" data-animate="fade-up">
+      <div class="gallery-section__overline">Портфолио</div>
+      <h2 class="gallery-section__title">Наши работы</h2>
+      <p class="gallery-section__subtitle">
+        Каждый автомобиль — уникальный проект. Посмотрите, как мы возвращаем машинам первозданный вид.
+      </p>
+    </div>
+
+    <!-- Masonry сетка -->
+    <div class="gallery-section__grid">
+      
+      <% if (typeof gallery !== 'undefined' && gallery && gallery.length > 0) { %>
+        <% gallery.forEach(function(work, index) { %>
+          <a href="/gallery/<%= work.slug %>" class="gallery-card" data-animate="fade-up" data-animate-delay="<%= index * 80 %>" style="--card-aspect: <%= index % 3 === 0 ? '4/3' : index % 3 === 1 ? '3/4' : '1/1' %>;">
+            
+            <!-- Изображение -->
+            <div class="gallery-card__image">
+              <% if (work.images && work.images.after && work.images.after.length > 0) { %>
+                <img src="<%= work.images.after[0].file_path_thumb || work.images.after[0].file_path %>" alt="<%= work.title %>" loading="lazy">
+              <% } else if (work.images && work.images.before && work.images.before.length > 0) { %>
+                <img src="<%= work.images.before[0].file_path_thumb || work.images.before[0].file_path %>" alt="<%= work.title %>" loading="lazy">
+              <% } else { %>
+                <div class="gallery-card__placeholder">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 16L8.58579 11.4142C8.96186 11.0381 9.0997 10.9003 9.25485 10.8485C9.39137 10.803 9.53863 10.803 9.67515 10.8485C9.8303 10.9003 9.96814 11.0381 10.3442 11.4142L14 15M14 15L16.5858 12.4142C16.9619 12.0381 17.0997 11.9003 17.2549 11.8485C17.3914 11.803 17.5386 11.803 17.6752 11.8485C17.8303 11.9003 17.9681 12.0381 18.3442 12.4142L20 14M14 15L16 17M16 17L18.3442 14.6558C18.7203 14.2797 18.8581 14.1419 19.0133 14.0901C19.1498 14.0446 19.2971 14.0446 19.4336 14.0901C19.5887 14.1419 19.7266 14.2797 20.1026 14.6558L22 16.5M10 20H14C18.0294 20 20.0442 20 21.2721 18.7721C22.5 17.5442 22.5 15.5294 22.5 11.5V10.5C22.5 6.47062 22.5 4.45583 21.2721 3.22794C20.0442 2 18.0294 2 14 2H10C5.97056 2 3.95578 2 2.72789 3.22794C1.5 4.45583 1.5 6.47062 1.5 10.5V11.5C1.5 15.5294 1.5 17.5442 2.72789 18.7721C3.95578 20 5.97056 20 10 20Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              <% } %>
+              
+              <!-- Overlay с информацией -->
+              <div class="gallery-card__overlay">
+                <div class="gallery-card__info">
+                  <h3 class="gallery-card__title"><%= work.title %></h3>
+                  <% if (work.category_name) { %>
+                    <span class="gallery-card__category"><%= work.category_name %></span>
+                  <% } %>
+                </div>
+                <div class="gallery-card__icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Метаданные (видны всегда на мобильных) -->
+            <div class="gallery-card__meta">
+              <h3 class="gallery-card__meta-title"><%= work.title %></h3>
+              <div class="gallery-card__meta-info">
+                <% if (work.car_brand || work.car_model) { %>
+                  <span><%= work.car_brand %> <%= work.car_model %></span>
+                <% } %>
+                <% if (work.work_duration_days) { %>
+                  <span>•</span>
+                  <span><%= work.work_duration_days %> дн.</span>
+                <% } %>
+              </div>
+            </div>
+
+          </a>
+        <% }); %>
+      <% } else { %>
+        <!-- Fallback если галерея пуста -->
+        <div class="gallery-section__empty">
+          <p>Работы скоро появятся. Следите за обновлениями!</p>
+        </div>
+      <% } %>
+
+    </div>
+
+    <!-- Кнопка "Смотреть все" -->
+    <div class="gallery-section__cta" data-animate="fade-up">
+      <a href="/gallery" class="btn btn--outline btn--lg">
+        Смотреть все работы
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+
+  </div>
+</section>

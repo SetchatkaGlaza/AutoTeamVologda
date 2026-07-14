@@ -10,6 +10,7 @@ exports.home = async (req, res) => {
   try {
     const serviceService = require('../services/serviceService');
     const reviewService = require('../services/reviewService');
+    const galleryService = require('../services/galleryService');
     
     // Получаем активные услуги (берем только первые 4 для главной страницы)
     let services = [];
@@ -36,17 +37,18 @@ exports.home = async (req, res) => {
       logger.warn('Could not load review stats', { error: err.message });
     }
     
-    // Получаем опубликованные работы из галереи
+    // Получаем последние опубликованные работы из галереи (6-9 работ для Masonry)
     let gallery = [];
-    try {
-      const db = require('../db/knex');
-      gallery = await db('gallery')
-        .where({ is_published: true })
-        .orderBy('created_at', 'desc')
-        .limit(6);
-    } catch (err) {
-      logger.warn('Could not load gallery for home page', { error: err.message });
-    }
+try {
+  const galleryService = require('../services/galleryService');
+  const galleryData = await galleryService.getPublished({
+    page: 1,
+    limit: 9,
+  });
+  gallery = galleryData.works;
+} catch (err) {
+  logger.warn('Could not load gallery for home page', { error: err.message });
+}
     
     res.render('pages/home/index', {
       title: 'AutoTeamVologda — Профессиональный ремонт автомобилей в Вологде',

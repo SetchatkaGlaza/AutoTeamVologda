@@ -23,7 +23,9 @@
 @import 'components/timeline-section';
 @import 'components/services-section';
 @import 'components/configurator-section';
-@import 'components/before-after-section'; // <-- ДОБАВЛЕНО
+@import 'components/before-after-section';
+@import 'components/process-section'; // <-- ДОБАВЛЕНО
+@import 'components/gallery-section'; // <-- ДОБАВЛЕНО
 
 // Базовые стили
 body {
