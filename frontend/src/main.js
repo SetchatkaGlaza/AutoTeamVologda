@@ -16,11 +16,13 @@ import { initPreloader } from './scripts/preloader.js';
 import { initHeroVideo } from './scripts/heroVideo.js';
 import { initConfigurator } from './scripts/configurator.js';
 import { initBeforeAfterSlider } from './scripts/beforeAfterSlider.js';
+import { initBookingForm } from './scripts/bookingForm.js';
+import { initMiniContactsMap } from './scripts/miniContactsMap.js';
 
 // Инициализация при загрузке DOM
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 AutoTeamVologda Frontend initialized');
-  console.log('📦 Modules: Preloader, Header, MobileMenu, ScrollAnimations, SmoothScroll, HeroVideo, Configurator, BeforeAfterSlider');
+  console.log('📦 Modules: Preloader, Header, MobileMenu, ScrollAnimations, SmoothScroll, HeroVideo, Configurator, BeforeAfterSlider, BookingForm, MiniContactsMap');
   
   // Preloader должен инициализироваться первым
   initPreloader();
@@ -33,4 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeroVideo();
   initConfigurator();
   initBeforeAfterSlider();
+  initBookingForm();
+  initMiniContactsMap();
 });

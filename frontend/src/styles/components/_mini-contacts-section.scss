@@ -1,0 +1,263 @@
+// ============================================
+// КОМПОНЕНТ: MINI CONTACTS SECTION
+// ============================================
+
+.mini-contacts-section {
+  padding: 128px 0;
+  background: $color-bg-secondary;
+  
+  @include mobile {
+    padding: 80px 0;
+  }
+
+  &__header {
+    text-align: center;
+    margin-bottom: 64px;
+    
+    @include mobile {
+      margin-bottom: 48px;
+    }
+  }
+
+  &__overline {
+    @include overline;
+    color: $color-electric-blue;
+    margin-bottom: 16px;
+  }
+
+  &__title {
+    @include heading-2;
+    color: $color-text-primary;
+    margin-bottom: 16px;
+  }
+
+  &__subtitle {
+    @include body-text-lg;
+    color: $color-text-tertiary;
+  }
+
+  // ============================================
+  // ОСНОВНОЙ LAYOUT
+  // ============================================
+  
+  &__grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 0;
+    border-radius: $border-radius-2xl;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba($color-black, 0.08);
+    
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // ============================================
+  // КАРТА
+  // ============================================
+  
+  &__map-wrapper {
+    position: relative;
+    min-height: 500px;
+    
+    @include tablet {
+      min-height: 400px;
+    }
+    
+    @include mobile {
+      min-height: 300px;
+    }
+  }
+
+  &__map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: $color-bg-tertiary;
+  }
+
+  &__map-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: $color-text-tertiary;
+    font-family: $font-body;
+  }
+
+  // ============================================
+  // КАРТОЧКА КОНТАКТОВ
+  // ============================================
+  
+  &__card {
+    background: $color-black;
+    color: $color-white;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    
+    @include mobile {
+      padding: 32px 24px;
+    }
+  }
+
+  // ============================================
+  // ДИНАМИЧЕСКИЙ СТАТУС
+  // ============================================
+  
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba($color-white, 0.1);
+    border-radius: $border-radius-full;
+    width: fit-content;
+    font-family: $font-ui;
+    font-size: 14px;
+    color: $color-white;
+  }
+
+  &__status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: $border-radius-full;
+    background: $color-green;
+    animation: pulse 2s infinite;
+    
+    &.is-closed {
+      background: $color-amber;
+    }
+  }
+
+  &__status-text {
+    font-weight: $font-weight-medium;
+  }
+
+  &__card-title {
+    font-family: $font-heading;
+    font-size: 24px;
+    font-weight: $font-weight-bold;
+    color: $color-white;
+    margin: 0;
+  }
+
+  // ============================================
+  // БЛОК СВЯЗИ
+  // ============================================
+  
+  &__contact-block {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__phone {
+    font-family: $font-ui;
+    font-size: 28px;
+    font-weight: $font-weight-bold;
+    color: $color-white;
+    text-decoration: none;
+    transition: color $transition-fast $easing-default;
+    
+    &:hover {
+      color: $color-electric-blue;
+    }
+    
+    @include mobile {
+      font-size: 24px;
+    }
+  }
+
+  &__messengers {
+    display: flex;
+    gap: 12px;
+  }
+
+  &__messenger {
+    width: 44px;
+    height: 44px;
+    background: rgba($color-white, 0.1);
+    border-radius: $border-radius-full;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $color-white;
+    transition: all $transition-fast $easing-default;
+    
+    &:hover {
+      background: $color-electric-blue;
+      transform: translateY(-2px);
+    }
+  }
+
+  // ============================================
+  // ЛОКАЦИЯ
+  // ============================================
+  
+  &__location {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__location-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-family: $font-body;
+    font-size: 16px;
+    color: rgba($color-white, 0.8);
+    
+    svg {
+      flex-shrink: 0;
+      color: $color-electric-blue;
+      margin-top: 2px;
+    }
+    
+    a {
+      color: rgba($color-white, 0.8);
+      text-decoration: none;
+      transition: color $transition-fast $easing-default;
+      
+      &:hover {
+        color: $color-electric-blue;
+      }
+    }
+  }
+
+  // ============================================
+  // КНОПКА МАРШРУТА
+  // ============================================
+  
+  &__route-btn {
+    margin-top: 8px;
+    color: $color-white;
+    border-color: $color-white;
+    
+    &:hover {
+      background: $color-white;
+      color: $color-black;
+    }
+  }
+}
+
+// ============================================
+// АНИМАЦИИ
+// ============================================
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.2);
+  }
+}

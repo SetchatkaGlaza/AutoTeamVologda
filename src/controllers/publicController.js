@@ -12,43 +12,52 @@ exports.home = async (req, res) => {
     const reviewService = require('../services/reviewService');
     const galleryService = require('../services/galleryService');
     
-    // Получаем активные услуги (берем только первые 4 для главной страницы)
+    // Получаем активные услуги
     let services = [];
     try {
       const allServices = await serviceService.getAllActive();
-      services = allServices.slice(0, 4); // Ограничиваем 4 карточками
+      services = allServices.slice(0, 4);
     } catch (err) {
       logger.warn('Could not load services for home page', { error: err.message });
     }
     
-    // Получаем последние опубликованные отзывы
+    // Получаем опубликованные отзывы (для бесконечной ленты нужно минимум 6-8)
     let reviews = [];
+    let reviewStats = null;
     try {
-      reviews = await reviewService.getRecent(6);
+      const reviewsData = await reviewService.getPublished({
+        page: 1,
+        limit: 10,
+      });
+      reviews = reviewsData.reviews;
+      reviewStats = await reviewService.getStats();
     } catch (err) {
       logger.warn('Could not load reviews for home page', { error: err.message });
     }
     
-    // Получаем статистику отзывов
-    let reviewStats = null;
+    // Получаем галерею
+    let gallery = [];
     try {
-      reviewStats = await reviewService.getStats();
+      const galleryData = await galleryService.getPublished({
+        page: 1,
+        limit: 9,
+      });
+      gallery = galleryData.works;
     } catch (err) {
-      logger.warn('Could not load review stats', { error: err.message });
+      logger.warn('Could not load gallery for home page', { error: err.message });
     }
     
-    // Получаем последние опубликованные работы из галереи (6-9 работ для Masonry)
-    let gallery = [];
-try {
-  const galleryService = require('../services/galleryService');
-  const galleryData = await galleryService.getPublished({
-    page: 1,
-    limit: 9,
-  });
-  gallery = galleryData.works;
-} catch (err) {
-  logger.warn('Could not load gallery for home page', { error: err.message });
-}
+    // Получаем настройки контактов из БД (для мини-контактов)
+    let contacts = {
+      phone: res.locals.sitePhone || '+7 (999) 790-90-91',
+      phoneRaw: res.locals.sitePhoneRaw || '+79997909091',
+      email: res.locals.siteEmail || 'info@autoteamvologda.ru',
+      address: res.locals.siteAddress || 'г. Вологда, ул. Саммера, д. 70',
+      workHours: res.locals.workHours || 'Пн-Вс: 09:00 - 21:00',
+      mapLat: res.locals.settings?.map_latitude || 59.2239,
+      mapLng: res.locals.settings?.map_longitude || 39.8847,
+      vkUrl: res.locals.vkUrl || 'https://vk.com/autoteamvologda',
+    };
     
     res.render('pages/home/index', {
       title: 'AutoTeamVologda — Профессиональный ремонт автомобилей в Вологде',
@@ -59,6 +68,8 @@ try {
       gallery,
       reviews,
       reviewStats,
+      contacts,
+      csrfToken: res.locals.csrfToken,
     });
   } catch (error) {
     logger.error('Error loading home page', {
@@ -73,6 +84,8 @@ try {
       gallery: [],
       reviews: [],
       reviewStats: null,
+      contacts: {},
+      csrfToken: res.locals.csrfToken,
     });
   }
 };
