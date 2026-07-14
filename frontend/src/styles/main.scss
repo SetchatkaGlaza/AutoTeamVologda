@@ -2,7 +2,7 @@
 // ГЛАВНЫЙ ФАЙЛ СТИЛЕЙ
 // ============================================
 
-// Импорт переменных и миксинов (должны быть первыми)
+// Импорт переменных и миксинов
 @import 'variables';
 @import 'mixins';
 
@@ -10,9 +10,7 @@
 @import 'reset';
 @import 'typography';
 
-// ============================================
-// КОМПОНЕНТЫ UI
-// ============================================
+// Импорт компонентов
 @import 'components/buttons';
 @import 'components/forms';
 @import 'components/cards';
@@ -21,16 +19,14 @@
 @import 'components/footer';
 @import 'components/hero';
 @import 'components/preloader';
+@import 'components/about-section'; // <-- НОВОЕ
+@import 'components/timeline-section'; // <-- НОВОЕ
 
-// ============================================
-// БАЗОВЫЕ СТИЛИ САЙТА
-// ============================================
-
+// Базовые стили
 body {
   overflow-x: hidden;
 }
 
-// Контейнер
 .container {
   @include container;
 }
@@ -39,7 +35,6 @@ body {
   @include container-narrow;
 }
 
-// Секции
 .section {
   padding: $spacing-5xl 0;
   
@@ -48,7 +43,6 @@ body {
   }
 }
 
-// Скрытие элементов
 .hidden {
   display: none !important;
 }
@@ -57,7 +51,6 @@ body {
   @include visually-hidden;
 }
 
-// Flex утилиты
 .flex {
   display: flex;
 }
@@ -74,7 +67,6 @@ body {
   @include flex-column;
 }
 
-// Grid утилиты
 .grid {
   display: grid;
 }

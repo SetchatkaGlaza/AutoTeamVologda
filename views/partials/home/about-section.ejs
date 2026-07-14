@@ -1,0 +1,84 @@
+<!-- views/partials/home/about-section.ejs -->
+<section class="about-section" id="about">
+  <div class="container">
+    <div class="about-section__grid">
+      
+      <!-- Левая колонка: Изображение -->
+      <div class="about-section__image" data-animate="fade-up">
+        <div class="about-section__image-wrapper">
+          <!-- Placeholder для изображения -->
+          <div class="about-section__image-placeholder">
+            <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="120" height="120" rx="60" fill="#E0F2FE"/>
+              <path d="M60 30L75 60H45L60 30Z" fill="#0EA5E9"/>
+              <circle cx="60" cy="75" r="15" fill="#0EA5E9"/>
+            </svg>
+          </div>
+          <!-- 
+            Для реального изображения замените placeholder на:
+            <img src="/images/about-workshop.jpg" alt="Мастерская AutoTeamVologda" loading="lazy">
+          -->
+        </div>
+        
+        <!-- Декоративный элемент -->
+        <div class="about-section__badge">
+          <span class="about-section__badge-number">10+</span>
+          <span class="about-section__badge-text">лет опыта</span>
+        </div>
+      </div>
+
+      <!-- Правая колонка: Контент -->
+      <div class="about-section__content">
+        <div class="about-section__overline" data-animate="fade-up">
+          О компании
+        </div>
+        
+        <h2 class="about-section__title" data-animate="fade-up" data-animate-delay="100">
+          Профессиональный автосервис с гарантией качества
+        </h2>
+        
+        <p class="about-section__text" data-animate="fade-up" data-animate-delay="200">
+          AutoTeamVologda — это команда опытных мастеров, специализирующихся на кузовном ремонте, 
+          покраске и полировке автомобилей. Мы работаем с 2014 года и за это время восстановили 
+          более 500 автомобилей.
+        </p>
+        
+        <p class="about-section__text" data-animate="fade-up" data-animate-delay="300">
+          Используем только сертифицированные материалы и современное оборудование. 
+          Каждый проект проходит многоступенчатый контроль качества.
+        </p>
+
+        <!-- Список преимуществ -->
+        <ul class="about-section__features" data-animate="fade-up" data-animate-delay="400">
+          <li class="about-section__feature">
+            <span class="about-section__feature-icon">✓</span>
+            <span>Гарантия на все виды работ до 12 месяцев</span>
+          </li>
+          <li class="about-section__feature">
+            <span class="about-section__feature-icon">✓</span>
+            <span>Бесплатная диагностика и консультация</span>
+          </li>
+          <li class="about-section__feature">
+            <span class="about-section__feature-icon">✓</span>
+            <span>Собственная покрасочная камера</span>
+          </li>
+          <li class="about-section__feature">
+            <span class="about-section__feature-icon">✓</span>
+            <span>Компьютерный подбор цвета</span>
+          </li>
+        </ul>
+
+        <!-- CTA кнопки -->
+        <div class="about-section__actions" data-animate="fade-up" data-animate-delay="500">
+          <a href="/about" class="btn btn--secondary btn--lg">
+            Подробнее о нас
+          </a>
+          <a href="/booking" class="btn btn--primary btn--lg">
+            Записаться на ремонт
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>

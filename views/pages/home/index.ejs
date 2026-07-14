@@ -16,7 +16,7 @@
 </head>
 <body>
   
-  <!-- Preloader (должен быть ПЕРВЫМ элементом в body) -->
+  <!-- Preloader -->
   <%- include('../../partials/preloader/preloader.ejs') %>
   
   <!-- Header -->
@@ -25,32 +25,11 @@
   <!-- Hero Section -->
   <%- include('../../partials/hero/hero.ejs') %>
   
-  <!-- Демо-секция для проверки scroll-анимаций -->
-  <section class="section" style="background: #F8F9FA;">
-    <div class="container">
-      <h2 data-animate="fade-up">Проверка Scroll-анимаций</h2>
-      <p data-animate="fade-up" data-animate-delay="100" style="color: #6B7280; margin-bottom: 48px;">
-        Прокрутите страницу вниз, чтобы увидеть, как блоки появляются при попадании в viewport.
-      </p>
-      
-      <div class="grid grid-3">
-        <div class="card" data-animate="fade-up" data-animate-group="demo">
-          <h3 class="card__title">Fade Up</h3>
-          <p class="card__content">Этот блок появляется снизу вверх.</p>
-        </div>
-        
-        <div class="card" data-animate="scale-in" data-animate-group="demo">
-          <h3 class="card__title">Scale In</h3>
-          <p class="card__content">Этот блок увеличивается из меньшего размера.</p>
-        </div>
-        
-        <div class="card" data-animate="slide-right" data-animate-group="demo">
-          <h3 class="card__title">Slide Right</h3>
-          <p class="card__content">Этот блок появляется справа.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <!-- About Section -->
+  <%- include('../../partials/home/about-section.ejs') %>
+  
+  <!-- Timeline Section -->
+  <%- include('../../partials/home/timeline-section.ejs') %>
   
   <!-- Footer -->
   <%- include('../../partials/footer/footer.ejs') %>
