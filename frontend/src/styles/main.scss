@@ -19,8 +19,9 @@
 @import 'components/footer';
 @import 'components/hero';
 @import 'components/preloader';
-@import 'components/about-section'; // <-- НОВОЕ
-@import 'components/timeline-section'; // <-- НОВОЕ
+@import 'components/about-section';
+@import 'components/timeline-section';
+@import 'components/services-section'; // <-- ДОБАВЛЕНО
 
 // Базовые стили
 body {

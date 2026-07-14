@@ -4,17 +4,18 @@ const serviceService = require('../services/serviceService');
 const db = require('../db/knex');
 
 // ============================================
-// ГЛАВНАЯ СТРАНИЦА (обновленная с отзывами)
+// ГЛАВНАЯ СТРАНИЦА
 // ============================================
 exports.home = async (req, res) => {
   try {
     const serviceService = require('../services/serviceService');
     const reviewService = require('../services/reviewService');
     
-    // Получаем активные услуги
+    // Получаем активные услуги (берем только первые 4 для главной страницы)
     let services = [];
     try {
-      services = await serviceService.getAllActive();
+      const allServices = await serviceService.getAllActive();
+      services = allServices.slice(0, 4); // Ограничиваем 4 карточками
     } catch (err) {
       logger.warn('Could not load services for home page', { error: err.message });
     }
@@ -35,15 +36,16 @@ exports.home = async (req, res) => {
       logger.warn('Could not load review stats', { error: err.message });
     }
     
-    // Получаем опубликованные работы из галереи (если таблица существует)
+    // Получаем опубликованные работы из галереи
     let gallery = [];
     try {
+      const db = require('../db/knex');
       gallery = await db('gallery')
         .where({ is_published: true })
         .orderBy('created_at', 'desc')
         .limit(6);
     } catch (err) {
-      // Таблица gallery ещё не создана
+      logger.warn('Could not load gallery for home page', { error: err.message });
     }
     
     res.render('pages/home/index', {
