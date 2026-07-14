@@ -1,28 +1,49 @@
 <!-- views/partials/header/header.ejs -->
-<header style="position: sticky; top: 0; z-index: 1000; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border-bottom: 1px solid #E5E7EB;">
-  <div style="max-width: 1440px; margin: 0 auto; padding: 0 24px; height: 80px; display: flex; align-items: center; justify-content: space-between;">
+<header class="header" id="header">
+  <div class="header__container">
     <!-- Логотип -->
-    <a href="/" style="font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 700; color: #111111; text-decoration: none;">
-      <%= siteName || 'ATV' %>
+    <a href="/" class="header__logo">
+      <!-- Если есть SVG/PNG логотип, раскомментируй: <img src="/images/logo.svg" alt="AutoTeamVologda"> -->
+      <span class="logo-text">ATV</span>
     </a>
-    
-    <!-- Навигация -->
-    <nav style="display: flex; gap: 32px;">
-      <a href="/" style="font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; color: <%= currentUrl === '/' ? '#0EA5E9' : '#2A2A2A' %>; text-decoration: none;">Главная</a>
-      <a href="/services" style="font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; color: <%= currentUrl.startsWith('/services') ? '#0EA5E9' : '#2A2A2A' %>; text-decoration: none;">Услуги</a>
-      <a href="/gallery" style="font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; color: <%= currentUrl.startsWith('/gallery') ? '#0EA5E9' : '#2A2A2A' %>; text-decoration: none;">Галерея</a>
-      <a href="/reviews" style="font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; color: <%= currentUrl.startsWith('/reviews') ? '#0EA5E9' : '#2A2A2A' %>; text-decoration: none;">Отзывы</a>
-      <a href="/contacts" style="font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; color: <%= currentUrl.startsWith('/contacts') ? '#0EA5E9' : '#2A2A2A' %>; text-decoration: none;">Контакты</a>
+
+    <!-- Навигация (Desktop) -->
+    <nav class="header__nav">
+      <a href="/" class="header__link <%= currentUrl === '/' ? 'is-active' : '' %>">Главная</a>
+      <a href="/services" class="header__link <%= currentUrl.startsWith('/services') ? 'is-active' : '' %>">Услуги</a>
+      <a href="/gallery" class="header__link <%= currentUrl.startsWith('/gallery') ? 'is-active' : '' %>">Галерея</a>
+      <a href="/reviews" class="header__link <%= currentUrl.startsWith('/reviews') ? 'is-active' : '' %>">Отзывы</a>
+      <a href="/contacts" class="header__link <%= currentUrl.startsWith('/contacts') ? 'is-active' : '' %>">Контакты</a>
+    </nav>
+
+    <!-- Действия (Desktop) -->
+    <div class="header__actions">
+      <a href="tel:<%= sitePhoneRaw %>" class="header__phone"><%= sitePhone %></a>
+      <a href="/booking" class="btn btn--primary btn--md">Записаться</a>
+    </div>
+
+    <!-- Бургер-кнопка (Mobile) -->
+    <button class="header__burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <!-- Мобильное меню (Drawer) -->
+  <div class="header__mobile-menu" id="mobileMenu">
+    <nav class="header__mobile-menu-nav">
+      <a href="/" class="header__mobile-menu-link <%= currentUrl === '/' ? 'is-active' : '' %>">Главная</a>
+      <a href="/services" class="header__mobile-menu-link <%= currentUrl.startsWith('/services') ? 'is-active' : '' %>">Услуги</a>
+      <a href="/gallery" class="header__mobile-menu-link <%= currentUrl.startsWith('/gallery') ? 'is-active' : '' %>">Галерея</a>
+      <a href="/reviews" class="header__mobile-menu-link <%= currentUrl.startsWith('/reviews') ? 'is-active' : '' %>">Отзывы</a>
+      <a href="/contacts" class="header__mobile-menu-link <%= currentUrl.startsWith('/contacts') ? 'is-active' : '' %>">Контакты</a>
     </nav>
     
-    <!-- Контакты и CTA -->
-    <div style="display: flex; align-items: center; gap: 24px;">
-      <a href="tel:<%= sitePhoneRaw %>" style="font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 600; color: #111111; text-decoration: none;">
-        <%= sitePhone %>
-      </a>
-      <a href="/booking" style="padding: 12px 24px; background: #0EA5E9; color: white; text-decoration: none; border-radius: 8px; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 600;">
-        Записаться
-      </a>
-    </div>
+    <a href="tel:<%= sitePhoneRaw %>" class="header__mobile-menu-phone"><%= sitePhone %></a>
+    <a href="/booking" class="btn btn--primary btn--lg header__mobile-menu-cta">Записаться</a>
   </div>
+
+  <!-- Оверлей для закрытия меню -->
+  <div class="header__overlay" id="menuOverlay"></div>
 </header>

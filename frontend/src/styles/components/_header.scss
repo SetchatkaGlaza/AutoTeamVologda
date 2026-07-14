@@ -1,0 +1,272 @@
+// ============================================
+// КОМПОНЕНТ: HEADER (ШАПКА САЙТА)
+// ============================================
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: $z-index-header;
+  height: $header-height;
+  background: rgba($color-white, 0.95);
+  transition: all $transition-normal $easing-default;
+  border-bottom: 1px solid transparent;
+
+  // Состояние при скролле (добавляется через JS)
+  &.is-scrolled {
+    background: rgba($color-white, 0.7);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border-bottom-color: $color-border-light;
+    box-shadow: $shadow-sm;
+  }
+
+  &__container {
+    @include container;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  // Логотип
+  &__logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    
+    img, svg {
+      height: 40px;
+      width: auto;
+      transition: height $transition-normal $easing-default;
+    }
+
+    // Текстовый логотип (если нет картинки)
+    .logo-text {
+      font-family: $font-heading;
+      font-size: 24px;
+      font-weight: $font-weight-bold;
+      color: $color-text-primary;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  // Навигация (Desktop)
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xl;
+  }
+
+  &__link {
+    font-family: $font-body;
+    font-size: 16px;
+    font-weight: $font-weight-medium;
+    color: $color-text-secondary;
+    text-decoration: none;
+    position: relative;
+    transition: color $transition-fast $easing-default;
+
+    // Анимация подчеркивания
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: $color-electric-blue;
+      transition: width $transition-normal $easing-default;
+    }
+
+    &:hover {
+      color: $color-electric-blue;
+
+      &::after {
+        width: 100%;
+      }
+    }
+
+    // Активное состояние
+    &.is-active {
+      color: $color-electric-blue;
+
+      &::after {
+        width: 100%;
+      }
+    }
+  }
+
+  // Правый блок (Телефон + Кнопка)
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: $spacing-lg;
+  }
+
+  &__phone {
+    font-family: $font-ui;
+    font-size: 16px;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    text-decoration: none;
+    transition: color $transition-fast $easing-default;
+
+    &:hover {
+      color: $color-electric-blue;
+    }
+  }
+
+  // Бургер-меню (скрыто на Desktop)
+  &__burger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: $z-index-header + 10;
+
+    span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: $color-text-primary;
+      border-radius: 2px;
+      transition: all $transition-normal $easing-default;
+
+      &:nth-child(1) {
+        transform: translateY(-7px);
+      }
+      &:nth-child(3) {
+        transform: translateY(7px);
+      }
+    }
+
+    // Анимация в крестик
+    &.is-active {
+      span {
+        &:nth-child(1) {
+          transform: rotate(45deg);
+        }
+        &:nth-child(2) {
+          opacity: 0;
+        }
+        &:nth-child(3) {
+          transform: rotate(-45deg);
+        }
+      }
+    }
+  }
+
+  // ============================================
+  // МОБИЛЬНОЕ МЕНЮ (DRAWER)
+  // ============================================
+  &__mobile-menu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh; // Для мобильных браузеров
+    background: $color-white;
+    z-index: $z-index-header + 5;
+    transform: translateX(100%);
+    transition: transform $transition-normal $easing-default;
+    padding: 100px $container-padding-mobile 48px;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xl;
+
+    @include tablet {
+      width: 320px;
+    }
+
+    &.is-open {
+      transform: translateX(0);
+    }
+
+    &-nav {
+      display: flex;
+      flex-direction: column;
+      gap: $spacing-xl;
+    }
+
+    &-link {
+      font-family: $font-heading;
+      font-size: 24px;
+      font-weight: $font-weight-semibold;
+      color: $color-text-primary;
+      text-decoration: none;
+      transition: color $transition-fast $easing-default;
+
+      &:hover, &.is-active {
+        color: $color-electric-blue;
+      }
+    }
+
+    &-phone {
+      font-family: $font-ui;
+      font-size: 24px;
+      font-weight: $font-weight-bold;
+      color: $color-text-primary;
+      text-decoration: none;
+      margin-top: auto;
+      margin-bottom: $spacing-lg;
+    }
+
+    &-cta {
+      width: 100%;
+    }
+  }
+
+  // Оверлей для мобильного меню
+  &__overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background: rgba($color-black, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: $z-index-header + 4;
+    opacity: 0;
+    visibility: hidden;
+    transition: all $transition-normal $easing-default;
+
+    &.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  // ============================================
+  // АДАПТИВНОСТЬ
+  // ============================================
+  @include mobile-down {
+    height: 64px;
+    background: $color-white; // На мобильных без стекла для производительности
+
+    &__nav,
+    &__actions {
+      display: none;
+    }
+
+    &__burger {
+      display: flex;
+    }
+
+    &__logo {
+      img, svg {
+        height: 32px;
+      }
+      .logo-text {
+        font-size: 20px;
+      }
+    }
+  }
+}
