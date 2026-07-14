@@ -1,0 +1,56 @@
+<!-- views/partials/preloader/preloader.ejs -->
+<div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Загрузка сайта">
+  <div class="preloader__content">
+    <!-- SVG-логотип с анимацией рисования контура -->
+    <svg class="preloader__logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Внешний круг (граница) -->
+      <circle 
+        class="preloader__logo-circle"
+        cx="100" 
+        cy="100" 
+        r="90" 
+        fill="none" 
+        stroke="currentColor" 
+        stroke-width="2"
+      />
+      
+      <!-- Текст "ATV" в центре -->
+      <text 
+        class="preloader__logo-text"
+        x="100" 
+        y="115" 
+        text-anchor="middle" 
+        font-family="Sora, sans-serif" 
+        font-size="48" 
+        font-weight="700"
+        fill="currentColor"
+      >ATV</text>
+      
+      <!-- Декоративная линия "сварки" -->
+      <line 
+        class="preloader__weld-line"
+        x1="40" 
+        y1="150" 
+        x2="160" 
+        y2="150" 
+        stroke="currentColor" 
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </svg>
+    
+    <!-- Canvas для искр (позиционируется абсолютно поверх SVG) -->
+    <canvas class="preloader__canvas" id="preloaderCanvas"></canvas>
+    
+    <!-- Текст загрузки -->
+    <div class="preloader__text">
+      <span class="preloader__text-main">Загружаем мастерскую</span>
+      <span class="preloader__text-dots">
+        <span>.</span><span>.</span><span>.</span>
+      </span>
+    </div>
+  </div>
+  
+  <!-- Скрытый текст для screen readers -->
+  <span class="sr-only">Сайт загружается, пожалуйста, подождите</span>
+</div>

@@ -16,6 +16,9 @@
 </head>
 <body>
   
+  <!-- Preloader (должен быть ПЕРВЫМ элементом в body) -->
+  <%- include('../../partials/preloader/preloader.ejs') %>
+  
   <!-- Header -->
   <%- include('../../partials/header/header.ejs') %>
   
@@ -46,31 +49,11 @@
           <p class="card__content">Этот блок появляется справа.</p>
         </div>
       </div>
-      
-      <div style="margin-top: 48px;">
-        <h3 data-animate="blur-in">Эффект Blur In</h3>
-        <p data-animate="blur-in" data-animate-delay="200" style="color: #6B7280;">
-          Этот текст появляется из размытия. Эффект особенно красиво смотрится на крупных заголовках.
-        </p>
-      </div>
-    </div>
-  </section>
-  
-  <!-- Секция с якорями для проверки smoothScroll -->
-  <section class="section" id="smooth-scroll-demo">
-    <div class="container">
-      <h2 data-animate="fade-up">Проверка Smooth Scroll</h2>
-      <p data-animate="fade-up" style="color: #6B7280; margin-bottom: 24px;">
-        Нажмите на ссылку ниже, чтобы увидеть плавный скролл к цели.
-      </p>
-      <a href="#footer" class="btn btn--primary btn--lg">Прокрутить к Footer ↓</a>
     </div>
   </section>
   
   <!-- Footer -->
-  <footer id="footer">
-    <%- include('../../partials/footer/footer.ejs') %>
-  </footer>
+  <%- include('../../partials/footer/footer.ejs') %>
   
   <script type="module" src="/dist/main.js"></script>
 </body>
