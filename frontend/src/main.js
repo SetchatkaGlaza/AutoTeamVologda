@@ -15,11 +15,12 @@ import { initSmoothScroll } from './scripts/smoothScroll.js';
 import { initPreloader } from './scripts/preloader.js';
 import { initHeroVideo } from './scripts/heroVideo.js';
 import { initConfigurator } from './scripts/configurator.js';
+import { initBeforeAfterSlider } from './scripts/beforeAfterSlider.js';
 
 // Инициализация при загрузке DOM
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 AutoTeamVologda Frontend initialized');
-  console.log('📦 Modules: Preloader, Header, MobileMenu, ScrollAnimations, SmoothScroll, HeroVideo, Configurator');
+  console.log('📦 Modules: Preloader, Header, MobileMenu, ScrollAnimations, SmoothScroll, HeroVideo, Configurator, BeforeAfterSlider');
   
   // Preloader должен инициализироваться первым
   initPreloader();
@@ -31,4 +32,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initSmoothScroll();
   initHeroVideo();
   initConfigurator();
+  initBeforeAfterSlider();
 });
