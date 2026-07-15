@@ -5,42 +5,169 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
+  <% if (typeof metaDescription !== 'undefined' && metaDescription) { %>
+    <meta name="description" content="<%= metaDescription %>">
+  <% } %>
+  <% if (typeof metaKeywords !== 'undefined' && metaKeywords) { %>
+    <meta name="keywords" content="<%= metaKeywords %>">
+  <% } %>
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="<%= title %>">
+  <meta property="og:description" content="<%= metaDescription %>">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="<%= appUrl %>/services">
+  
+  <%- include('../../partials/fonts.ejs') %>
   <link rel="stylesheet" href="/dist/main.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Schema.org микроразметка для списка услуг -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutoRepair",
+    "name": "AutoTeamVologda",
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Услуги автосервиса",
+      "itemListElement": [
+        <% services.forEach(function(service, index) { %>
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "<%= service.title %>",
+              "description": "<%= service.short_description %>"
+            }
+            <% if (service.priceFrom) { %>
+              , "price": "<%= service.priceFrom %>",
+              "priceCurrency": "RUB"
+            <% } %>
+          }<% if (index < services.length - 1) { %>,<% } %>
+        <% }); %>
+      ]
+    }
+  }
+  </script>
 </head>
 <body>
+  
+  <!-- Header -->
   <%- include('../../partials/header/header.ejs') %>
   
-  <main>
-    <section style="padding: 60px 20px; max-width: 1200px; margin: 0 auto;">
-      <h1 style="font-family: 'Sora', sans-serif; font-size: 56px; font-weight: 700; color: #111111; margin-bottom: 48px;">Наши услуги</h1>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
-        <div style="padding: 30px; border: 1px solid #e5e7eb; border-radius: 16px;">
-          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 15px;">Покраска автомобиля</h3>
-          <p style="color: #6B7280; font-family: 'Manrope', sans-serif; font-size: 16px;">Профессиональная покраска кузова с соблюдением всех технологических норм</p>
-          <p style="color: #0EA5E9; font-weight: bold; margin-top: 15px; font-family: 'Inter', sans-serif;">от 8 000 ₽</p>
+  <!-- Hero-блок страницы услуг -->
+  <section class="services-hero">
+    <div class="container">
+      <nav class="services-hero__breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="services-hero__breadcrumbs-separator">→</span>
+        <span class="services-hero__breadcrumbs-current">Услуги</span>
+      </nav>
+      
+      <h1 class="services-hero__title" data-animate="fade-up">
+        Наши услуги
+      </h1>
+      <p class="services-hero__subtitle" data-animate="fade-up" data-animate-delay="100">
+        Полный спектр работ по восстановлению и покраске автомобилей. 
+        Используем премиальные материалы и современное оборудование.
+      </p>
+    </div>
+  </section>
+  
+  <!-- Список услуг -->
+  <section class="services-list">
+    <div class="container">
+      
+      <% if (services && services.length > 0) { %>
+        <div class="services-list__grid">
+          <% services.forEach(function(service, index) { %>
+            <article class="service-card-full" data-animate="fade-up" data-animate-delay="<%= index * 100 %>">
+              
+              <!-- Изображение услуги -->
+              <div class="service-card-full__image">
+                <% 
+                  // Fallback изображения для услуг
+                  var serviceImages = {
+                    'pokraska': 'https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&q=80&w=800',
+                    'svarka': 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&q=80&w=800',
+                    'polirovka': 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&q=80&w=800',
+                    'remont-bamperov': 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&q=80&w=800'
+                  };
+                  var imageUrl = serviceImages[service.slug] || 'https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&q=80&w=800';
+                %>
+                <img src="<%= imageUrl %>" alt="<%= service.title %> в Вологде" loading="lazy">
+              </div>
+              
+              <!-- Контент карточки -->
+              <div class="service-card-full__content">
+                <h2 class="service-card-full__title">
+                  <a href="/services/<%= service.slug %>"><%= service.title %></a>
+                </h2>
+                
+                <p class="service-card-full__description">
+                  <%= service.short_description %>
+                </p>
+                
+                <!-- Цена -->
+                <% if (service.priceFrom) { %>
+                  <div class="service-card-full__price">
+                    <span class="service-card-full__price-label">Стоимость:</span>
+                    <span class="service-card-full__price-value">
+                      от <%= service.priceFrom.toLocaleString('ru-RU') %> ₽
+                    </span>
+                  </div>
+                <% } %>
+                
+                <!-- Кнопки действий -->
+                <div class="service-card-full__actions">
+                  <a href="/services/<%= service.slug %>" class="btn btn--primary btn--md">
+                    Подробнее
+                  </a>
+                  <a href="/booking?service=<%= service.id %>" class="btn btn--outline btn--md">
+                    Записаться
+                  </a>
+                </div>
+              </div>
+              
+            </article>
+          <% }); %>
         </div>
-        <div style="padding: 30px; border: 1px solid #e5e7eb; border-radius: 16px;">
-          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 15px;">Сварочные работы</h3>
-          <p style="color: #6B7280; font-family: 'Manrope', sans-serif; font-size: 16px;">Восстановление геометрии кузова и замена силовых элементов</p>
-          <p style="color: #0EA5E9; font-weight: bold; margin-top: 15px; font-family: 'Inter', sans-serif;">от 2 000 ₽</p>
+      <% } else { %>
+        <!-- Пустое состояние -->
+        <div class="services-list__empty">
+          <h2>Услуги скоро появятся</h2>
+          <p>Мы работаем над наполнением каталога услуг. Пожалуйста, свяжитесь с нами по телефону для получения информации.</p>
+          <a href="tel:<%= sitePhoneRaw %>" class="btn btn--primary btn--lg">
+            Позвонить: <%= sitePhone %>
+          </a>
         </div>
-        <div style="padding: 30px; border: 1px solid #e5e7eb; border-radius: 16px;">
-          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 15px;">Полировка</h3>
-          <p style="color: #6B7280; font-family: 'Manrope', sans-serif; font-size: 16px;">Возвращаем автомобилю заводской блеск и глубину цвета</p>
-          <p style="color: #0EA5E9; font-weight: bold; margin-top: 15px; font-family: 'Inter', sans-serif;">1 000 ₽/элемент</p>
-        </div>
-        <div style="padding: 30px; border: 1px solid #e5e7eb; border-radius: 16px;">
-          <h3 style="font-family: 'Sora', sans-serif; font-size: 24px; color: #111111; margin-bottom: 15px;">Ремонт бамперов</h3>
-          <p style="color: #6B7280; font-family: 'Manrope', sans-serif; font-size: 16px;">Восстанавливаем бамперы любой сложности</p>
-          <p style="color: #0EA5E9; font-weight: bold; margin-top: 15px; font-family: 'Inter', sans-serif;">от 5 000 ₽</p>
+      <% } %>
+      
+    </div>
+  </section>
+  
+  <!-- CTA-блок после списка услуг -->
+  <section class="services-cta">
+    <div class="container">
+      <div class="services-cta__content" data-animate="fade-up">
+        <h2 class="services-cta__title">Не нашли нужную услугу?</h2>
+        <p class="services-cta__text">
+          Свяжитесь с нами для консультации. Мы выполняем широкий спектр работ 
+          и всегда готовы обсудить ваш индивидуальный проект.
+        </p>
+        <div class="services-cta__actions">
+          <a href="/contacts" class="btn btn--primary btn--lg">
+            Связаться с нами
+          </a>
+          <a href="tel:<%= sitePhoneRaw %>" class="btn btn--outline btn--lg" style="color: white; border-color: white;">
+            <%= sitePhone %>
+          </a>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
   
+  <!-- Footer -->
   <%- include('../../partials/footer/footer.ejs') %>
   
   <script type="module" src="/dist/main.js"></script>

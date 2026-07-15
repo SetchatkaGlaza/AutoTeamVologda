@@ -26,9 +26,12 @@
 @import 'components/before-after-section';
 @import 'components/process-section';
 @import 'components/gallery-section';
-@import 'components/reviews-section'; // <-- ДОБАВЛЕНО
-@import 'components/booking-form-section'; // <-- ДОБАВЛЕНО
-@import 'components/mini-contacts-section'; // <-- ДОБАВЛЕНО
+@import 'components/reviews-section';
+@import 'components/booking-form-section';
+@import 'components/mini-contacts-section';
+
+// Импорт страниц
+@import 'pages/services'; // <-- ДОБАВЛЕНО
 
 // Базовые стили
 body {

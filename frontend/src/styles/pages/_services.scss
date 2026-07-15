@@ -1,0 +1,309 @@
+// ============================================
+// СТРАНИЦА: УСЛУГИ (SERVICES)
+// ============================================
+
+// ============================================
+// HERO-БЛОК СТРАНИЦЫ УСЛУГ
+// ============================================
+
+.services-hero {
+  padding: 120px 0 80px;
+  background: $gradient-radial-light;
+  
+  @include mobile {
+    padding: 100px 0 60px;
+  }
+  
+  &__breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    font-family: $font-ui;
+    font-size: 14px;
+    
+    a {
+      color: $color-text-tertiary;
+      text-decoration: none;
+      transition: color $transition-fast $easing-default;
+      
+      &:hover {
+        color: $color-electric-blue;
+        text-decoration: underline;
+      }
+    }
+    
+    &-separator {
+      color: $color-border-light;
+    }
+    
+    &-current {
+      color: $color-text-primary;
+      font-weight: $font-weight-medium;
+    }
+  }
+  
+  &__title {
+    @include heading-1;
+    margin-bottom: 24px;
+    color: $color-text-primary;
+  }
+  
+  &__subtitle {
+    @include body-text-lg;
+    color: $color-text-secondary;
+    max-width: 600px;
+    line-height: 1.7;
+  }
+}
+
+// ============================================
+// СПИСОК УСЛУГ
+// ============================================
+
+.services-list {
+  padding: 80px 0;
+  background: $color-white;
+  
+  @include mobile {
+    padding: 60px 0;
+  }
+  
+  &__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    
+    @include mobile {
+      gap: 32px;
+    }
+  }
+  
+  &__empty {
+    text-align: center;
+    padding: 80px 32px;
+    background: $color-bg-secondary;
+    border-radius: $border-radius-2xl;
+    
+    h2 {
+      @include heading-3;
+      margin-bottom: 16px;
+      color: $color-text-primary;
+    }
+    
+    p {
+      @include body-text;
+      color: $color-text-secondary;
+      margin-bottom: 32px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+}
+
+// ============================================
+// КАРТОЧКА УСЛУГИ (ПОЛНОШИРИННАЯ)
+// ============================================
+
+.service-card-full {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  background: $color-white;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-2xl;
+  overflow: hidden;
+  transition: all $transition-normal $easing-default;
+  
+  @include tablet {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  
+  &:hover {
+    box-shadow: $shadow-xl;
+    border-color: $color-electric-blue;
+    transform: translateY(-4px);
+    
+    .service-card-full__image img {
+      transform: scale(1.05);
+    }
+  }
+  
+  // Чередование направления (нечетные: изображение слева, четные: справа)
+    &:nth-child(even) {
+    @media (min-width: 768px) {
+      .service-card-full__image {
+        order: 2;
+      }
+      .service-card-full__content {
+        order: 1;
+      }
+    }
+  }
+  
+  &__image {
+    position: relative;
+    height: 400px;
+    overflow: hidden;
+    
+    @include tablet {
+      height: 300px;
+    }
+    
+    @include mobile {
+      height: 250px;
+    }
+    
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform $transition-slow $easing-default;
+    }
+  }
+  
+  &__content {
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    
+    @include tablet {
+      padding: 32px;
+    }
+    
+    @include mobile {
+      padding: 24px;
+    }
+  }
+  
+  &__title {
+    @include heading-3;
+    margin-bottom: 16px;
+    
+    a {
+      color: $color-text-primary;
+      text-decoration: none;
+      transition: color $transition-fast $easing-default;
+      
+      &:hover {
+        color: $color-electric-blue;
+      }
+    }
+  }
+  
+  &__description {
+    @include body-text;
+    color: $color-text-secondary;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  
+  &__price {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 32px;
+    padding: 16px 20px;
+    background: rgba($color-electric-blue, 0.05);
+    border-radius: $border-radius-lg;
+    border-left: 3px solid $color-electric-blue;
+    
+    &-label {
+      font-family: $font-ui;
+      font-size: 14px;
+      color: $color-text-tertiary;
+      font-weight: $font-weight-medium;
+    }
+    
+    &-value {
+      font-family: $font-heading;
+      font-size: 24px;
+      font-weight: $font-weight-bold;
+      color: $color-electric-blue;
+    }
+  }
+  
+  &__actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    
+    @include mobile {
+      flex-direction: column;
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  }
+}
+
+// ============================================
+// CTA-БЛОК ПОСЛЕ СПИСКА УСЛУГ
+// ============================================
+
+.services-cta {
+  padding: 128px 0;
+  background: $color-black;
+  color: $color-white;
+  
+  @include mobile {
+    padding: 80px 0;
+  }
+  
+  &__content {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  
+  &__title {
+    @include heading-2;
+    color: $color-white;
+    margin-bottom: 24px;
+  }
+  
+  &__text {
+    @include body-text-lg;
+    color: rgba($color-white, 0.8);
+    margin-bottom: 48px;
+    line-height: 1.7;
+  }
+  
+  &__actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    
+    @include mobile {
+      flex-direction: column;
+      
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+}
+
+// ============================================
+// АДАПТИВНОСТЬ
+// ============================================
+
+@media (min-width: 768px) {
+  .service-card-full {
+    &:nth-child(even) {
+      .service-card-full__image {
+        order: 2;
+      }
+      
+      .service-card-full__content {
+        order: 1;
+      }
+    }
+  }
+}

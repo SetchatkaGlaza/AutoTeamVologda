@@ -91,17 +91,33 @@ exports.home = async (req, res) => {
 };
 
 // ============================================
-// СТРАНИЦА УСЛУГ (список)
+// СТРАНИЦА УСЛУГ (СПИСОК)
 // ============================================
 exports.services = async (req, res) => {
   try {
+    const serviceService = require('../services/serviceService');
+    const servicePriceService = require('../services/servicePriceService');
+    
+    // Получаем все активные услуги
     const services = await serviceService.getAllActive();
     
+    // Для каждой услуги получаем минимальную цену из прайса
+    const servicesWithPrices = await Promise.all(
+      services.map(async (service) => {
+        const priceRange = await servicePriceService.getPriceRange(service.id);
+        return {
+          ...service,
+          priceFrom: priceRange.min,
+          priceTo: priceRange.max,
+        };
+      })
+    );
+    
     res.render('pages/services/index', {
-      title: 'Услуги автосервиса в Вологде | AutoTeamVologda',
-      metaDescription: 'Полный спектр услуг автосервиса в Вологде: кузовной ремонт, покраска, сварка, полировка, ремонт бамперов. Запишитесь онлайн!',
-      metaKeywords: 'услуги автосервиса вологда, кузовной ремонт, покраска, сварка, полировка',
-      services,
+      title: 'Услуги автосервиса в Вологде — Покраска, Сварка, Полировка | AutoTeamVologda',
+      metaDescription: 'Полный спектр услуг автосервиса в Вологде: кузовной ремонт, покраска, сварка, полировка, ремонт бамперов. Честные цены, гарантия качества. Запишитесь онлайн!',
+      metaKeywords: 'услуги автосервиса вологда, покраска авто, кузовной ремонт, сварка, полировка, ремонт бамперов',
+      services: servicesWithPrices,
     });
   } catch (error) {
     logger.error('Error loading services page', {
@@ -111,7 +127,7 @@ exports.services = async (req, res) => {
     
     res.render('pages/services/index', {
       title: 'Услуги автосервиса | AutoTeamVologda',
-      metaDescription: 'Полный спектр услуг автосервиса в Вологде.',
+      metaDescription: 'Услуги автосервиса в Вологде.',
       services: [],
     });
   }

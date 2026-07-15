@@ -33,32 +33,33 @@ class GalleryService {
     serviceId = null,
     featured = null 
   } = {}) {
-    const query = db('gallery')
-      .select('gallery.*', 'gallery_categories.name as category_name', 'gallery_categories.slug as category_slug')
+    // Базовый запрос без select, чтобы использовать его и для count, и для данных
+    const baseQuery = db('gallery')
       .leftJoin('gallery_categories', 'gallery.category_id', 'gallery_categories.id')
       .where({ 'gallery.is_published': true });
     
     if (categoryId) {
-      query.where({ 'gallery.category_id': categoryId });
+      baseQuery.where({ 'gallery.category_id': categoryId });
     }
     
     if (serviceId) {
-      query.where({ 'gallery.service_id': serviceId });
+      baseQuery.where({ 'gallery.service_id': serviceId });
     }
     
     if (featured !== null) {
-      query.where({ 'gallery.is_featured': featured });
+      baseQuery.where({ 'gallery.is_featured': featured });
     }
     
-    // Общее количество
-    const countResult = await query.clone().count('gallery.id as count').first();
+    // Получаем общее количество (clearSelect() убирает gallery.*, чтобы не было ошибки GROUP BY)
+    const countResult = await baseQuery.clone().clearSelect().count('gallery.id as count').first();
     const total = parseInt(countResult.count) || 0;
     
     // Пагинация
     const offset = (page - 1) * limit;
     
-    const works = await query
-      .orderBy('gallery.is_featured', 'desc') // Сначала избранные
+    const works = await baseQuery
+      .select('gallery.*', 'gallery_categories.name as category_name', 'gallery_categories.slug as category_slug')
+      .orderBy('gallery.is_featured', 'desc')
       .orderBy('gallery.created_at', 'desc')
       .limit(limit)
       .offset(offset);
