@@ -31,7 +31,8 @@
 @import 'components/mini-contacts-section';
 
 // Импорт страниц
-@import 'pages/services'; // <-- ДОБАВЛЕНО
+@import 'pages/services';
+@import 'pages/service-detail'; // <-- ДОБАВЛЕНО
 
 // Базовые стили
 body {

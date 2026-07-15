@@ -132,72 +132,86 @@ exports.services = async (req, res) => {
     });
   }
 };
-
 // ============================================
 // ДЕТАЛЬНАЯ СТРАНИЦА УСЛУГИ
 // ============================================
 exports.serviceDetail = async (req, res) => {
   try {
     const { slug } = req.params;
-    
+    const serviceService = require('../services/serviceService');
+    const servicePriceService = require('../services/servicePriceService');
+    const galleryService = require('../services/galleryService');
+
     // Получаем услугу по slug
     const service = await serviceService.findBySlug(slug);
-    
+
     if (!service) {
       return res.status(404).render('pages/errors/404', {
         title: 'Услуга не найдена | AutoTeamVologda',
         url: req.originalUrl,
       });
     }
+
+    // Получаем прайс-лист для этой услуги
+    const prices = await servicePriceService.getByServiceId(service.id);
     
-    // Получаем прайс-листы для этой услуги (если таблица существует)
-    let prices = [];
-    try {
-      prices = await db('service_prices')
-        .where({ service_id: service.id, is_active: true })
-        .orderBy('sort_order', 'asc');
-    } catch (err) {
-      // Таблица service_prices ещё не создана
-    }
-    
-    // Получаем связанные работы из галереи (если есть)
-    let relatedGallery = [];
-    try {
-      relatedGallery = await db('gallery')
-        .where({ service_id: service.id, is_published: true })
-        .orderBy('created_at', 'desc')
-        .limit(4);
-    } catch (err) {
-      // Таблица gallery ещё не создана
-    }
-    
-    // Breadcrumbs
-    const breadcrumbs = [
-      { title: 'Главная', url: '/' },
-      { title: 'Услуги', url: '/services' },
-      { title: service.title, url: `/services/${service.slug}` },
-    ];
-    
+    // Получаем до 3-х последних работ из галереи, привязанных к этой услуге
+    const galleryData = await galleryService.getPublished({
+      page: 1,
+      limit: 3,
+      serviceId: service.id
+    });
+    const relatedGallery = galleryData.works;
+
+    // Определяем табы "Виды работ" на основе slug (согласно спецификации ТЗ)
+    const tabsData = {
+      'pokraska': [
+        { id: 'local', title: 'Локальная покраска', desc: 'Устранение царапин, сколов и потертостей без полной перекраски элемента.' },
+        { id: 'element', title: 'Покраска элемента', desc: 'Полная окраска отдельной детали (дверь, крыло, бампер) с разбором и сборкой.' },
+        { id: 'full', title: 'Полная покраска', desc: 'Комплексное восстановление лакокрасочного покрытия всего кузова.' }
+      ],
+      'svarka': [
+        { id: 'sill', title: 'Переварка порогов', desc: 'Полная замена гнилых порогов с усилением и антикоррозийной обработкой.' },
+        { id: 'bottom', title: 'Ремонт днища и арок', desc: 'Устранение сквозной коррозии, замена латками или целыми элементами.' },
+        { id: 'frame', title: 'Стапельные работы', desc: 'Вытяжка кузова после ДТП на электронном стапеле для восстановления геометрии.' }
+      ],
+      'polirovka': [
+        { id: 'restore', title: 'Восстановительная полировка', desc: 'Глубокая обработка кузова для удаления царапин, потертостей и помутнений.' },
+        { id: 'protect', title: 'Защитная полировка', desc: 'Нанесение защитного воска, силана или керамики после восстановительной полировки.' },
+        { id: 'headlights', title: 'Полировка фар', desc: 'Устранение желтизны и помутнения оптики с последующим бронированием.' }
+      ],
+      'remont-bamperov': [
+        { id: 'plastic', title: 'Пайка пластика', desc: 'Термическое восстановление трещин и разрывов на пластиковых бамперах.' },
+        { id: 'geometry', title: 'Восстановление геометрии', desc: 'Вытягивание вмятин с использованием строительного фена и аккуратной правки.' },
+        { id: 'buildup', title: 'Наращивание фрагментов', desc: 'Создание утерянных кусков пластика с помощью армирующей сетки и эпоксидной смолы.' }
+      ]
+    };
+
+    const tabs = tabsData[service.slug] || [];
+
     res.render('pages/services/detail', {
-      title: service.seo_title || `${service.title} в Вологде | AutoTeamVologda`,
+      title: `${service.seo_title || service.title} в Вологде | AutoTeamVologda`,
       metaDescription: service.seo_description || service.short_description,
       metaKeywords: `${service.title.toLowerCase()}, ${service.title.toLowerCase()} вологда`,
-      ogImage: service.og_image || '/images/og-services.jpg',
       service,
       prices,
+      tabs,
       relatedGallery,
-      breadcrumbs,
+      breadcrumbs: [
+        { title: 'Главная', url: '/' },
+        { title: 'Услуги', url: '/services' },
+        { title: service.title, url: `/services/${service.slug}` }
+      ]
     });
   } catch (error) {
-    logger.error('Error loading service detail', {
-      error: error.message,
-      stack: error.stack,
-      slug: req.params.slug,
+    logger.error('Error loading service detail', { 
+      error: error.message, 
+      stack: error.stack, 
+      slug: req.params.slug 
     });
-    
-    res.status(500).render('pages/errors/500', {
-      title: 'Ошибка сервера | AutoTeamVologda',
-      error: error.message,
+    res.status(500).render('pages/errors/500', { 
+      title: 'Ошибка сервера | AutoTeamVologda', 
+      error: error.message 
     });
   }
 };
