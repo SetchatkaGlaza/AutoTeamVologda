@@ -6,16 +6,17 @@
     <div class="services-section__header" data-animate="fade-up">
       <h2 class="services-section__title">Наши услуги</h2>
     </div>
-
+    
     <!-- Сетка карточек -->
     <div class="services-section__grid">
       
       <% if (typeof services !== 'undefined' && services && services.length > 0) { %>
         <% services.forEach(function(service, index) { %>
           
-          <!-- Форматируем номер услуги (01, 02, 03, 04) -->
           <% 
+            // Форматируем номер услуги (01, 02, 03, 04)
             var serviceNumber = (index + 1).toString().padStart(2, '0');
+            
             // Fallback цены из ТЗ, если в БД пока нет точных данных для главной
             var fallbackPrices = {
               'pokraska': 'от 8 000 ₽',
@@ -25,27 +26,28 @@
             };
             var displayPrice = fallbackPrices[service.slug] || 'по запросу';
             
-            // Fallback изображения (замените на реальные пути к фото в public/images/)
-            var fallbackImages = {
-              'pokraska': 'https://images.unsplash.com/photo-1625047509248-ec889cbff17f?auto=format&fit=crop&q=80&w=800',
-              'svarka': 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&q=80&w=800',
-              'polirovka': 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&q=80&w=800',
-              'remont-bamperov': 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&q=80&w=800'
+            // ============================================
+            // ЛОКАЛЬНЫЕ ИЗОБРАЖЕНИЯ УСЛУГ
+            // ============================================
+            var serviceImages = {
+              'pokraska': '/uploads/services/pokraska.jpg',
+              'svarka': '/uploads/services/svarka.jpg',
+              'polirovka': '/uploads/services/polirovka.jpg',
+              'remont-bamperov': '/uploads/services/remont-bamperov.jpg'
             };
-            var imageUrl = fallbackImages[service.slug] || 'https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&q=80&w=800';
+            var imageUrl = serviceImages[service.slug] || '/uploads/services/pokraska.jpg';
           %>
 
           <a href="/services/<%= service.slug %>" class="service-card" data-animate="fade-up" data-animate-delay="<%= index * 100 %>">
             
             <!-- Фоновое изображение -->
-            <div class="service-card__bg">
+            <div class="service-card__image">
               <img src="<%= imageUrl %>" alt="<%= service.title %> в Вологде" loading="lazy">
-              <div class="service-card__overlay"></div>
             </div>
-
+            
             <!-- Номер услуги (справа сверху) -->
             <div class="service-card__number"><%= serviceNumber %></div>
-
+            
             <!-- Контент карточки -->
             <div class="service-card__content">
               <h3 class="service-card__title"><%= service.title %></h3>
@@ -68,7 +70,7 @@
                 </svg>
               </div>
             </div>
-
+            
           </a>
 
         <% }); %>
@@ -76,11 +78,11 @@
         
         <!-- Fallback, если услуги не загрузились -->
         <div class="services-section__empty">
-          <p>Информация об услугах временно недоступна. Пожалуйста, позвоните нам.</p>
+          <p>Информация об услугах временно недоступна. Пожалуйста, свяжитесь с нами по телефону для получения информации.</p>
         </div>
 
       <% } %>
-
+      
     </div>
   </div>
 </section>

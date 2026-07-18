@@ -15,6 +15,22 @@ router.get('/services', publicController.services);
 router.get('/services/:slug', publicController.serviceDetail);
 
 // Галерея
+// API: Получение данных работы галереи по slug (для Lightbox)
+router.get('/api/gallery/:slug', async (req, res) => {
+  try {
+    const galleryService = require('../services/galleryService');
+    const work = await galleryService.findBySlug(req.params.slug);
+    
+    if (!work) {
+      return res.status(404).json({ success: false, message: 'Работа не найдена' });
+    }
+    
+    res.json(work);
+  } catch (error) {
+    logger.error('Error fetching gallery work', { error: error.message, slug: req.params.slug });
+    res.status(500).json({ success: false, message: 'Ошибка сервера' });
+  }
+});
 router.get('/gallery', publicController.gallery);
 router.get('/gallery/:id', publicController.galleryDetail);
 

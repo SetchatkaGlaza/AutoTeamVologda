@@ -29,10 +29,12 @@
 @import 'components/reviews-section';
 @import 'components/booking-form-section';
 @import 'components/mini-contacts-section';
+@import 'components/lightbox'; // <-- ДОБАВЛЕНО
 
 // Импорт страниц
 @import 'pages/services';
-@import 'pages/service-detail'; // <-- ДОБАВЛЕНО
+@import 'pages/service-detail';
+@import 'pages/gallery';
 
 // Базовые стили
 body {

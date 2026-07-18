@@ -221,60 +221,50 @@ exports.serviceDetail = async (req, res) => {
 // ============================================
 exports.gallery = async (req, res) => {
   try {
-    const { category, page = 1 } = req.query;
-    const limit = 12;
-    const offset = (page - 1) * limit;
+    const galleryService = require('../services/galleryService');
     
-    let gallery = [];
-    let total = 0;
-    let categories = [];
+    // Получаем параметры из запроса
+    const page = parseInt(req.query.page) || 1;
+    const limit = 12; // Количество элементов на страницу
+    const categorySlug = req.query.category || null;
     
-    // Получаем категории (если таблица существует)
-    try {
-      categories = await db('gallery_categories')
-        .where({ is_active: true })
-        .orderBy('sort_order', 'asc');
-    } catch (err) {
-      // Таблица gallery_categories ещё не создана
-    }
+    // Получаем все активные категории для фильтров
+    const categories = await galleryService.getCategories(true);
     
-    // Получаем опубликованные работы
-    try {
-      const query = db('gallery')
-        .where({ is_published: true });
-      
+    // Определяем ID категории, если передан slug
+    let categoryId = null;
+    if (categorySlug) {
+      const category = await galleryService.getCategoryBySlug(categorySlug);
       if (category) {
-        query.where({ category_slug: category });
+        categoryId = category.id;
       }
-      
-      // Получаем общее количество для пагинации
-      const countResult = await query.clone().count('id as count').first();
-      total = parseInt(countResult.count) || 0;
-      
-      // Получаем работы с пагинацией
-      gallery = await query
-        .orderBy('created_at', 'desc')
-        .limit(limit)
-        .offset(offset);
-    } catch (err) {
-      // Таблица gallery ещё не создана
     }
     
-    const totalPages = Math.ceil(total / limit);
+    // Получаем работы с пагинацией и фильтрацией
+    const galleryData = await galleryService.getPublished({
+      page,
+      limit,
+      categoryId,
+    });
     
+    // Для AJAX-запросов возвращаем только JSON
+    if (req.xhr || req.headers.accept?.includes('application/json')) {
+      return res.json({
+        success: true,
+        works: galleryData.works,
+        pagination: galleryData.pagination,
+      });
+    }
+    
+    // Для обычных запросов рендерим страницу
     res.render('pages/gallery/index', {
-      title: 'Галерея работ | AutoTeamVologda',
-      metaDescription: 'Примеры наших работ: кузовной ремонт, покраска, полировка автомобилей в Вологде. До и после.',
-      metaKeywords: 'галерея работ, автосервис вологда, до и после, кузовной ремонт',
-      gallery,
+      title: 'Галерея работ автосервиса AutoTeamVologda — До и После',
+      metaDescription: 'Реальные примеры работ автосервиса AutoTeamVologda в Вологде. Покраска, сварка, полировка, ремонт бамперов. Фото до и после ремонта.',
+      metaKeywords: 'галерея автосервис вологда, фото до и после, покраска авто примеры, ремонт бамперов фото',
       categories,
-      currentCategory: category || null,
-      pagination: {
-        current: parseInt(page),
-        total: totalPages,
-        hasNext: page < totalPages,
-        hasPrev: page > 1,
-      },
+      works: galleryData.works,
+      pagination: galleryData.pagination,
+      currentCategory: categorySlug,
     });
   } catch (error) {
     logger.error('Error loading gallery page', {
@@ -284,11 +274,11 @@ exports.gallery = async (req, res) => {
     
     res.render('pages/gallery/index', {
       title: 'Галерея работ | AutoTeamVologda',
-      metaDescription: 'Примеры наших работ.',
-      gallery: [],
+      metaDescription: 'Галерея работ автосервиса.',
       categories: [],
+      works: [],
+      pagination: { current: 1, totalPages: 0, hasNext: false, hasPrev: false },
       currentCategory: null,
-      pagination: { current: 1, total: 0, hasNext: false, hasPrev: false },
     });
   }
 };

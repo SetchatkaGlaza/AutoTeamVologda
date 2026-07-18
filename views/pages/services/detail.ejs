@@ -72,13 +72,16 @@
         <!-- Правая колонка: Изображение -->
         <div class="service-detail-hero__image" data-animate="fade-up" data-animate-delay="100">
           <% 
+            // ============================================
+            // ЛОКАЛЬНЫЕ ИЗОБРАЖЕНИЯ УСЛУГ (детальная страница)
+            // ============================================
             var serviceImages = {
-              'pokraska': 'https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&q=80&w=800',
-              'svarka': 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&q=80&w=800',
-              'polirovka': 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&q=80&w=800',
-              'remont-bamperov': 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&q=80&w=800'
+              'pokraska': '/uploads/services/pokraska.jpg',
+              'svarka': '/uploads/services/svarka.jpg',
+              'polirovka': '/uploads/services/polirovka.jpg',
+              'remont-bamperov': '/uploads/services/remont-bamperov.jpg'
             };
-            var imageUrl = serviceImages[service.slug] || 'https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&q=80&w=800';
+            var imageUrl = serviceImages[service.slug] || '/uploads/services/pokraska.jpg';
           %>
           <img src="<%= imageUrl %>" alt="<%= service.title %> в Вологде" loading="lazy">
         </div>
@@ -107,7 +110,7 @@
                 <p><%= tab.desc %></p>
               </div>
             <% }); %>
-          </div each>
+          </div>
         </div>
       <% } %>
       
@@ -154,7 +157,6 @@
             </div>
             <h3 class="service-advantage-card__title">Современное оборудование</h3>
             <p class="service-advantage-card__text">Используем профессиональные покрасочные камеры, стапели и полировальные машинки для идеального результата.</p>
-3>
           </div>
           
           <div class="service-advantage-card">
