@@ -23,7 +23,8 @@ import { initGalleryManager } from './scripts/galleryManager.js';
 import { initLightbox } from './scripts/lightbox.js';
 import { initReviewManager } from './scripts/reviewForm.js';
 import { initBookingFormFull } from './scripts/bookingFormFull.js';
-import { initContactsPage } from './scripts/contactsMap.js'; // <-- ДОБАВЛЕНО
+import { initContactsPage } from './scripts/contactsMap.js';
+import { initPrivacyToc } from './scripts/privacyToc.js'; // <-- ДОБАВЛЕНО
 
 // Инициализация при загрузке DOM
 document.addEventListener('DOMContentLoaded', () => {
@@ -48,5 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initLightbox();
   initReviewManager();
   initBookingFormFull();
-  initContactsPage(); // <-- ДОБАВЛЕНО
+  initContactsPage();
+  initPrivacyToc(); // <-- ДОБАВЛЕНО
 });

@@ -783,38 +783,16 @@ exports.contactSubmit = async (req, res) => {
 };
 
 // ============================================
-// ДИНАМИЧЕСКАЯ СТРАНИЦА (Политика конфиденциальности и др.)
+// СТРАНИЦА "ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ"
 // ============================================
-exports.privacyPolicy = async (req, res) => {
-  try {
-    const pageService = require('../services/pageService');
-    
-    const page = await pageService.findBySlug('privacy-policy');
-    
-    if (!page) {
-      return res.status(404).render('pages/errors/404', {
-        title: 'Страница не найдена | AutoTeamVologda',
-        url: req.originalUrl,
-      });
-    }
-    
-    res.render('pages/privacy/index', {
-      title: page.seo_title || page.title,
-      metaDescription: page.seo_description || '',
-      metaRobots: 'noindex, follow', // Политика не приоритетна для SEO
-      page,
-    });
-  } catch (error) {
-    logger.error('Error loading privacy policy', {
-      error: error.message,
-      stack: error.stack,
-    });
-    
-    res.status(500).render('pages/errors/500', {
-      title: 'Ошибка сервера | AutoTeamVologda',
-      error: error.message,
-    });
-  }
+exports.privacyPolicy = (req, res) => {
+  res.render('pages/privacy/index', {
+    title: 'Политика конфиденциальности | AutoTeamVologda',
+    metaDescription: 'Политика обработки персональных данных на сайте AutoTeamVologda. Узнайте, как мы защищаем вашу информацию, какие данные собираем и как их используем.',
+    metaKeywords: 'политика конфиденциальности, обработка персональных данных, защита информации, автовологдата',
+    metaRobots: 'noindex, follow',
+    canonicalUrl: (res.locals.appUrl || 'http://localhost:3000') + '/privacy-policy',
+  });
 };
 
 // ============================================
