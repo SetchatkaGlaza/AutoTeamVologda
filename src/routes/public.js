@@ -36,6 +36,7 @@ router.get('/gallery/:id', publicController.galleryDetail);
 
 // Отзывы
 router.get('/reviews', publicController.reviews);
+router.post('/api/reviews', publicController.submitReview);
 
 // Запись на сервис
 router.get('/booking', publicController.booking);

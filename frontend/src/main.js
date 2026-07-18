@@ -20,7 +20,8 @@ import { initBookingForm } from './scripts/bookingForm.js';
 import { initMiniContactsMap } from './scripts/miniContactsMap.js';
 import { initServiceTabs } from './scripts/serviceTabs.js';
 import { initGalleryManager } from './scripts/galleryManager.js';
-import { initLightbox } from './scripts/lightbox.js'; // <-- ДОБАВЛЕНО
+import { initLightbox } from './scripts/lightbox.js';
+import { initReviewManager } from './scripts/reviewForm.js'; // <-- ДОБАВЛЕНО
 
 // Инициализация при загрузке DOM
 document.addEventListener('DOMContentLoaded', () => {
@@ -42,5 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initMiniContactsMap();
   initServiceTabs();
   initGalleryManager();
-  initLightbox(); // <-- ДОБАВЛЕНО
+  initLightbox();
+  initReviewManager(); // <-- ДОБАВЛЕНО
 });

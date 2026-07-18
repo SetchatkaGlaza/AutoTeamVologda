@@ -351,31 +351,47 @@ exports.galleryDetail = async (req, res) => {
 };
 
 // ============================================
-// СТРАНИЦА ОТЗЫВОВ (с использованием сервиса)
+// СТРАНИЦА ОТЗЫВОВ
 // ============================================
 exports.reviews = async (req, res) => {
   try {
-    const { page = 1, rating } = req.query;
     const reviewService = require('../services/reviewService');
+    const serviceService = require('../services/serviceService');
+    
+    const page = parseInt(req.query.page) || 1;
+    const limit = 9;
     
     // Получаем опубликованные отзывы с пагинацией
     const { reviews, pagination } = await reviewService.getPublished({
-      page: parseInt(page),
-      limit: 10,
-      rating: rating ? parseInt(rating) : null,
+      page,
+      limit,
     });
     
-    // Получаем статистику
+    // Получаем статистику отзывов
     const stats = await reviewService.getStats();
     
+    // Получаем список активных услуг для select в форме
+    const services = await serviceService.getAllActive();
+    
+    // Для AJAX-запросов возвращаем JSON
+    if (req.xhr || req.headers.accept?.includes('application/json')) {
+      return res.json({
+        success: true,
+        reviews,
+        pagination,
+      });
+    }
+    
+    // Для обычных запросов рендерим страницу
     res.render('pages/reviews/index', {
-      title: 'Отзывы клиентов | AutoTeamVologda',
-      metaDescription: `Отзывы наших клиентов о качестве услуг автосервиса AutoTeamVologda в Вологде. Средняя оценка: ${stats.averageRating.toFixed(1)} из 5 на основе ${stats.published} отзывов.`,
-      metaKeywords: 'отзывы автосервис вологда, отзывы клиентов, рейтинг',
+      title: 'Отзывы клиентов о кузовном ремонте в Вологде | AutoTeamVologda',
+      metaDescription: `Отзывы клиентов AutoTeamVologda. Средняя оценка ${stats.averageRating.toFixed(1)} из 5 на основе ${stats.published} отзывов. Реальные истории преображения автомобилей в Вологде.`,
+      metaKeywords: 'отзывы автосервис вологда, отзывы клиентов, рейтинг, покраска авто отзывы',
       reviews,
       pagination,
       stats,
-      currentRating: rating ? parseInt(rating) : null,
+      services,
+      csrfToken: res.locals.csrfToken,
     });
   } catch (error) {
     logger.error('Error loading reviews page', {
@@ -387,9 +403,79 @@ exports.reviews = async (req, res) => {
       title: 'Отзывы клиентов | AutoTeamVologda',
       metaDescription: 'Отзывы наших клиентов.',
       reviews: [],
-      pagination: { current: 1, total: 0, totalPages: 0, hasNext: false, hasPrev: false },
+      pagination: { current: 1, totalPages: 0, hasNext: false, hasPrev: false },
       stats: { total: 0, published: 0, pending: 0, averageRating: 0, ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } },
-      currentRating: null,
+      services: [],
+      csrfToken: res.locals.csrfToken,
+    });
+  }
+};
+
+// ============================================
+// ОБРАБОТКА ФОРМЫ ОТЗЫВА (AJAX)
+// ============================================
+exports.submitReview = async (req, res) => {
+  try {
+    const reviewService = require('../services/reviewService');
+    const { customer_name, phone, rating, comment, service_id } = req.body;
+    
+    // Валидация
+    const errors = {};
+    
+    if (!customer_name || customer_name.trim().length < 2) {
+      errors.customer_name = 'Имя должно содержать минимум 2 символа';
+    }
+    
+    if (!phone || !/^\+?[0-9\s\-\(\)]{10,20}$/.test(phone)) {
+      errors.phone = 'Введите корректный номер телефона';
+    }
+    
+    if (!rating || rating < 1 || rating > 5) {
+      errors.rating = 'Выберите оценку от 1 до 5';
+    }
+    
+    if (!comment || comment.trim().length < 20) {
+      errors.comment = 'Текст отзыва должен содержать минимум 20 символов';
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Ошибка валидации',
+        errors,
+      });
+    }
+    
+    // Создаем отзыв (со статусом pending — на модерации)
+    const review = await reviewService.create({
+      customer_name: customer_name.trim(),
+      phone, // Хэш телефона будет создан в сервисе
+      rating: parseInt(rating),
+      comment: comment.trim(),
+      service_id: service_id ? parseInt(service_id) : null,
+    });
+    
+    logger.info('New review submitted (pending moderation)', {
+      reviewId: review.id,
+      customerName: customer_name,
+      rating,
+    });
+    
+    res.status(201).json({
+      success: true,
+      message: 'Спасибо! Ваш отзыв будет опубликован после проверки модератором.',
+      reviewId: review.id,
+    });
+    
+  } catch (error) {
+    logger.error('Error submitting review', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    res.status(500).json({
+      success: false,
+      message: 'Произошла ошибка при отправке отзыва. Попробуйте позже.',
     });
   }
 };
