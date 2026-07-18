@@ -629,13 +629,11 @@ exports.bookingSuccess = (req, res) => {
 };
 
 // ============================================
-// СТРАНИЦА КОНТАКТОВ (с использованием настроек из БД)
+// СТРАНИЦА КОНТАКТОВ
 // ============================================
 exports.contacts = async (req, res) => {
   try {
-    // Настройки уже загружены через middleware loadSettings
-    // и доступны в res.locals.settings
-    const settings = res.locals.settings;
+    const settings = res.locals.settings || {};
     
     // Формируем объект контактов из настроек
     const contacts = {
@@ -649,26 +647,27 @@ exports.contacts = async (req, res) => {
       mapLat: settings.map_latitude || 59.2239,
       mapLng: settings.map_longitude || 39.8847,
       mapZoom: settings.map_zoom || 16,
-      vk: settings.vk_url || 'https://vk.com/autoteamvologda',
-      telegram: settings.telegram_url || '',
-      whatsapp: settings.whatsapp_number || '',
+      vkUrl: settings.vk_url || 'https://vk.com/autoteamvologda',
+      telegramUrl: settings.telegram_url || '',
+      whatsappNumber: settings.whatsapp_number || '+79997909091',
     };
     
-    // Определяем статус "Открыто/Закрыто" динамически
+    // Динамический статус "Открыто/Закрыто" (вычисляется на сервере для SSR)
     const now = new Date();
-    const currentTime = now.getHours() * 60 + now.getMinutes(); // минуты с полуночи
+    const currentTime = now.getHours() * 60 + now.getMinutes();
     const [startH, startM] = contacts.workHoursStart.split(':').map(Number);
     const [endH, endM] = contacts.workHoursEnd.split(':').map(Number);
     const startMinutes = startH * 60 + startM;
     const endMinutes = endH * 60 + endM;
     
-    contacts.isOpen = currentTime >= startMinutes && currentTime < endMinutes;
+    const isOpen = currentTime >= startMinutes && currentTime < endMinutes;
     
     res.render('pages/contacts/index', {
       title: 'Контакты AutoTeamVologda — Адрес, телефон, карта проезда в Вологде',
-      metaDescription: `Как добраться до мастерской AutoTeamVologda в Вологде. Адрес: ${contacts.address}, телефон ${contacts.phone}, режим работы: ${contacts.workHours}. Построить маршрут на карте.`,
-      metaKeywords: 'контакты автосервис вологда, адрес, телефон, режим работы, как добраться',
+      metaDescription: 'Как добраться до мастерской AutoTeamVologda в Вологде. Адрес: ' + contacts.address + ', телефон ' + contacts.phone + ', режим работы: ' + contacts.workHours + '. Построить маршрут на карте.',
+      metaKeywords: 'контакты автосервис вологда, адрес, телефон, режим работы, как добраться, карта',
       contacts,
+      isOpen,
       csrfToken: res.locals.csrfToken,
     });
   } catch (error) {
@@ -689,10 +688,96 @@ exports.contacts = async (req, res) => {
         mapLat: 59.2239,
         mapLng: 39.8847,
         mapZoom: 16,
-        vk: 'https://vk.com/autoteamvologda',
-        isOpen: true,
+        vkUrl: 'https://vk.com/autoteamvologda',
       },
+      isOpen: true,
       csrfToken: res.locals.csrfToken,
+    });
+  }
+};
+
+// ============================================
+// ОБРАБОТКА ФОРМЫ ОБРАТНОЙ СВЯЗИ (AJAX)
+// ============================================
+exports.contactSubmit = async (req, res) => {
+  try {
+    const { name, contact, subject, message } = req.body;
+    
+    // Валидация
+    const errors = {};
+    
+    if (!name || name.trim().length < 2) {
+      errors.name = 'Имя должно содержать минимум 2 символа';
+    }
+    
+    if (!contact || (!/^\+?[0-9\s\-\(\)]{10,20}$/.test(contact) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact))) {
+      errors.contact = 'Введите корректный телефон или email';
+    }
+    
+    if (!subject) {
+      errors.subject = 'Выберите тему обращения';
+    }
+    
+    if (!message || message.trim().length < 10) {
+      errors.message = 'Сообщение должно содержать минимум 10 символов';
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Ошибка валидации',
+        errors,
+      });
+    }
+    
+    // Защита от спама
+    const db = require('../db/knex');
+    const recentCount = await db('bookings')
+      .where('ip_address', req.ip)
+      .whereRaw(`created_at > NOW() - INTERVAL '10 minutes'`)
+      .count('id as count')
+      .first();
+    
+    if (parseInt(recentCount.count) >= 3) {
+      return res.status(429).json({
+        success: false,
+        message: 'Слишком много сообщений. Пожалуйста, попробуйте позже.',
+      });
+    }
+    
+    // Сохраняем сообщение в БД (используем таблицу bookings с типом message)
+    await db('bookings').insert({
+      customer_name: name.trim(),
+      phone: contact.trim(),
+      comment: `[Тема: ${subject}] ${message.trim()}`,
+      status: 'new',
+      source: 'contact_form',
+      ip_address: req.ip,
+      user_agent: req.get('User-Agent'),
+      created_at: new Date(),
+      updated_at: new Date(),
+    });
+    
+    logger.info('New contact message submitted', {
+      name,
+      subject,
+      ip: req.ip,
+    });
+    
+    res.status(201).json({
+      success: true,
+      message: 'Сообщение отправлено! Мы ответим вам в течение часа.',
+    });
+    
+  } catch (error) {
+    logger.error('Error submitting contact form', {
+      error: error.message,
+      stack: error.stack,
+    });
+    
+    res.status(500).json({
+      success: false,
+      message: 'Произошла ошибка при отправке сообщения. Попробуйте позже.',
     });
   }
 };

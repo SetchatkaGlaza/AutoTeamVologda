@@ -46,6 +46,7 @@ router.post('/api/bookings', publicController.bookingSubmit);
 // Контакты
 router.get('/contacts', publicController.contacts);
 router.post('/contacts', publicController.contactsSubmit);
+router.post('/api/contacts', publicController.contactSubmit);
 
 // Политика конфиденциальности
 router.get('/privacy', publicController.privacy);
