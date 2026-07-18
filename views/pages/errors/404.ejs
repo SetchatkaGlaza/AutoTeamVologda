@@ -4,226 +4,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title %></title>
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="/dist/main.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
-    body {
-      font-family: 'Manrope', sans-serif;
-      background: #FFFFFF;
-      min-height: calc(100vh - 160px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      overflow-x: hidden;
-    }
-    
-    .error-container {
-      text-align: center;
-      max-width: 800px;
-      width: 100%;
-    }
-    
-    .svg-container {
-      width: 100%;
-      max-width: 800px;
-      margin: 0 auto 48px;
-    }
-    
-    .svg-container svg {
-      width: 100%;
-      height: auto;
-    }
-    
-    .overline {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: #0EA5E9;
-      margin-bottom: 16px;
-    }
-    
-    h1 {
-      font-family: 'Sora', sans-serif;
-      font-size: 48px;
-      font-weight: 700;
-      color: #111111;
-      margin-bottom: 24px;
-      line-height: 1.2;
-    }
-    
-    .description {
-      font-family: 'Manrope', sans-serif;
-      font-size: 18px;
-      line-height: 1.6;
-      color: #6B7280;
-      max-width: 500px;
-      margin: 0 auto 48px;
-    }
-    
-    .cta-buttons {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    
-    .btn {
-      padding: 16px 32px;
-      border-radius: 8px;
-      font-family: 'Manrope', sans-serif;
-      font-size: 16px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.3s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    
-    .btn-primary {
-      background: #0EA5E9;
-      color: #FFFFFF;
-    }
-    
-    .btn-primary:hover {
-      background: #2563EB;
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(14, 165, 233, 0.3);
-    }
-    
-    .btn-outline {
-      background: transparent;
-      color: #111111;
-      border: 1px solid #111111;
-    }
-    
-    .btn-outline:hover {
-      background: #111111;
-      color: #FFFFFF;
-      transform: translateY(-2px);
-    }
-    
-    /* SVG анимация */
-    .svg-line {
-      stroke: #E5E7EB;
-      stroke-width: 2;
-      fill: none;
-      stroke-dasharray: 1000;
-      stroke-dashoffset: 1000;
-      animation: drawLine 2s ease-in-out forwards;
-    }
-    
-    @keyframes drawLine {
-      to {
-        stroke-dashoffset: 0;
-      }
-    }
-    
-    .svg-line:hover {
-      stroke: #0EA5E9;
-      transition: stroke 0.3s ease;
-    }
-    
-    /* Адаптивность */
-    @media (max-width: 768px) {
-      h1 {
-        font-size: 32px;
-      }
-      
-      .description {
-        font-size: 16px;
-      }
-      
-      .cta-buttons {
-        flex-direction: column;
-      }
-      
-      .btn {
-        width: 100%;
-        justify-content: center;
-      }
-      
-      .svg-container {
-        max-width: 320px;
-      }
-    }
-    
-    /* Уважение к настройкам пользователя */
-    @media (prefers-reduced-motion: reduce) {
-      .svg-line {
-        animation: none;
-        stroke-dashoffset: 0;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="error-container">
-    <!-- SVG анимация "Незамкнутый контур" -->
-    <div class="svg-container">
-      <svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
-        <!-- Цифра 4 (первая) -->
-        <path class="svg-line" d="M 100 50 L 100 200 L 180 200 M 180 50 L 180 250" />
-        
-        <!-- Цифра 0 -->
-        <path class="svg-line" d="M 300 50 Q 250 50 250 150 Q 250 250 300 250 Q 350 250 350 150 Q 350 50 300 50" style="animation-delay: 0.3s" />
-        
-        <!-- Цифра 4 (вторая) -->
-        <path class="svg-line" d="M 500 50 L 500 200 L 580 200 M 580 50 L 580 250" style="animation-delay: 0.6s" />
-        
-        <!-- Декоративные элементы (искры) -->
-        <circle cx="150" cy="100" r="3" fill="#F59E0B" opacity="0.6">
-          <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite" />
-        </circle>
-        <circle cx="320" cy="180" r="2" fill="#F59E0B" opacity="0.4">
-          <animate attributeName="opacity" values="0.4;0;0.4" dur="2.5s" repeatCount="indefinite" />
-        </circle>
-        <circle cx="550" cy="120" r="2.5" fill="#F59E0B" opacity="0.5">
-          <animate attributeName="opacity" values="0.5;0;0.5" dur="1.8s" repeatCount="indefinite" />
-        </circle>
-      </svg>
-    </div>
-    
-    <!-- Текстовый контент -->
-    <div class="overline">ОШИБКА 404</div>
-    <h1>Мы еще не восстановили эту страницу.</h1>
-    <p class="description">
-      Кажется, вы свернули не туда. Этот маршрут еще не проложен, или страница была перемещена. Давайте вернемся в мастерскую.
-    </p>
-    
-    <!-- Кнопки навигации -->
-    <div class="cta-buttons">
-      <a href="/" class="btn btn-primary">
-        ← Вернуться в мастерскую
-      </a>
-      <a href="/gallery" class="btn btn-outline">
-        Посмотреть наши работы
-      </a>
-    </div>
-  </div>
+  <title><%= typeof title !== 'undefined' ? title : 'Страница не найдена' %></title>
+  <meta name="robots" content="<%= typeof metaRobots !== 'undefined' ? metaRobots : 'noindex, nofollow' %>">
+  <meta name="description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : 'Страница не найдена' %>">
   
-  <script>
-    // Отправка события о переходе на 404 в Яндекс.Метрику (если подключена)
-    if (typeof ym !== 'undefined') {
-      ym('XXXXXX', 'reachGoal', '404_error', {
-        requested_url: window.location.pathname,
-        referrer: document.referrer
-      });
-    }
-  </script>
+  <%- include('../../partials/fonts.ejs') %>
+  <link rel="stylesheet" href="/dist/main.css">
+</head>
+<body class="page-404">
+  
+  <%- include('../../partials/header/header.ejs') %>
+  
+  <main class="error-404">
+    <div class="error-404__container">
+      
+      <!-- Анимированный SVG "404" -->
+      <div class="error-404__visual">
+        <svg class="error-404__svg" viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="glowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0EA5E9" />
+              <stop offset="100%" stop-color="#2563EB" />
+            </linearGradient>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
+          
+          <!-- Фоновые статичные контуры -->
+          <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" 
+                font-family="Sora, sans-serif" font-size="200" font-weight="700" 
+                fill="none" stroke="#1F2937" stroke-width="2" letter-spacing="-0.05em">
+            404
+          </text>
+          
+          <!-- Анимированные светящиеся линии -->
+          <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" 
+                font-family="Sora, sans-serif" font-size="200" font-weight="700" 
+                fill="none" stroke="url(#glowGradient)" stroke-width="3" 
+                stroke-dasharray="1000" stroke-dashoffset="1000" filter="url(#glow)"
+                class="error-404__text-animate">
+            404
+          </text>
+        </svg>
+      </div>
+      
+      <!-- Текстовый контент -->
+      <div class="error-404__content">
+        <div class="error-404__overline">Ошибка 404</div>
+        <h1 class="error-404__title">Мы еще не восстановили эту страницу.</h1>
+        <p class="error-404__description">
+          Кажется, вы свернули не туда. Этот маршрут еще не проложен, или страница была перемещена. 
+          Давайте вернемся в мастерскую.
+        </p>
+        
+        <% if (typeof requestedUrl !== 'undefined' && requestedUrl) { %>
+          <p class="error-404__url">
+            Вы пытались открыть: <code><%= requestedUrl %></code>
+          </p>
+        <% } %>
+        
+        <div class="error-404__actions">
+          <a href="/" class="btn btn--primary btn--lg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Вернуться в мастерскую
+          </a>
+          <a href="/gallery" class="btn btn--outline btn--lg" style="color: #FFFFFF; border-color: rgba(255,255,255,0.3);">
+            Посмотреть наши работы
+          </a>
+        </div>
+      </div>
+      
+    </div>
+  </main>
+  
+  <%- include('../../partials/footer/footer.ejs') %>
+  
+  <script type="module" src="/dist/main.js"></script>
 </body>
 </html>

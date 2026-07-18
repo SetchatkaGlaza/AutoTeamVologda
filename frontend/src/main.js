@@ -24,7 +24,8 @@ import { initLightbox } from './scripts/lightbox.js';
 import { initReviewManager } from './scripts/reviewForm.js';
 import { initBookingFormFull } from './scripts/bookingFormFull.js';
 import { initContactsPage } from './scripts/contactsMap.js';
-import { initPrivacyToc } from './scripts/privacyToc.js'; // <-- ДОБАВЛЕНО
+import { initPrivacyToc } from './scripts/privacyToc.js';
+import { initErrorPage } from './scripts/errorAnimation.js'; // <-- ДОБАВЛЕНО
 
 // Инициализация при загрузке DOM
 document.addEventListener('DOMContentLoaded', () => {
@@ -50,5 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initReviewManager();
   initBookingFormFull();
   initContactsPage();
-  initPrivacyToc(); // <-- ДОБАВЛЕНО
+  initPrivacyToc();
+  initErrorPage(); // <-- ДОБАВЛЕНО
 });

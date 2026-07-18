@@ -1031,6 +1031,18 @@ exports.search = async (req, res) => {
 };
 
 // ============================================
+// СТРАНИЦА 404 (NOT FOUND)
+// ============================================
+exports.notFound = (req, res) => {
+  res.status(404).render('pages/errors/404', {
+    title: 'Страница не найдена | AutoTeamVologda',
+    metaDescription: 'К сожалению, запрашиваемая страница не найдена. Вернитесь на главную или воспользуйтесь поиском.',
+    metaRobots: 'noindex, follow',
+    requestedUrl: req.originalUrl,
+  });
+};
+
+// ============================================
 // ТЕСТОВАЯ СТРАНИЦА КОМПОНЕНТОВ
 // ============================================
 exports.components = (req, res) => {
