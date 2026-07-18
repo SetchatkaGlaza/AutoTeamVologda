@@ -41,6 +41,7 @@ router.post('/api/reviews', publicController.submitReview);
 // Запись на сервис
 router.get('/booking', publicController.booking);
 router.post('/booking', publicController.bookingSubmit);
+router.post('/api/bookings', publicController.bookingSubmit);
 
 // Контакты
 router.get('/contacts', publicController.contacts);

@@ -481,26 +481,34 @@ exports.submitReview = async (req, res) => {
 };
 
 // ============================================
-// СТРАНИЦА ЗАПИСИ НА СЕРВИС
+// СТРАНИЦА ЗАПИСИ (BOOKING)
 // ============================================
 exports.booking = async (req, res) => {
   try {
-    // Получаем активные услуги для выпадающего списка
-    let services = [];
-    try {
-      services = await serviceService.getAllActive();
-    } catch (err) {
-      logger.warn('Could not load services for booking page', { error: err.message });
+    const serviceService = require('../services/serviceService');
+    
+    // Получаем все активные услуги для select
+    const services = await serviceService.getAllActive();
+    
+    // Получаем предзаполненные данные из URL-параметров
+    const prefillServiceId = req.query.service ? parseInt(req.query.service) : null;
+    const prefillCarModel = req.query.car || '';
+    
+    // Проверяем, существует ли услуга с таким ID
+    let selectedService = null;
+    if (prefillServiceId) {
+      selectedService = services.find(s => s.id === prefillServiceId);
     }
     
     res.render('pages/booking/index', {
-      title: 'Запись на сервис | AutoTeamVologda',
-      metaDescription: 'Запишитесь на ремонт автомобиля в автосервис AutoTeamVologda в Вологде онлайн. Быстро и удобно!',
-      metaKeywords: 'запись на сервис, автосервис вологда, онлайн запись',
+      title: 'Записаться на ремонт автомобиля в Вологде | AutoTeamVologda',
+      metaDescription: 'Онлайн-запись на кузовной ремонт, покраску, полировку в автосервисе AutoTeamVologda. Бесплатная диагностика, гарантия качества. Заполните форму — мы свяжемся в течение 15 минут.',
+      metaKeywords: 'записаться автосервис вологда, онлайн запись, ремонт авто запись, покраска запись',
       services,
+      prefillServiceId,
+      prefillCarModel,
+      selectedService,
       csrfToken: res.locals.csrfToken,
-      formData: {}, // Для восстановления формы при ошибке
-      errors: {},
     });
   } catch (error) {
     logger.error('Error loading booking page', {
@@ -509,38 +517,24 @@ exports.booking = async (req, res) => {
     });
     
     res.render('pages/booking/index', {
-      title: 'Запись на сервис | AutoTeamVologda',
-      metaDescription: 'Запишитесь на ремонт автомобиля.',
+      title: 'Записаться | AutoTeamVologda',
+      metaDescription: 'Онлайн-запись на ремонт автомобиля.',
       services: [],
+      prefillServiceId: null,
+      prefillCarModel: '',
+      selectedService: null,
       csrfToken: res.locals.csrfToken,
-      formData: {},
-      errors: {},
     });
   }
 };
 
 // ============================================
-// ОБРАБОТКА ФОРМЫ ЗАПИСИ (с использованием сервиса)
+// ОБРАБОТКА ФОРМЫ ЗАПИСИ (AJAX)
 // ============================================
 exports.bookingSubmit = async (req, res) => {
   try {
-    const { name, phone, email, service_id, car_model, date, time, comment } = req.body;
     const bookingService = require('../services/bookingService');
-    
-    // Защита от спама: не более 3 заявок с одного IP за 10 минут
-    const hasRecent = await bookingService.hasRecentBookingFromIP(req.ip, 10);
-    if (hasRecent) {
-      if (req.xhr || req.headers.accept?.includes('application/json')) {
-        return res.status(429).json({
-          success: false,
-          message: 'Слишком много заявок. Пожалуйста, попробуйте позже.',
-        });
-      }
-      return res.status(429).render('pages/errors/500', {
-        title: 'Слишком много заявок',
-        error: 'Вы уже отправляли заявку недавно. Пожалуйста, подождите 10 минут.',
-      });
-    }
+    const { name, phone, email, service_id, car_model, desired_date, desired_time_slot, comment } = req.body;
     
     // Валидация
     const errors = {};
@@ -562,35 +556,31 @@ exports.bookingSubmit = async (req, res) => {
     }
     
     if (Object.keys(errors).length > 0) {
-      const services = await require('../services/serviceService').getAllActive();
-      
-      if (req.xhr || req.headers.accept?.includes('application/json')) {
-        return res.status(400).json({
-          success: false,
-          message: 'Ошибка валидации',
-          errors,
-        });
-      }
-      
-      return res.status(400).render('pages/booking/index', {
-        title: 'Запись на сервис | AutoTeamVologda',
-        metaDescription: 'Запишитесь на ремонт автомобиля.',
-        services,
-        csrfToken: res.locals.csrfToken,
-        formData: { name, phone, email, service_id, car_model, date, time, comment },
+      return res.status(400).json({
+        success: false,
+        message: 'Ошибка валидации',
         errors,
       });
     }
     
-    // Создаем заявку через сервис
+    // Защита от спама: не более 3 заявок с одного IP за 10 минут
+    const hasRecent = await bookingService.hasRecentBookingFromIP(req.ip, 10);
+    if (hasRecent) {
+      return res.status(429).json({
+        success: false,
+        message: 'Слишком много заявок. Пожалуйста, попробуйте позже.',
+      });
+    }
+    
+    // Создаем заявку
     const booking = await bookingService.create({
       customer_name: name.trim(),
       phone: phone.trim(),
       email: email ? email.trim() : null,
       service_id: parseInt(service_id),
       car_model: car_model ? car_model.trim() : null,
-      desired_date: date || null,
-      desired_time_slot: time || null,
+      desired_date: desired_date || null,
+      desired_time_slot: desired_time_slot || null,
       comment: comment ? comment.trim() : null,
       status: 'new',
       source: 'website',
@@ -609,35 +599,21 @@ exports.bookingSubmit = async (req, res) => {
     // TODO: Отправка email-уведомления (этап 7.4)
     // TODO: Отправка Telegram-уведомления (этап 7.5)
     
-    // Для AJAX-запросов возвращаем JSON
-    if (req.xhr || req.headers.accept?.includes('application/json')) {
-      return res.status(201).json({
-        success: true,
-        message: 'Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время.',
-        bookingId: booking.id,
-      });
-    }
-    
-    // Для обычных форм — редирект на страницу успеха
-    res.redirect('/booking/success');
-    
-  } catch (error) {
-    logger.error('Error processing booking', {
-      error: error.message,
-      stack: error.stack,
-      body: req.body,
+    res.status(201).json({
+      success: true,
+      message: 'Заявка успешно отправлена! Мы свяжемся с вами в течение 15 минут.',
+      bookingId: booking.id,
     });
     
-    if (req.xhr || req.headers.accept?.includes('application/json')) {
-      return res.status(500).json({
-        success: false,
-        message: 'Произошла ошибка при отправке заявки. Пожалуйста, попробуйте позже.',
-      });
-    }
-    
-    res.status(500).render('pages/errors/500', {
-      title: 'Ошибка сервера | AutoTeamVologda',
+  } catch (error) {
+    logger.error('Error submitting booking', {
       error: error.message,
+      stack: error.stack,
+    });
+    
+    res.status(500).json({
+      success: false,
+      message: 'Произошла ошибка при отправке заявки. Попробуйте позже.',
     });
   }
 };
