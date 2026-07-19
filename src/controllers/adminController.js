@@ -140,79 +140,85 @@ exports.logout = (req, res) => {
 };
 
 // ============================================
-// DASHBOARD (Главная панель)
+// DASHBOARD (ГЛАВНАЯ АДМИНКИ)
 // ============================================
-
-/// Dashboard (с использованием bookingService)
 exports.dashboard = async (req, res) => {
-  const bookingService = require('../services/bookingService');
-  
   try {
-    // Получаем статистику
-    const stats = await bookingService.getStats();
+    const db = require('../db/knex');
     
-    // Получаем последние заявки
-    const recentBookings = await bookingService.getRecent(5);
+    // Собираем статистику
+    const [newBookings, pendingReviews, totalServices, totalGallery, recentBookings] = await Promise.all([
+      // Новые заявки за сегодня
+      db('bookings')
+        .where('status', 'new')
+        .whereRaw('created_at >= CURRENT_DATE')
+        .count('id as count')
+        .first(),
+      
+      // Отзывы на модерации
+      db('reviews')
+        .where('moderation_status', 'pending')
+        .count('id as count')
+        .first(),
+      
+      // Активные услуги
+      db('services')
+        .where('is_active', true)
+        .count('id as count')
+        .first(),
+      
+      // Опубликованные работы
+      db('gallery')
+        .where('is_published', true)
+        .count('id as count')
+        .first(),
+      
+      // Последние 5 заявок
+      db('bookings')
+        .leftJoin('services', 'bookings.service_id', 'services.id')
+        .select(
+          'bookings.*',
+          'services.title as service_title'
+        )
+        .orderBy('bookings.created_at', 'desc')
+        .limit(5),
+    ]);
     
-    // Получаем дополнительные метрики (если таблицы существуют)
-    let pendingReviews = 0;
-    let activeServices = 0;
-    let publishedGallery = 0;
+    const stats = {
+      newBookings: parseInt(newBookings.count) || 0,
+      pendingReviews: parseInt(pendingReviews.count) || 0,
+      totalServices: parseInt(totalServices.count) || 0,
+      totalGallery: parseInt(totalGallery.count) || 0,
+    };
     
-    try {
-      const reviewsResult = await db('reviews')
-        .where({ is_published: false })
-        .count('id as count').first();
-      pendingReviews = parseInt(reviewsResult.count) || 0;
-    } catch (err) {}
-    
-    try {
-      const servicesResult = await db('services')
-        .where({ is_active: true })
-        .count('id as count').first();
-      activeServices = parseInt(servicesResult.count) || 0;
-    } catch (err) {}
-    
-    try {
-      const galleryResult = await db('gallery')
-        .where({ is_published: true })
-        .count('id as count').first();
-      publishedGallery = parseInt(galleryResult.count) || 0;
-    } catch (err) {}
-    
-    res.render('pages/admin/dashboard', {
-      title: 'Панель управления | AutoTeamVologda',
-      layout: false,
-      stats: {
-        newBookings: stats.new,
-        pendingBookings: stats.contacted + stats.confirmed,
-        pendingReviews,
-        monthBookings: stats.monthBookings,
-        activeServices,
-        publishedGallery,
-      },
+    res.render('admin/dashboard', {
+      title: 'Дашборд',
+      breadcrumb: 'Дашборд',
+      currentPath: '/admin',
+      userName: req.session.userName || 'Администратор',
+      userRole: req.session.userRole || 'admin',
+      stats,
       recentBookings,
+      newBookingsCount: stats.newBookings,
+      pendingReviewsCount: stats.pendingReviews,
     });
     
   } catch (error) {
-    logger.error('Dashboard error', {
+    logger.error('Error loading admin dashboard', {
       error: error.message,
       stack: error.stack,
     });
     
-    // Даже при ошибке показываем dashboard с нулями
-    res.render('pages/admin/dashboard', {
-      title: 'Панель управления | AutoTeamVologda',
-      layout: false,
-      stats: {
-        newBookings: 0,
-        pendingBookings: 0,
-        pendingReviews: 0,
-        monthBookings: 0,
-        activeServices: 0,
-        publishedGallery: 0,
-      },
+    res.render('admin/dashboard', {
+      title: 'Дашборд',
+      breadcrumb: 'Дашборд',
+      currentPath: '/admin',
+      userName: req.session.userName || 'Администратор',
+      userRole: req.session.userRole || 'admin',
+      stats: { newBookings: 0, pendingReviews: 0, totalServices: 0, totalGallery: 0 },
       recentBookings: [],
+      newBookingsCount: 0,
+      pendingReviewsCount: 0,
     });
   }
 };

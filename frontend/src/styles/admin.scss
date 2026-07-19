@@ -1,0 +1,153 @@
+// ============================================
+// ГЛАВНЫЙ ФАЙЛ СТИЛЕЙ АДМИН-ПАНЕЛИ
+// ============================================
+
+@import 'admin/variables';
+@import 'admin/layout';
+@import 'admin/sidebar';
+@import 'admin/topbar';
+
+// ============================================
+// БАЗОВЫЕ СТИЛИ
+// ============================================
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: $admin-font-body;
+  font-size: 14px;
+  color: $admin-text-primary;
+  background: $admin-content-bg;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+// ============================================
+// КАРТОЧКИ (для Dashboard)
+// ============================================
+
+.admin-card {
+  background: $admin-card-bg;
+  border: 1px solid $admin-card-border;
+  border-radius: $admin-radius-lg;
+  padding: 24px;
+  box-shadow: $admin-card-shadow;
+  
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  
+  &__title {
+    font-family: $admin-font-heading;
+    font-size: 16px;
+    font-weight: 600;
+    color: $admin-text-primary;
+  }
+  
+  &__value {
+    font-family: $admin-font-heading;
+    font-size: 32px;
+    font-weight: 700;
+    color: $admin-text-primary;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  
+  &__label {
+    font-family: $admin-font-ui;
+    font-size: 13px;
+    color: $admin-text-secondary;
+  }
+}
+
+// ============================================
+// СЕТКА DASHBOARD
+// ============================================
+
+.admin-grid {
+  display: grid;
+  gap: 24px;
+  
+  &--2 {
+    grid-template-columns: repeat(2, 1fr);
+    
+    @media (max-width: $admin-breakpoint-mobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  &--3 {
+    grid-template-columns: repeat(3, 1fr);
+    
+    @media (max-width: $admin-breakpoint-tablet) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    @media (max-width: $admin-breakpoint-mobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  &--4 {
+    grid-template-columns: repeat(4, 1fr);
+    
+    @media (max-width: $admin-breakpoint-tablet) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    @media (max-width: $admin-breakpoint-mobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// ============================================
+// СТАТУС-БЕЙДЖИ
+// ============================================
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: $admin-radius-sm;
+  font-family: $admin-font-ui;
+  font-size: 12px;
+  font-weight: 500;
+  
+  &--new {
+    background: #DBEAFE;
+    color: #1D4ED8;
+  }
+  
+  &--pending {
+    background: #FEF3C7;
+    color: #D97706;
+  }
+  
+  &--confirmed {
+    background: #D1FAE5;
+    color: #059669;
+  }
+  
+  &--completed {
+    background: #F3F4F6;
+    color: #4B5563;
+  }
+  
+  &--cancelled {
+    background: #FEE2E2;
+    color: #DC2626;
+  }
+}

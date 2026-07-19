@@ -1,0 +1,117 @@
+<!-- views/admin/dashboard.ejs -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дашборд | ATV Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/dist/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    
+    <!-- Подключаем боковую панель и верхнюю панель напрямую -->
+    <%- include('./partials/sidebar.ejs') %>
+    <%- include('./partials/topbar.ejs') %>
+    
+    <!-- Основной контент -->
+    <main class="admin-content">
+      <div class="admin-content__header">
+        <h1 class="admin-content__title">Добро пожаловать, <%= typeof userName !== 'undefined' ? userName.split(' ')[0] : 'Администратор' %>!</h1>
+        <p class="admin-content__subtitle">Обзор состояния сайта на <%= new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) %></p>
+      </div>
+
+      <!-- Метрики -->
+      <div class="admin-grid admin-grid--4" style="margin-bottom: 32px;">
+        <div class="admin-card">
+          <div class="admin-card__label">Новые заявки</div>
+          <div class="admin-card__value" style="color: #0EA5E9;"><%= typeof stats !== 'undefined' && stats.newBookings ? stats.newBookings : 0 %></div>
+          <div class="admin-card__label">за сегодня</div>
+        </div>
+        
+        <div class="admin-card">
+          <div class="admin-card__label">Отзывы на модерации</div>
+          <div class="admin-card__value" style="color: #F59E0B;"><%= typeof stats !== 'undefined' && stats.pendingReviews ? stats.pendingReviews : 0 %></div>
+          <div class="admin-card__label">ожидают проверки</div>
+        </div>
+        
+        <div class="admin-card">
+          <div class="admin-card__label">Всего услуг</div>
+          <div class="admin-card__value"><%= typeof stats !== 'undefined' && stats.totalServices ? stats.totalServices : 0 %></div>
+          <div class="admin-card__label">активных</div>
+        </div>
+        
+        <div class="admin-card">
+          <div class="admin-card__label">Работ в галерее</div>
+          <div class="admin-card__value"><%= typeof stats !== 'undefined' && stats.totalGallery ? stats.totalGallery : 0 %></div>
+          <div class="admin-card__label">опубликовано</div>
+        </div>
+      </div>
+
+      <!-- Последние заявки -->
+      <div class="admin-card" style="margin-bottom: 32px;">
+        <div class="admin-card__header">
+          <h2 class="admin-card__title">Последние заявки</h2>
+          <a href="/admin/bookings" style="font-size: 13px; color: #0EA5E9; font-weight: 500; text-decoration: none;">Все заявки →</a>
+        </div>
+        
+        <% if (typeof recentBookings !== 'undefined' && recentBookings && recentBookings.length > 0) { %>
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid #E5E7EB;">
+                <th style="text-align: left; padding: 12px 0; font-size: 12px; color: #6B7280; font-weight: 500;">Клиент</th>
+                <th style="text-align: left; padding: 12px 0; font-size: 12px; color: #6B7280; font-weight: 500;">Услуга</th>
+                <th style="text-align: left; padding: 12px 0; font-size: 12px; color: #6B7280; font-weight: 500;">Статус</th>
+                <th style="text-align: left; padding: 12px 0; font-size: 12px; color: #6B7280; font-weight: 500;">Дата</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentBookings.forEach(function(booking) { %>
+                <tr style="border-bottom: 1px solid #F3F4F6;">
+                  <td style="padding: 14px 0; font-size: 14px; font-weight: 500;"><%= booking.customer_name %></td>
+                  <td style="padding: 14px 0; font-size: 14px; color: #6B7280;"><%= booking.service_title || '—' %></td>
+                  <td style="padding: 14px 0;">
+                    <span class="admin-badge admin-badge--<%= booking.status %>"><%= booking.status %></span>
+                  </td>
+                  <td style="padding: 14px 0; font-size: 13px; color: #9CA3AF;">
+                    <%= new Date(booking.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        <% } else { %>
+          <p style="text-align: center; padding: 32px; color: #9CA3AF;">Заявок пока нет</p>
+        <% } %>
+      </div>
+
+      <!-- Быстрые действия -->
+      <div class="admin-grid admin-grid--3">
+        <a href="/admin/services" class="admin-card" style="text-decoration: none; transition: all 0.2s ease; cursor: pointer;">
+          <div style="font-size: 24px; margin-bottom: 12px;">➕</div>
+          <div class="admin-card__title">Управление услугами</div>
+          <div class="admin-card__label" style="margin-top: 4px;">Добавить или редактировать услуги</div>
+        </a>
+        
+        <a href="/admin/gallery" class="admin-card" style="text-decoration: none; transition: all 0.2s ease; cursor: pointer;">
+          <div style="font-size: 24px; margin-bottom: 12px;">📸</div>
+          <div class="admin-card__title">Галерея работ</div>
+          <div class="admin-card__label" style="margin-top: 4px;">Загрузить фото До/После</div>
+        </a>
+        
+        <a href="/admin/settings" class="admin-card" style="text-decoration: none; transition: all 0.2s ease; cursor: pointer;">
+          <div style="font-size: 24px; margin-bottom: 12px;">⚙️</div>
+          <div class="admin-card__title">Настройки сайта</div>
+          <div class="admin-card__label" style="margin-top: 4px;">Контакты, SEO, аналитика</div>
+        </a>
+      </div>
+    </main>
+  </div>
+  
+  <script type="module" src="/dist/admin.js"></script>
+</body>
+</html>

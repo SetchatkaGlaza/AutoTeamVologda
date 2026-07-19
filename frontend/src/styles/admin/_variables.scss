@@ -1,0 +1,64 @@
+// ============================================
+// ДИЗАЙН-СИСТЕМА АДМИН-ПАНЕЛИ
+// ============================================
+
+// Основные цвета (наследуем из публичной части)
+$admin-primary: #0EA5E9;
+$admin-primary-hover: #2563EB;
+$admin-primary-light: #E0F2FE;
+
+// Sidebar (темная тема)
+$admin-sidebar-bg: #111827;
+$admin-sidebar-hover: #1F2937;
+$admin-sidebar-active: #0EA5E9;
+$admin-sidebar-text: rgba(255, 255, 255, 0.7);
+$admin-sidebar-text-active: #FFFFFF;
+$admin-sidebar-width: 260px;
+$admin-sidebar-collapsed-width: 72px;
+
+// Topbar
+$admin-topbar-height: 64px;
+$admin-topbar-bg: #FFFFFF;
+$admin-topbar-border: #E5E7EB;
+
+// Основной контент
+$admin-content-bg: #F9FAFB;
+$admin-card-bg: #FFFFFF;
+$admin-card-border: #E5E7EB;
+$admin-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+
+// Текст
+$admin-text-primary: #111827;
+$admin-text-secondary: #6B7280;
+$admin-text-tertiary: #9CA3AF;
+
+// Статусы
+$admin-success: #10B981;
+$admin-warning: #F59E0B;
+$admin-error: #EF4444;
+$admin-info: #3B82F6;
+
+// Шрифты (те же, что и в публичной части)
+$admin-font-heading: 'Sora', sans-serif;
+$admin-font-body: 'Manrope', sans-serif;
+$admin-font-ui: 'Inter', sans-serif;
+$admin-font-mono: 'JetBrains Mono', monospace;
+
+// Размеры
+$admin-radius-sm: 6px;
+$admin-radius-md: 8px;
+$admin-radius-lg: 12px;
+$admin-radius-xl: 16px;
+
+// Тени
+$admin-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+$admin-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+$admin-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+
+// Переходы
+$admin-transition-fast: 150ms ease;
+$admin-transition-normal: 250ms ease;
+
+// Breakpoints
+$admin-breakpoint-mobile: 768px;
+$admin-breakpoint-tablet: 1024px;

@@ -1,0 +1,211 @@
+// ============================================
+// SIDEBAR (БОКОВАЯ ПАНЕЛЬ)
+// ============================================
+
+.admin-sidebar {
+  background: $admin-sidebar-bg;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: width $admin-transition-normal;
+  z-index: 100;
+  
+  @media (max-width: $admin-breakpoint-mobile) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: $admin-sidebar-width;
+    transform: translateX(-100%);
+    transition: transform $admin-transition-normal;
+    z-index: 1000;
+    
+    &.is-open {
+      transform: translateX(0);
+    }
+  }
+  
+  // Кастомный скроллбар
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+  }
+  
+  // ============================================
+  // ЛОГОТИП
+  // ============================================
+  
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    
+    &-icon {
+      width: 36px;
+      height: 36px;
+      background: $admin-primary;
+      border-radius: $admin-radius-md;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: $admin-font-heading;
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    
+    &-text {
+      font-family: $admin-font-heading;
+      font-size: 16px;
+      font-weight: 600;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+  }
+  
+  // ============================================
+  // НАВИГАЦИЯ
+  // ============================================
+  
+  &__nav {
+    flex: 1;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  &__section-title {
+    font-family: $admin-font-ui;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.35);
+    padding: 16px 12px 8px;
+    margin: 0;
+  }
+  
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: $admin-radius-md;
+    color: $admin-sidebar-text;
+    text-decoration: none;
+    font-family: $admin-font-body;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all $admin-transition-fast;
+    position: relative;
+    
+    &:hover {
+      background: $admin-sidebar-hover;
+      color: $admin-sidebar-text-active;
+    }
+    
+    &.is-active {
+      background: rgba($admin-primary, 0.15);
+      color: $admin-primary;
+      
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 20px;
+        background: $admin-primary;
+        border-radius: 0 3px 3px 0;
+      }
+    }
+    
+    &-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    &-badge {
+      margin-left: auto;
+      background: $admin-error;
+      color: #FFFFFF;
+      font-family: $admin-font-ui;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 10px;
+      min-width: 20px;
+      text-align: center;
+    }
+  }
+  
+  // ============================================
+  // НИЖНЯЯ ЧАСТЬ (Выход)
+  // ============================================
+  
+  &__footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  &__logout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: $admin-radius-md;
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    font-family: $admin-font-body;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all $admin-transition-fast;
+    
+    &:hover {
+      background: rgba($admin-error, 0.1);
+      color: $admin-error;
+    }
+  }
+}
+
+// ============================================
+// OVERLAY ДЛЯ МОБИЛЬНОГО SIDEBAR
+// ============================================
+
+.admin-sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  
+  @media (max-width: $admin-breakpoint-mobile) {
+    &.is-open {
+      display: block;
+    }
+  }
+}
