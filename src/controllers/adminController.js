@@ -140,85 +140,79 @@ exports.logout = (req, res) => {
 };
 
 // ============================================
-// DASHBOARD (ГЛАВНАЯ АДМИНКИ)
+// DASHBOARD (ГЛАВНАЯ ПАНЕЛЬ)
 // ============================================
 exports.dashboard = async (req, res) => {
   try {
-    const db = require('../db/knex');
-    
-    // Собираем статистику
-    const [newBookings, pendingReviews, totalServices, totalGallery, recentBookings] = await Promise.all([
-      // Новые заявки за сегодня
-      db('bookings')
-        .where('status', 'new')
-        .whereRaw('created_at >= CURRENT_DATE')
-        .count('id as count')
-        .first(),
-      
-      // Отзывы на модерации
-      db('reviews')
-        .where('moderation_status', 'pending')
-        .count('id as count')
-        .first(),
-      
-      // Активные услуги
-      db('services')
-        .where('is_active', true)
-        .count('id as count')
-        .first(),
-      
-      // Опубликованные работы
-      db('gallery')
-        .where('is_published', true)
-        .count('id as count')
-        .first(),
-      
-      // Последние 5 заявок
-      db('bookings')
-        .leftJoin('services', 'bookings.service_id', 'services.id')
-        .select(
-          'bookings.*',
-          'services.title as service_title'
-        )
-        .orderBy('bookings.created_at', 'desc')
-        .limit(5),
-    ]);
-    
-    const stats = {
-      newBookings: parseInt(newBookings.count) || 0,
-      pendingReviews: parseInt(pendingReviews.count) || 0,
-      totalServices: parseInt(totalServices.count) || 0,
-      totalGallery: parseInt(totalGallery.count) || 0,
-    };
-    
+    // 1. Счетчик новых заявок (статус 'new')
+    const newBookingsCount = await db('bookings')
+      .where('status', 'new')
+      .count('id as count')
+      .first();
+
+    // 2. Счетчик заявок в работе/подтвержденных (статус 'confirmed' или 'contacted')
+    const inProgressCount = await db('bookings')
+      .whereIn('status', ['confirmed', 'contacted'])
+      .count('id as count')
+      .first();
+
+    // 3. Счетчик завершенных заявок в этом месяце
+    const completedThisMonthCount = await db('bookings')
+      .where('status', 'completed')
+      .whereRaw('EXTRACT(MONTH FROM created_at) = EXTRACT(MONTH FROM CURRENT_DATE)')
+      .whereRaw('EXTRACT(YEAR FROM created_at) = EXTRACT(YEAR FROM CURRENT_DATE)')
+      .count('id as count')
+      .first();
+
+    // 4. Счетчик отзывов на модерации
+    const pendingReviewsCount = await db('reviews')
+      .where('is_published', false)
+      .count('id as count')
+      .first();
+
+    // 5. Последние 5 заявок с названиями услуг
+    const recentBookings = await db('bookings')
+      .leftJoin('services', 'bookings.service_id', 'services.id')
+      .select(
+        'bookings.id',
+        'bookings.customer_name',
+        'bookings.phone',
+        'bookings.status',
+        'bookings.created_at',
+        'services.title as service_title'
+      )
+      .orderBy('bookings.created_at', 'desc')
+      .limit(5);
+
     res.render('admin/dashboard', {
       title: 'Дашборд',
       breadcrumb: 'Дашборд',
       currentPath: '/admin',
-      userName: req.session.userName || 'Администратор',
-      userRole: req.session.userRole || 'admin',
-      stats,
-      recentBookings,
-      newBookingsCount: stats.newBookings,
-      pendingReviewsCount: stats.pendingReviews,
+      userName: req.session.user?.username || 'Администратор',
+      userRole: req.session.user?.role || 'admin',
+      stats: {
+        newBookings: parseInt(newBookingsCount.count) || 0,
+        inProgress: parseInt(inProgressCount.count) || 0,
+        completedThisMonth: parseInt(completedThisMonthCount.count) || 0,
+        pendingReviews: parseInt(pendingReviewsCount.count) || 0,
+      },
+      recentBookings: recentBookings || [],
     });
-    
   } catch (error) {
     logger.error('Error loading admin dashboard', {
       error: error.message,
       stack: error.stack,
     });
     
+    // Fallback на случай ошибки БД
     res.render('admin/dashboard', {
       title: 'Дашборд',
       breadcrumb: 'Дашборд',
       currentPath: '/admin',
-      userName: req.session.userName || 'Администратор',
-      userRole: req.session.userRole || 'admin',
-      stats: { newBookings: 0, pendingReviews: 0, totalServices: 0, totalGallery: 0 },
+      userName: req.session.user?.username || 'Администратор',
+      userRole: req.session.user?.role || 'admin',
+      stats: { newBookings: 0, inProgress: 0, completedThisMonth: 0, pendingReviews: 0 },
       recentBookings: [],
-      newBookingsCount: 0,
-      pendingReviewsCount: 0,
     });
   }
 };
