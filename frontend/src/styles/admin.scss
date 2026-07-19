@@ -6,6 +6,7 @@
 @import 'admin/layout';
 @import 'admin/sidebar';
 @import 'admin/topbar';
+@import 'admin/login';
 
 // ============================================
 // БАЗОВЫЕ СТИЛИ
@@ -29,6 +30,80 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+// ============================================
+// БАЗОВЫЕ КОМПОНЕНТЫ (Кнопки и Формы)
+// ============================================
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-family: $admin-font-ui;
+  font-size: 14px;
+  font-weight: 500;
+  color: $admin-text-primary;
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  background: #FFFFFF;
+  border: 1px solid $admin-card-border;
+  border-radius: $admin-radius-md;
+  font-family: $admin-font-body;
+  font-size: 15px;
+  color: $admin-text-primary;
+  transition: all $admin-transition-fast;
+  
+  &::placeholder {
+    color: $admin-text-tertiary;
+  }
+  
+  &:focus {
+    outline: none;
+    border-color: $admin-primary;
+    box-shadow: 0 0 0 3px rgba($admin-primary, 0.1);
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  font-family: $admin-font-ui;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: $admin-radius-md;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all $admin-transition-fast;
+  
+  &--primary {
+    background: $admin-primary;
+    color: #FFFFFF;
+    
+    &:hover {
+      background: $admin-primary-hover;
+    }
+  }
+  
+  &--lg {
+    padding: 14px 28px;
+    font-size: 16px;
+  }
+  
+  &--full-width {
+    width: 100%;
+  }
 }
 
 // ============================================

@@ -1,54 +1,45 @@
 // src/routes/admin.js
 const express = require('express');
 const router = express.Router();
+const authController = require('../controllers/authController');
 const adminController = require('../controllers/adminController');
-const { requireAdmin, addUserInfoToLocals } = require('../middlewares/auth');
+const { loginLimiter } = require('../middlewares/rateLimiter');
 
-// Middleware для добавления информации о пользователе в locals
-router.use(addUserInfoToLocals);
+// ============================================
+// ПУБЛИЧНЫЕ МАРШРУТЫ АДМИНКИ (ВХОД)
+// ============================================
+router.get('/login', authController.getLogin);
+router.post('/login', loginLimiter, authController.postLogin); // Защита от брутфорса
 
-// Страница логина (без защиты)
-router.get('/login', adminController.loginPage);
-router.post('/login', adminController.loginSubmit);
+// ============================================
+// ЗАЩИЩЕННЫЕ МАРШРУТЫ (ТРЕБУЮТ АВТОРИЗАЦИИ)
+// ============================================
+const requireAdmin = (req, res, next) => {
+  if (req.session && req.session.user && req.session.user.role === 'admin') {
+    // Обновляем время жизни сессии (rolling)
+    req.session.touch();
+    return next();
+  }
+  
+  // Если это AJAX-запрос, возвращаем 401
+  if (req.xhr || req.headers.accept?.includes('application/json')) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
+  
+  // Иначе редирект на страницу входа
+  res.redirect('/admin/login');
+};
+
+// Применяем middleware ко всем последующим маршрутам
+router.use(requireAdmin);
+
+// Дашборд
+router.get('/', adminController.dashboard);
+router.get('/dashboard', adminController.dashboard);
 
 // Выход
-router.get('/logout', adminController.logout);
+router.get('/logout', authController.logout);
 
-// ============================================
-// ЗАЩИЩЕННЫЕ МАРШРУТЫ (требуют requireAdmin)
-// ============================================
-
-// Dashboard (главная админки)
-router.get('/', requireAdmin, adminController.dashboard);
-
-// Управление услугами
-router.get('/services', requireAdmin, adminController.servicesList);
-router.get('/services/create', requireAdmin, adminController.serviceCreate);
-router.post('/services/create', requireAdmin, adminController.serviceCreateSubmit);
-router.get('/services/:id/edit', requireAdmin, adminController.serviceEdit);
-router.post('/services/:id/edit', requireAdmin, adminController.serviceEditSubmit);
-router.post('/services/:id/delete', requireAdmin, adminController.serviceDelete);
-
-// Управление заявками (CRM)
-router.get('/bookings', requireAdmin, adminController.bookingsList);
-router.get('/bookings/:id', requireAdmin, adminController.bookingDetail);
-router.post('/bookings/:id/status', requireAdmin, adminController.bookingStatusUpdate);
-
-// Управление галереей
-router.get('/gallery', requireAdmin, adminController.galleryList);
-router.post('/gallery/upload', requireAdmin, adminController.galleryUpload);
-router.post('/gallery/:id/delete', requireAdmin, adminController.galleryDelete);
-
-// Управление отзывами
-router.get('/reviews', requireAdmin, adminController.reviewsList);
-router.post('/reviews/:id/approve', requireAdmin, adminController.reviewApprove);
-router.post('/reviews/:id/reject', requireAdmin, adminController.reviewReject);
-
-// Настройки сайта
-router.get('/settings', requireAdmin, adminController.settings);
-router.post('/settings', requireAdmin, adminController.settingsSubmit);
-
-// Логи действий
-router.get('/logs', requireAdmin, adminController.logs);
+// TODO: Здесь будут добавлены маршруты /services, /bookings, /gallery и т.д.
 
 module.exports = router;

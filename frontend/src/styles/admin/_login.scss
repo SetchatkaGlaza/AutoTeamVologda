@@ -1,0 +1,209 @@
+// ============================================
+// СТРАНИЦА ВХОДА В АДМИН-ПАНЕЛЬ
+// ============================================
+
+.admin-login-page {
+  background: #F8FAFC;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $admin-font-body;
+}
+
+.admin-login-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 1440px;
+  min-height: 100vh;
+  
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ============================================
+// ЛЕВАЯ ЧАСТЬ: ВИЗУАЛ
+// ============================================
+
+.admin-login__visual {
+  position: relative;
+  background: url('https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&q=80&w=1920') center/cover no-repeat;
+  display: flex;
+  align-items: flex-end;
+  padding: 64px;
+  
+  @media (max-width: 1024px) {
+    display: none; // Скрываем на планшетах и мобильных
+  }
+}
+
+.admin-login__overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(17, 17, 17, 0.3) 0%, rgba(17, 17, 17, 0.85) 100%);
+}
+
+.admin-login__visual-content {
+  position: relative;
+  z-index: 2;
+  color: #FFFFFF;
+}
+
+.admin-login__brand {
+  font-family: $admin-font-heading;
+  font-size: 48px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.admin-login__slogan {
+  font-family: $admin-font-body;
+  font-size: 20px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+// ============================================
+// ПРАВАЯ ЧАСТЬ: ФОРМА
+// ============================================
+
+.admin-login__form-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.admin-login__form-card {
+  width: 100%;
+  max-width: 440px;
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 48px;
+  box-shadow: 0 24px 64px rgba(17, 17, 17, 0.06);
+  
+  @media (max-width: 480px) {
+    padding: 32px 24px;
+    border-radius: 16px;
+  }
+}
+
+.admin-login__header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.admin-login__logo {
+  width: 64px;
+  height: 64px;
+  background: #0EA5E9;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $admin-font-heading;
+  font-size: 24px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 auto 24px;
+}
+
+.admin-login__title {
+  font-family: $admin-font-heading;
+  font-size: 28px;
+  font-weight: 700;
+  color: $admin-text-primary;
+  margin-bottom: 8px;
+}
+
+.admin-login__subtitle {
+  font-family: $admin-font-body;
+  font-size: 15px;
+  color: $admin-text-secondary;
+}
+
+// ============================================
+// ОШИБКА ВХОДА
+// ============================================
+
+.admin-login__error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: 12px;
+  color: #DC2626;
+  font-family: $admin-font-body;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+// ============================================
+// ФОРМА
+// ============================================
+
+.admin-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.form-label-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.btn--full-width {
+  width: 100%;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+// ============================================
+// ФУТЕР ФОРМЫ
+// ============================================
+
+.admin-login__footer {
+  text-align: center;
+  padding-top: 24px;
+  border-top: 1px solid $admin-card-border;
+}
+
+.admin-login__footer p {
+  font-family: $admin-font-body;
+  font-size: 13px;
+  color: $admin-text-tertiary;
+  margin-bottom: 16px;
+}
+
+.admin-login__back-link {
+  font-family: $admin-font-ui;
+  font-size: 14px;
+  font-weight: 500;
+  color: $admin-text-secondary;
+  text-decoration: none;
+  transition: color $admin-transition-fast;
+  
+  &:hover {
+    color: $admin-primary;
+  }
+}

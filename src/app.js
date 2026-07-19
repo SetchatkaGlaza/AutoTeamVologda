@@ -1,6 +1,18 @@
 // src/app.js
 const express = require('express');
+const path = require('path');
 const app = express();
+
+// ============================================
+// ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ДЛЯ EJS (ВСЕГДА ПЕРВЫМ!)
+// ============================================
+app.use((req, res, next) => {
+  res.locals.currentUrl = req.originalUrl;
+  res.locals.isDev = process.env.NODE_ENV === 'development';
+  res.locals.appUrl = process.env.APP_URL || 'http://localhost:3000';
+  res.locals.currentYear = new Date().getFullYear();
+  next();
+});
 
 // Импортируем middleware
 const securityMiddleware = require('./middlewares/security');
@@ -39,7 +51,12 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // ============================================
-// MIDDLEWARE ЗАГРУЗКИ НАСТРОЕК САЙТА (НОВЫЙ)
+// СТАТИЧЕСКИЕ ФАЙЛЫ (СТРОГО ДО РОУТОВ!)
+// ============================================
+app.use(express.static(path.join(__dirname, '../public')));
+
+// ============================================
+// MIDDLEWARE ЗАГРУЗКИ НАСТРОЕК САЙТА
 // ============================================
 app.use(loadSettings);
 
@@ -50,8 +67,14 @@ app.use(csrfTokenToLocals);
 app.use(csrfMiddleware);
 
 // ============================================
-// БАЗОВЫЕ MIDDLEWARE
+// ИМПОРТ И ПОДКЛЮЧЕНИЕ РОУТЕРОВ (СТРОГО ПОСЛЕ ВСЕХ MIDDLEWARE!)
 // ============================================
-app.set('trust proxy', 1);
+const publicRoutes = require('./routes/public');
+const adminRoutes = require('./routes/admin');
+const apiRoutes = require('./routes/api');
+
+app.use('/api', apiRoutes);
+app.use('/admin', adminRoutes);
+app.use('/', publicRoutes);
 
 module.exports = app;

@@ -1,8 +1,6 @@
 // src/server.js
 const config = require('./config/env');
-const express = require('express');
 const path = require('path');
-const cookieParser = require('cookie-parser');
 const testConnection = require('./db/test-connection');
 const { errorLogger } = require('./utils/logger');
 const { sessionPool } = require('./middlewares/session');
@@ -12,12 +10,6 @@ const {
   handleUncaughtException,
   handleUnhandledRejection 
 } = require('./middlewares/errorHandler');
-const { checkSessionExpiry, addUserInfoToLocals } = require('./middlewares/auth');
-
-// Импортируем роутеры
-const publicRoutes = require('./routes/public');
-const adminRoutes = require('./routes/admin');
-const apiRoutes = require('./routes/api');
 
 const app = require('./app');
 
@@ -25,107 +17,15 @@ const app = require('./app');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '../views'));
 
-// Cookie parser
-app.use(cookieParser());
-
-// Статика
-app.use(express.static(path.join(__dirname, '../public')));
-
-// Глобальные переменные для EJS
-app.use((req, res, next) => {
-  res.locals.currentUrl = req.originalUrl;
-  res.locals.isDev = config.isDev;
-  res.locals.appUrl = config.appUrl;
-  res.locals.currentYear = new Date().getFullYear();
-  next();
-});
-
-// Middleware проверки истечения сессии (для всех маршрутов)
-app.use(checkSessionExpiry);
-
-// Middleware добавления информации о пользователе в locals
-app.use(addUserInfoToLocals);
-
 // ============================================
-// ТЕСТОВЫЕ МАРШРУТЫ ДЛЯ ПРОВЕРКИ АУТЕНТИФИКАЦИИ
-// (должны быть ДО подключения роутеров!)
+// ОБРАБОТЧИКИ ОШИБОК (в самом конце, после всех роутов из app.js)
 // ============================================
-
-// Тест: защищенный маршрут (требует авторизации)
-app.get('/test-auth', (req, res) => {
-  if (!req.session || !req.session.userId) {
-    return res.status(401).json({
-      success: false,
-      message: 'Не авторизован',
-      hint: 'Перейдите на /admin/login и войдите с email: admin@autoteamvologda.ru, password: admin123',
-    });
-  }
-  
-  res.json({
-    success: true,
-    message: 'Вы авторизованы!',
-    user: {
-      id: req.session.userId,
-      email: req.session.userEmail,
-      role: req.session.userRole,
-      isAdmin: req.session.isAdmin,
-      loginTime: new Date(req.session.loginTime).toISOString(),
-    },
-    sessionId: req.sessionID,
-  });
-});
-
-// Тест: принудительный logout
-app.get('/test-logout', (req, res) => {
-  if (req.session) {
-    req.session.destroy((err) => {
-      if (err) {
-        return res.status(500).json({
-          success: false,
-          message: 'Ошибка при выходе',
-        });
-      }
-      
-      res.json({
-        success: true,
-        message: 'Вы успешно вышли из системы',
-      });
-    });
-  } else {
-    res.json({
-      success: true,
-      message: 'Сессия уже пуста',
-    });
-  }
-});
-
-// ============================================
-// ПОДКЛЮЧЕНИЕ РОУТЕРОВ
-// ============================================
-
-// API routes
-app.use('/api', apiRoutes);
-
-// Admin routes
-app.use('/admin', adminRoutes);
-
-// Public routes
-app.use('/', publicRoutes);
-
-// ============================================
-// ОБРАБОТЧИКИ ОШИБОК (в самом конце!)
-// ============================================
-
-// 404 handler
 app.use(notFoundHandler);
-
-// Global error handler
 app.use(errorHandler);
 
 // ============================================
 // ЗАПУСК СЕРВЕРА
 // ============================================
-
 async function startServer() {
   try {
     const dbConnected = await testConnection();

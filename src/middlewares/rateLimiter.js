@@ -1,54 +1,38 @@
 // src/middlewares/rateLimiter.js
 const rateLimit = require('express-rate-limit');
-const config = require('../config/env');
+const { logger } = require('../utils/logger');
 
-// Глобальный rate limiter (защита от DDoS)
+// ============================================
+// ГЛОБАЛЬНЫЙ ЛИМИТЕР (для всех запросов)
+// ============================================
 const globalLimiter = rateLimit({
-  windowMs: config.security.rateLimitWindowMs, // 15 минут (900000 ms)
-  max: config.security.rateLimitMaxRequests, // 100 запросов с IP
-  message: {
-    success: false,
-    message: 'Слишком много запросов с этого IP. Пожалуйста, попробуйте позже.',
-  },
-  standardHeaders: true, // Возвращать заголовки RateLimit-*
-  legacyHeaders: false, // Не возвращать устаревшие заголовки X-RateLimit-*
-  skip: (req) => config.isDev, // В режиме разработки не ограничиваем
-});
-
-// Rate limiter для авторизации (защита от брутфорса)
-const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 минут
-  max: 5, // 5 попыток входа с одного IP
-  message: {
-    success: false,
-    message: 'Слишком много попыток входа. Пожалуйста, попробуйте через 15 минут.',
+  max: 100, // Максимум 100 запросов с одного IP за 15 минут
+  message: { 
+    success: false, 
+    message: 'Слишком много запросов. Пожалуйста, попробуйте позже.' 
   },
-  skipSuccessfulRequests: true, // Не считать успешные попытки
+  standardHeaders: true,
+  legacyHeaders: false,
 });
 
-// Rate limiter для форм (защита от спама)
-const formLimiter = rateLimit({
-  windowMs: 10 * 60 * 1000, // 10 минут
-  max: 3, // 3 отправки формы с одного IP
-  message: {
-    success: false,
-    message: 'Слишком много отправок формы. Пожалуйста, попробуйте позже.',
-  },
-});
-
-// Rate limiter для API (более мягкий)
-const apiLimiter = rateLimit({
+// ============================================
+// ЛИМИТЕР ДЛЯ АВТОРИЗАЦИИ (защита от брутфорса)
+// ============================================
+const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 минут
-  max: 60, // 60 запросов к API с одного IP
-  message: {
-    success: false,
-    message: 'Слишком много запросов к API. Пожалуйста, попробуйте позже.',
+  max: 5, // Максимум 5 попыток
+  message: { 
+    success: false, 
+    message: 'Слишком много попыток входа. Пожалуйста, попробуйте через 15 минут.' 
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res, next, options) => {
+    logger.warn('Brute force attempt detected', { ip: req.ip, url: req.url });
+    res.status(429).json(options.message);
   },
 });
 
-module.exports = {
-  globalLimiter,
-  authLimiter,
-  formLimiter,
-  apiLimiter,
-};
+// Экспортируем ОБА лимитера
+module.exports = { globalLimiter, loginLimiter };
