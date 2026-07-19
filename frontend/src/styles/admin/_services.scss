@@ -1,0 +1,233 @@
+// ============================================
+// СТРАНИЦА УСЛУГ И ФОРМЫ
+// ============================================
+
+// Заголовок с кнопкой
+.admin-content__header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+// Алерты
+.admin-alert {
+  padding: 14px 20px;
+  border-radius: $admin-radius-md;
+  font-family: $admin-font-body;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  
+  &--success {
+    background: #D1FAE5;
+    color: #065F46;
+    border: 1px solid #A7F3D0;
+  }
+  
+  &--error {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+  }
+}
+
+// Код slug
+.admin-code {
+  font-family: $admin-font-mono;
+  font-size: 13px;
+  background: #F3F4F6;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: #4B5563;
+}
+
+// Действия в таблице
+.admin-table__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-table__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: $admin-radius-md;
+  color: $admin-text-tertiary;
+  transition: all $admin-transition-fast;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  
+  &:hover {
+    background: $admin-primary-light;
+    color: $admin-primary;
+  }
+  
+  &--danger {
+    &:hover {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+  }
+}
+
+// Ссылка "Назад"
+.admin-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: $admin-font-ui;
+  font-size: 14px;
+  font-weight: 500;
+  color: $admin-text-secondary;
+  text-decoration: none;
+  margin-bottom: 16px;
+  transition: color $admin-transition-fast;
+  
+  &:hover {
+    color: $admin-primary;
+  }
+}
+
+// Форма
+.admin-form-card {
+  max-width: 800px;
+}
+
+.admin-form {
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+    
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  &__actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    padding-top: 24px;
+    border-top: 1px solid $admin-card-border;
+  }
+}
+
+.form-group--full {
+  grid-column: 1 / -1;
+}
+
+.form-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  background: #FFFFFF;
+  border: 1px solid $admin-card-border;
+  border-radius: $admin-radius-md;
+  font-family: $admin-font-body;
+  font-size: 15px;
+  color: $admin-text-primary;
+  resize: vertical;
+  min-height: 80px;
+  transition: all $admin-transition-fast;
+  
+  &::placeholder {
+    color: $admin-text-tertiary;
+  }
+  
+  &:focus {
+    outline: none;
+    border-color: $admin-primary;
+    box-shadow: 0 0 0 3px rgba($admin-primary, 0.1);
+  }
+}
+
+.form-hint {
+  display: block;
+  font-family: $admin-font-ui;
+  font-size: 12px;
+  color: $admin-text-tertiary;
+  margin-top: 6px;
+}
+
+.form-label--required::after {
+  content: ' *';
+  color: #DC2626;
+}
+
+// Toggle Switch
+.form-toggle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #F9FAFB;
+  border-radius: $admin-radius-md;
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 28px;
+  flex-shrink: 0;
+  
+  input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    
+    &:checked + .toggle-slider {
+      background-color: $admin-primary;
+    }
+    
+    &:checked + .toggle-slider:before {
+      transform: translateX(24px);
+    }
+  }
+  
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #D1D5DB;
+    transition: .3s;
+    border-radius: 28px;
+    
+    &:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+  }
+}
+
+.toggle-label {
+  &__title {
+    display: block;
+    font-family: $admin-font-ui;
+    font-size: 14px;
+    font-weight: 600;
+    color: $admin-text-primary;
+    margin-bottom: 4px;
+  }
+  
+  &__desc {
+    display: block;
+    font-family: $admin-font-body;
+    font-size: 13px;
+    color: $admin-text-tertiary;
+  }
+}

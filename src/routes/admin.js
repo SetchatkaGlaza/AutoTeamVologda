@@ -42,4 +42,14 @@ router.get('/logout', authController.logout);
 
 // TODO: Здесь будут добавлены маршруты /services, /bookings, /gallery и т.д.
 
+// ============================================
+// МАРШРУТЫ УСЛУГ
+// ============================================
+router.get('/services', adminController.getServices);
+router.get('/services/create', adminController.getServiceForm);
+router.post('/services', adminController.createService);
+router.get('/services/:id/edit', adminController.getServiceForm);
+router.post('/services/:id', adminController.updateService);
+router.post('/services/:id/delete', adminController.deleteService);
+
 module.exports = router;

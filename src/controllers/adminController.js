@@ -218,369 +218,166 @@ exports.dashboard = async (req, res) => {
 };
 
 // ============================================
-// УПРАВЛЕНИЕ УСЛУГАМИ (Services CRUD)
+// ВСПОМОГАТЕЛЬНАЯ ФУНКЦИЯ: ТРАНСЛИТЕРАЦИЯ ДЛЯ SLUG
 // ============================================
+const translit = (str) => {
+  const ru = {
+    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh',
+    'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o',
+    'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'c',
+    'ч': 'ch', 'ш': 'sh', 'щ': 'sch', 'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya'
+  };
+  return str.toLowerCase().split('').map(char => ru[char] || char).join('').replace(/[^a-z0-9\-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+};
 
-/**
- * Список всех услуг
- */
-exports.servicesList = async (req, res) => {
+// ============================================
+// СПИСОК УСЛУГ
+// ============================================
+exports.getServices = async (req, res) => {
   try {
-    const services = await db('services')
-      .select(
-        'services.*',
-        db.raw('COUNT(service_prices.id) as prices_count'),
-        db.raw('MIN(service_prices.price_min) as min_price'),
-        db.raw('MAX(COALESCE(service_prices.price_max, service_prices.price_min)) as max_price')
-      )
-      .leftJoin('service_prices', 'services.id', 'service_prices.service_id')
-      .groupBy('services.id')
-      .orderBy('services.sort_order', 'asc');
+    const services = await db('services').orderBy('sort_order', 'asc').orderBy('id', 'desc');
     
-    res.render('pages/admin/services/list', {
-      title: 'Управление услугами | AutoTeamVologda',
-      layout: 'layouts/admin',
-      services,
+    res.render('admin/services/index', {
+      title: 'Услуги',
+      breadcrumb: 'Услуги',
+      currentPath: '/admin/services',
+      userName: req.session.user?.username || 'Администратор',
+      userRole: req.session.user?.role || 'admin',
+      services: services || [],
+      success: req.query.success || null,
+      error: req.query.error || null,
+      csrfToken: res.locals.csrfToken || '',
     });
-    
   } catch (error) {
-    logger.error('Services list error', { error: error.message });
-    res.render('pages/admin/services/list', {
-      title: 'Управление услугами | AutoTeamVologda',
-      layout: 'layouts/admin',
-      services: [],
-      error: 'Ошибка загрузки списка услуг',
+    logger.error('Error loading services', { error: error.message });
+    res.render('admin/services/index', {
+      title: 'Услуги', breadcrumb: 'Услуги', currentPath: '/admin/services',
+      userName: req.session.user?.username || 'Администратор', userRole: req.session.user?.role || 'admin',
+      services: [], success: null, error: 'server_error', csrfToken: res.locals.csrfToken || '',
     });
   }
 };
 
-/**
- * Форма создания услуги
- */
-exports.serviceCreate = (req, res) => {
-  res.render('pages/admin/services/form', {
-    title: 'Создание услуги | AutoTeamVologda',
-    layout: 'layouts/admin',
-    service: null,
-    mode: 'create',
-    csrfToken: res.locals.csrfToken,
-  });
-};
-
-/**
- * Обработка создания услуги
- */
-exports.serviceCreateSubmit = async (req, res) => {
-  const {
-    title,
-    slug,
-    short_description,
-    full_description,
-    seo_title,
-    seo_description,
-    configurator_label,
-    configurator_price,
-    sort_order,
-  } = req.body;
-  
+// ============================================
+// ФОРМА СОЗДАНИЯ / РЕДАКТИРОВАНИЯ
+// ============================================
+exports.getServiceForm = async (req, res) => {
   try {
-    // Валидация
-    if (!title || !slug) {
-      return res.status(400).json({
-        success: false,
-        message: 'Название и slug обязательны',
-      });
-    }
+    const serviceId = req.params.id;
+    let service = null;
     
-    // Проверяем уникальность slug
-    const existingSlug = await db('services').where({ slug }).first();
-    if (existingSlug) {
-      return res.status(400).json({
-        success: false,
-        message: 'Услуга с таким slug уже существует',
-      });
-    }
-    
-    // Создаем услугу
-    const [newService] = await db('services')
-      .insert({
-        title,
-        slug: slug.toLowerCase().trim(),
-        short_description,
-        full_description,
-        seo_title: seo_title || title,
-        seo_description,
-        configurator_label,
-        configurator_price: configurator_price ? parseInt(configurator_price) : null,
-        sort_order: sort_order ? parseInt(sort_order) : 0,
-        is_active: true,
-      })
-      .returning('*');
-    
-    // Логируем действие
-    await db('admin_logs').insert({
-      user_id: req.session.userId,
-      action: 'service_created',
-      target_type: 'service',
-      target_id: newService.id,
-      ip_address: req.ip,
-    });
-    
-    logger.info('Service created', {
-      userId: req.session.userId,
-      serviceId: newService.id,
-      title,
-    });
-    
-    res.json({
-      success: true,
-      message: 'Услуга успешно создана',
-      redirect: '/admin/services',
-    });
-    
-  } catch (error) {
-    logger.error('Service create error', {
-      error: error.message,
-      stack: error.stack,
-    });
-    
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка при создании услуги',
-    });
-  }
-};
-
-/**
- * Форма редактирования услуги
- */
-exports.serviceEdit = async (req, res) => {
-  const { id } = req.params;
-  
-  try {
-    const service = await db('services').where({ id }).first();
-    
-    if (!service) {
-      return res.status(404).render('pages/errors/404', {
-        title: 'Услуга не найдена',
-      });
-    }
-    
-    // Получаем прайс-лист услуги
-    const prices = await db('service_prices')
-      .where({ service_id: id })
-      .orderBy('sort_order', 'asc');
-    
-    res.render('pages/admin/services/form', {
-      title: `Редактирование: ${service.title} | AutoTeamVologda`,
-      layout: 'layouts/admin',
-      service,
-      prices,
-      mode: 'edit',
-      csrfToken: res.locals.csrfToken,
-    });
-    
-  } catch (error) {
-    logger.error('Service edit error', { error: error.message });
-    res.redirect('/admin/services');
-  }
-};
-
-/**
- * Обработка обновления услуги
- */
-exports.serviceEditSubmit = async (req, res) => {
-  const { id } = req.params;
-  const {
-    title,
-    slug,
-    short_description,
-    full_description,
-    seo_title,
-    seo_description,
-    configurator_label,
-    configurator_price,
-    sort_order,
-    is_active,
-  } = req.body;
-  
-  try {
-    // Проверяем существование услуги
-    const existing = await db('services').where({ id }).first();
-    if (!existing) {
-      return res.status(404).json({
-        success: false,
-        message: 'Услуга не найдена',
-      });
-    }
-    
-    // Проверяем уникальность slug (если изменился)
-    if (slug !== existing.slug) {
-      const slugExists = await db('services')
-        .where({ slug })
-        .whereNot({ id })
-        .first();
-      
-      if (slugExists) {
-        return res.status(400).json({
-          success: false,
-          message: 'Услуга с таким slug уже существует',
-        });
+    if (serviceId) {
+      service = await db('services').where({ id: serviceId }).first();
+      if (!service) {
+        return res.redirect('/admin/services?error=not_found');
       }
     }
+
+    res.render('admin/services/form', {
+      title: serviceId ? 'Редактировать услугу' : 'Новая услуга',
+      breadcrumb: serviceId ? `Редактирование: ${service.title}` : 'Новая услуга',
+      currentPath: '/admin/services',
+      userName: req.session.user?.username || 'Администратор',
+      userRole: req.session.user?.role || 'admin',
+      service: service || {},
+      isEdit: !!serviceId,
+      csrfToken: res.locals.csrfToken || '',
+    });
+  } catch (error) {
+    logger.error('Error loading service form', { error: error.message });
+    res.redirect('/admin/services?error=server_error');
+  }
+};
+
+// ============================================
+// СОЗДАНИЕ УСЛУГИ
+// ============================================
+exports.createService = async (req, res) => {
+  try {
+    const { title, slug, short_description, full_description, price, sort_order, is_active } = req.body;
     
-    // Обновляем услугу
-    await db('services').where({ id }).update({
-      title,
-      slug: slug.toLowerCase().trim(),
-      short_description,
-      full_description,
-      seo_title: seo_title || title,
-      seo_description,
-      configurator_label,
-      configurator_price: configurator_price ? parseInt(configurator_price) : null,
+    if (!title || !title.trim()) {
+      return res.status(400).send('Название обязательно');
+    }
+
+    const finalSlug = slug && slug.trim() ? translit(slug.trim()) : translit(title.trim());
+    // Нормализуем значение is_active (чекбокс приходит как 'on' или '1', или undefined)
+    const isActive = is_active === 'on' || is_active === '1' || is_active === true;
+
+    await db('services').insert({
+      title: title.trim(),
+      slug: finalSlug,
+      short_description: short_description ? short_description.trim() : '',
+      full_description: full_description ? full_description.trim() : '',
+      price: price ? parseFloat(price) : 0,
       sort_order: sort_order ? parseInt(sort_order) : 0,
-      is_active: is_active === 'on' || is_active === true,
+      is_active: isActive,
+      created_at: new Date(),
       updated_at: new Date(),
     });
-    
-    // Логируем
-    await db('admin_logs').insert({
-      user_id: req.session.userId,
-      action: 'service_updated',
-      target_type: 'service',
-      target_id: parseInt(id),
-      ip_address: req.ip,
-    });
-    
-    logger.info('Service updated', {
-      userId: req.session.userId,
-      serviceId: id,
-      title,
-    });
-    
-    res.json({
-      success: true,
-      message: 'Услуга успешно обновлена',
-      redirect: '/admin/services',
-    });
-    
+
+    res.redirect('/admin/services?success=created');
   } catch (error) {
-    logger.error('Service update error', {
-      error: error.message,
-      stack: error.stack,
-    });
-    
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка при обновлении услуги',
-    });
+    logger.error('Error creating service', { error: error.message });
+    res.redirect('/admin/services?error=creation_failed');
   }
 };
 
-/**
- * Удаление услуги (soft delete)
- */
-exports.serviceDelete = async (req, res) => {
-  const { id } = req.params;
-  
+// ============================================
+// ОБНОВЛЕНИЕ УСЛУГИ
+// ============================================
+exports.updateService = async (req, res) => {
   try {
-    const service = await db('services').where({ id }).first();
-    
-    if (!service) {
-      return res.status(404).json({
-        success: false,
-        message: 'Услуга не найдена',
-      });
+    const serviceId = req.params.id; // Явно извлекаем ID из параметров маршрута
+    if (!serviceId) {
+      return res.status(400).send('ID услуги не указан');
     }
+
+    const { title, slug, short_description, full_description, price, sort_order, is_active } = req.body;
     
-    // Soft delete - помечаем как неактивную
-    await db('services').where({ id }).update({
-      is_active: false,
+    if (!title || !title.trim()) {
+      return res.status(400).send('Название обязательно');
+    }
+
+    const finalSlug = slug && slug.trim() ? translit(slug.trim()) : translit(title.trim());
+    const isActive = is_active === 'on' || is_active === '1' || is_active === true;
+
+    await db('services').where({ id: serviceId }).update({
+      title: title.trim(),
+      slug: finalSlug,
+      short_description: short_description ? short_description.trim() : '',
+      full_description: full_description ? full_description.trim() : '',
+      price: price ? parseFloat(price) : 0,
+      sort_order: sort_order ? parseInt(sort_order) : 0,
+      is_active: isActive,
       updated_at: new Date(),
     });
-    
-    // Логируем
-    await db('admin_logs').insert({
-      user_id: req.session.userId,
-      action: 'service_deleted',
-      target_type: 'service',
-      target_id: parseInt(id),
-      ip_address: req.ip,
-    });
-    
-    logger.info('Service deleted (soft)', {
-      userId: req.session.userId,
-      serviceId: id,
-      title: service.title,
-    });
-    
-    res.json({
-      success: true,
-      message: 'Услуга успешно удалена',
-    });
-    
+
+    res.redirect('/admin/services?success=updated');
   } catch (error) {
-    logger.error('Service delete error', { error: error.message });
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка при удалении услуги',
-    });
+    logger.error('Error updating service', { error: error.message });
+    res.redirect(`/admin/services/${req.params.id}/edit?error=update_failed`);
   }
 };
 
-/**
- * Сохранение прайс-листа услуги (AJAX)
- */
-exports.saveServicePrices = async (req, res) => {
-  const { id } = req.params;
-  const { prices } = req.body; // Массив { work_name, price_min, price_max, sort_order }
-  
-  const trx = await db.transaction();
-  
+// ============================================
+// УДАЛЕНИЕ УСЛУГИ
+// ============================================
+exports.deleteService = async (req, res) => {
   try {
-    // Удаляем старый прайс
-    await trx('service_prices').where({ service_id: id }).del();
-    
-    // Вставляем новый
-    if (prices && Array.isArray(prices) && prices.length > 0) {
-      const pricesToInsert = prices
-        .filter(p => p.work_name && p.work_name.trim())
-        .map((p, index) => ({
-          service_id: parseInt(id),
-          work_name: p.work_name.trim(),
-          price_min: parseInt(p.price_min) || 0,
-          price_max: p.price_max ? parseInt(p.price_max) : null,
-          sort_order: p.sort_order || index,
-        }));
-      
-      if (pricesToInsert.length > 0) {
-        await trx('service_prices').insert(pricesToInsert);
-      }
+    const serviceId = req.params.id;
+    if (!serviceId) {
+      return res.status(400).send('ID услуги не указан');
     }
     
-    await trx.commit();
-    
-    logger.info('Service prices updated', {
-      userId: req.session.userId,
-      serviceId: id,
-      pricesCount: prices?.length || 0,
-    });
-    
-    res.json({
-      success: true,
-      message: 'Прайс-лист сохранен',
-    });
-    
+    await db('services').where({ id: serviceId }).del();
+    res.redirect('/admin/services?success=deleted');
   } catch (error) {
-    await trx.rollback();
-    logger.error('Save prices error', { error: error.message });
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка при сохранении прайс-листа',
-    });
+    logger.error('Error deleting service', { error: error.message });
+    res.redirect('/admin/services?error=deletion_failed');
   }
 };
+
 
 // ============================================
 // УПРАВЛЕНИЕ ЗАЯВКАМИ (CRM)
