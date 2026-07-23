@@ -378,277 +378,110 @@ exports.deleteService = async (req, res) => {
   }
 };
 
-
 // ============================================
-// УПРАВЛЕНИЕ ЗАЯВКАМИ (CRM)
+// СПИСОК ЗАЯВОК (CRM)
 // ============================================
-
-/**
- * Список заявок (с фильтрацией и пагинацией)
- */
-exports.bookingsList = async (req, res) => {
+exports.getBookings = async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 20;
-    const offset = (page - 1) * limit;
-    const status = req.query.status || 'all';
-    const search = req.query.search || '';
+    const statusFilter = req.query.status || 'all';
     
-    // Базовый запрос
     let query = db('bookings')
-      .select('bookings.*', 'services.title as service_title')
-      .leftJoin('services', 'bookings.service_id', 'services.id');
-    
-    // Фильтр по статусу
-    if (status !== 'all') {
-      query = query.where('bookings.status', status);
-    }
-    
-    // Поиск
-    if (search) {
-      query = query.where(function() {
-        this.whereILike('bookings.customer_name', `%${search}%`)
-          .orWhereILike('bookings.phone', `%${search}%`)
-          .orWhereILike('bookings.car_model', `%${search}%`);
-      });
-    }
-    
-    // Общее количество для пагинации
-    const countQuery = query.clone().clearSelect().clearOrder().count('bookings.id as count').first();
-    
-    // Получаем заявки
-    const bookings = await query
-      .orderBy('bookings.created_at', 'desc')
-      .limit(limit)
-      .offset(offset);
-    
-    const { count } = await countQuery;
-    const totalPages = Math.ceil(count / limit);
-    
-    // Статистика по статусам (для табов)
-    const statusStats = await db('bookings')
-      .select('status')
-      .count('id as count')
-      .groupBy('status');
-    
-    const stats = {
-      all: statusStats.reduce((sum, s) => sum + parseInt(s.count), 0),
-      new: statusStats.find(s => s.status === 'new')?.count || 0,
-      contacted: statusStats.find(s => s.status === 'contacted')?.count || 0,
-      confirmed: statusStats.find(s => s.status === 'confirmed')?.count || 0,
-      completed: statusStats.find(s => s.status === 'completed')?.count || 0,
-      cancelled: statusStats.find(s => s.status === 'cancelled')?.count || 0,
-    };
-    
-    res.render('pages/admin/bookings/list', {
-      title: 'Заявки | AutoTeamVologda',
-      layout: 'layouts/admin',
-      bookings,
-      pagination: {
-        currentPage: page,
-        totalPages,
-        totalItems: parseInt(count),
-        limit,
-      },
-      filters: {
-        status,
-        search,
-      },
-      stats,
-    });
-    
-  } catch (error) {
-    logger.error('Bookings list error', { error: error.message });
-    res.render('pages/admin/bookings/list', {
-      title: 'Заявки | AutoTeamVologda',
-      layout: 'layouts/admin',
-      bookings: [],
-      error: 'Ошибка загрузки заявок',
-    });
-  }
-};
-
-/**
- * Детали заявки
- */
-exports.bookingDetail = async (req, res) => {
-  const { id } = req.params;
-  
-  try {
-    const booking = await db('bookings')
-      .select('bookings.*', 'services.title as service_title')
       .leftJoin('services', 'bookings.service_id', 'services.id')
-      .where('bookings.id', id)
-      .first();
-    
-    if (!booking) {
-      return res.status(404).render('pages/errors/404', {
-        title: 'Заявка не найдена',
-      });
-    }
-    
-    // Получаем историю изменений (из admin_logs)
-    const history = await db('admin_logs')
-      .select('admin_logs.*', 'users.name as user_name')
-      .leftJoin('users', 'admin_logs.user_id', 'users.id')
-      .where({
-        target_type: 'booking',
-        target_id: parseInt(id),
-      })
-      .orderBy('admin_logs.created_at', 'desc');
-    
-    res.render('pages/admin/bookings/detail', {
-      title: `Заявка #${id} | AutoTeamVologda`,
-      layout: 'layouts/admin',
-      booking,
-      history,
-      csrfToken: res.locals.csrfToken,
-    });
-    
-  } catch (error) {
-    logger.error('Booking detail error', { error: error.message });
-    res.redirect('/admin/bookings');
-  }
-};
-
-/**
- * Обновление статуса заявки
- */
-exports.bookingStatusUpdate = async (req, res) => {
-  const { id } = req.params;
-  const { status, admin_comment } = req.body;
-  
-  const validStatuses = ['new', 'contacted', 'confirmed', 'completed', 'cancelled'];
-  
-  if (!validStatuses.includes(status)) {
-    return res.status(400).json({
-      success: false,
-      message: 'Недопустимый статус',
-    });
-  }
-  
-  try {
-    const booking = await db('bookings').where({ id }).first();
-    
-    if (!booking) {
-      return res.status(404).json({
-        success: false,
-        message: 'Заявка не найдена',
-      });
-    }
-    
-    const oldStatus = booking.status;
-    
-    // Обновляем статус
-    await db('bookings').where({ id }).update({
-      status,
-      admin_comment: admin_comment || booking.admin_comment,
-      updated_at: new Date(),
-    });
-    
-    // Логируем изменение статуса
-    await db('admin_logs').insert({
-      user_id: req.session.userId,
-      action: 'booking_status_changed',
-      target_type: 'booking',
-      target_id: parseInt(id),
-      ip_address: req.ip,
-    });
-    
-    logger.info('Booking status changed', {
-      userId: req.session.userId,
-      bookingId: id,
-      oldStatus,
-      newStatus: status,
-    });
-    
-    res.json({
-      success: true,
-      message: `Статус изменен на "${status}"`,
-    });
-    
-  } catch (error) {
-    logger.error('Booking status update error', { error: error.message });
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка при обновлении статуса',
-    });
-  }
-};
-
-/**
- * Экспорт заявок в CSV
- */
-exports.bookingsExport = async (req, res) => {
-  try {
-    const status = req.query.status || 'all';
-    
-    let query = db('bookings')
       .select(
         'bookings.id',
         'bookings.customer_name',
         'bookings.phone',
-        'bookings.email',
         'bookings.car_model',
-        'bookings.desired_date',
-        'bookings.desired_time_slot',
-        'bookings.comment',
         'bookings.status',
-        'bookings.source',
         'bookings.created_at',
         'services.title as service_title'
       )
-      .leftJoin('services', 'bookings.service_id', 'services.id');
+      .orderBy('bookings.created_at', 'desc');
+
+    if (statusFilter !== 'all') {
+      query = query.where('bookings.status', statusFilter);
+    }
+
+    const bookings = await query;
+
+    res.render('admin/bookings/index', {
+      title: 'Заявки (CRM)',
+      breadcrumb: 'Заявки',
+      currentPath: '/admin/bookings',
+      userName: req.session.user?.username || 'Администратор',
+      userRole: req.session.user?.role || 'admin',
+      bookings: bookings || [],
+      currentStatus: statusFilter,
+      success: req.query.success || null,
+      error: req.query.error || null,
+      csrfToken: res.locals.csrfToken || '',
+    });
+  } catch (error) {
+    logger.error('Error loading bookings', { error: error.message });
+    res.render('admin/bookings/index', {
+      title: 'Заявки (CRM)', breadcrumb: 'Заявки', currentPath: '/admin/bookings',
+      userName: req.session.user?.username || 'Администратор', userRole: req.session.user?.role || 'admin',
+      bookings: [], currentStatus: 'all', success: null, error: 'server_error', csrfToken: res.locals.csrfToken || '',
+    });
+  }
+};
+
+// ============================================
+// ОБНОВЛЕНИЕ СТАТУСА ЗАЯВКИ
+// ============================================
+exports.updateBookingStatus = async (req, res) => {
+  try {
+    const bookingId = req.params.id;
+    const { status } = req.body;
     
-    if (status !== 'all') {
-      query = query.where('bookings.status', status);
+    console.log('🔄 Попытка смены статуса:', { bookingId, status }); // Для отладки
+    
+    const validStatuses = ['new', 'contacted', 'confirmed', 'completed', 'cancelled'];
+    
+    if (!bookingId || !validStatuses.includes(status)) {
+      console.error('❌ Ошибка валидации статуса:', { bookingId, status });
+      return res.status(400).json({ success: false, message: 'Неверный статус или ID' });
+    }
+
+    await db('bookings').where({ id: bookingId }).update({ 
+      status: status, 
+      updated_at: new Date() 
+    });
+
+    console.log('✅ Статус успешно обновлен для заявки:', bookingId);
+
+    // Если это AJAX запрос
+    if (req.xhr || req.headers.accept?.includes('application/json')) {
+      return res.json({ success: true, message: 'Статус обновлен' });
+    }
+
+    // Иначе редирект с сообщением об успехе
+    res.redirect('/admin/bookings?success=status_updated');
+  } catch (error) {
+    console.error('❌ Ошибка при обновлении статуса:', error);
+    
+    if (req.xhr || req.headers.accept?.includes('application/json')) {
+      return res.status(500).json({ success: false, message: 'Ошибка сервера' });
+    }
+    res.redirect('/admin/bookings?error=status_update_failed');
+  }
+};
+
+// ============================================
+// УДАЛЕНИЕ ЗАЯВКИ
+// ============================================
+exports.deleteBooking = async (req, res) => {
+  try {
+    const bookingId = req.params.id;
+    if (!bookingId) {
+      return res.status(400).send('ID заявки не указан');
     }
     
-    const bookings = await query.orderBy('bookings.created_at', 'desc');
-    
-    // Формируем CSV
-    const headers = [
-      'ID', 'Имя', 'Телефон', 'Email', 'Автомобиль', 'Услуга',
-      'Желаемая дата', 'Время', 'Комментарий', 'Статус', 'Источник', 'Дата создания'
-    ];
-    
-    const rows = bookings.map(b => [
-      b.id,
-      b.customer_name,
-      b.phone,
-      b.email || '',
-      b.car_model || '',
-      b.service_title || '',
-      b.desired_date || '',
-      b.desired_time_slot || '',
-      (b.comment || '').replace(/"/g, '""'),
-      b.status,
-      b.source,
-      new Date(b.created_at).toLocaleString('ru-RU'),
-    ]);
-    
-    const csv = [
-      headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
-    ].join('\n');
-    
-    // Отправляем файл
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="bookings_${new Date().toISOString().split('T')[0]}.csv"`);
-    res.send('\ufeff' + csv); // BOM для корректного отображения кириллицы в Excel
-    
-    logger.info('Bookings exported', {
-      userId: req.session.userId,
-      count: bookings.length,
-      status,
-    });
-    
+    await db('bookings').where({ id: bookingId }).del();
+    res.redirect('/admin/bookings?success=deleted');
   } catch (error) {
-    logger.error('Bookings export error', { error: error.message });
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка при экспорте',
-    });
+    logger.error('Error deleting booking', { error: error.message });
+    res.redirect('/admin/bookings?error=deletion_failed');
   }
 };
 

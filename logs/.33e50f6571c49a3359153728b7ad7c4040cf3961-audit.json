@@ -29,6 +29,16 @@
             "date": 1784408704799,
             "name": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\security-2026-07-19.log",
             "hash": "a3d1ea21dd597684f6d7ff77f3ace0934de013e6210246621e5569461646a871"
+        },
+        {
+            "date": 1784636202759,
+            "name": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\security-2026-07-21.log",
+            "hash": "49087b15de8bad81426b0bb7ffc16d32220b4837ec1d4471fcf0c6d5a4b45248"
+        },
+        {
+            "date": 1784798769865,
+            "name": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\security-2026-07-23.log",
+            "hash": "1ccda768c410574fae52b758e8949e70350894e0d949f0bc7edcdd2ca84a081c"
         }
     ],
     "hashType": "sha256"

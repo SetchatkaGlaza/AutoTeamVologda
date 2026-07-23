@@ -52,4 +52,11 @@ router.get('/services/:id/edit', adminController.getServiceForm);
 router.post('/services/:id', adminController.updateService);
 router.post('/services/:id/delete', adminController.deleteService);
 
+// ============================================
+// МАРШРУТЫ CRM (ЗАЯВКИ)
+// ============================================
+router.get('/bookings', adminController.getBookings);
+router.post('/bookings/:id/status', adminController.updateBookingStatus);
+router.post('/bookings/:id/delete', adminController.deleteBooking);
+
 module.exports = router;
