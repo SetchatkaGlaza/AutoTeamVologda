@@ -59,4 +59,18 @@ router.get('/bookings', adminController.getBookings);
 router.post('/bookings/:id/status', adminController.updateBookingStatus);
 router.post('/bookings/:id/delete', adminController.deleteBooking);
 
+// ============================================
+// МАРШРУТЫ ГАЛЕРЕИ (с загрузкой файлов)
+// ============================================
+const { upload, processImages } = require('../middlewares/galleryUpload');
+const { csrfAfterMulter } = require('../middlewares/csrf'); // ← ИМПОРТИРУЕМ!
+
+router.get('/gallery', adminController.getGallery);
+router.get('/gallery/create', adminController.getGalleryForm);
+// ПОРЯДОК ВАЖЕН: upload → csrfAfterMulter → processImages → controller
+router.post('/gallery', upload, csrfAfterMulter, processImages, adminController.createGalleryItem);
+router.get('/gallery/:id/edit', adminController.getGalleryForm);
+router.post('/gallery/:id', upload, csrfAfterMulter, processImages, adminController.updateGalleryItem);
+router.post('/gallery/:id/delete', adminController.deleteGalleryItem);
+
 module.exports = router;

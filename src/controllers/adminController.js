@@ -956,6 +956,487 @@ exports.reviewDelete = async (req, res) => {
 };
 
 // ============================================
+// УПРАВЛЕНИЕ ГАЛЕРЕЕЙ (ПОЛНАЯ ВЕРСИЯ)
+// ============================================
+
+/**
+ * Список работ в галерее с пагинацией и фильтрацией
+ */
+exports.getGallery = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = 20;
+    const offset = (page - 1) * limit;
+    const serviceFilter = req.query.service || 'all';
+    
+    // Базовый запрос
+    let query = db('gallery')
+      .select(
+        'gallery.*',
+        'services.title as service_title'
+      )
+      .leftJoin('services', 'gallery.service_id', 'services.id')
+      .orderBy('gallery.sort_order', 'asc')
+      .orderBy('gallery.created_at', 'desc');
+    
+    // Применяем фильтр по услуге
+    if (serviceFilter !== 'all') {
+      query = query.where('gallery.service_id', parseInt(serviceFilter));
+    }
+    
+    // Получаем данные с пагинацией
+    const [gallery, countResult] = await Promise.all([
+      query.limit(limit).offset(offset),
+      query.clone().clearSelect().clearOrder().count('gallery.id as count').first()
+    ]);
+    
+    const totalPages = Math.ceil(parseInt(countResult.count) / limit);
+    
+    // Для каждой работы получаем изображения
+    for (const item of gallery) {
+      const images = await db('gallery_images')
+        .where({ gallery_id: item.id })
+        .orderBy('sort_order', 'asc');
+      
+      item.images = images;
+      item.preview_image = images.find(img => img.image_type === 'after')?.image_url || 
+                          images.find(img => img.image_type === 'single')?.image_url ||
+                          images[0]?.image_url || null;
+    }
+    
+    // Список активных услуг для фильтра
+    const services = await db('services')
+      .where({ is_active: true })
+      .orderBy('title', 'asc');
+    
+    res.render('admin/gallery/index', {
+      title: 'Галерея работ',
+      breadcrumb: 'Галерея',
+      currentPath: '/admin/gallery',
+      userName: req.session.user?.username || 'Администратор',
+      userRole: req.session.user?.role || 'admin',
+      gallery,
+      services,
+      currentService: serviceFilter,
+      pagination: {
+        currentPage: page,
+        totalPages,
+        totalItems: parseInt(countResult.count)
+      },
+      success: req.query.success || null,
+      error: req.query.error || null,
+      csrfToken: res.locals.csrfToken || ''
+    });
+    
+  } catch (error) {
+    logger.error('Error loading gallery', {
+      error: error.message,
+      stack: error.stack
+    });
+    
+    res.render('admin/gallery/index', {
+      title: 'Галерея работ',
+      breadcrumb: 'Галерея',
+      currentPath: '/admin/gallery',
+      userName: req.session.user?.username || 'Администратор',
+      userRole: req.session.user?.role || 'admin',
+      gallery: [],
+      services: [],
+      currentService: 'all',
+      pagination: { currentPage: 1, totalPages: 1, totalItems: 0 },
+      success: null,
+      error: 'server_error',
+      csrfToken: res.locals.csrfToken || ''
+    });
+  }
+};
+
+// ============================================
+// ФОРМА СОЗДАНИЯ / РЕДАКТИРОВАНИЯ ГАЛЕРЕИ
+// ============================================
+exports.getGalleryForm = async (req, res) => {
+  try {
+    const galleryId = req.params.id;
+    let gallery = null;
+    let images = [];
+    
+    if (galleryId) {
+      gallery = await db('gallery').where({ id: galleryId }).first();
+      
+      if (!gallery) {
+        return res.redirect('/admin/gallery?error=not_found');
+      }
+      
+      images = await db('gallery_images')
+        .where({ gallery_id: galleryId })
+        .orderBy('sort_order', 'asc');
+    }
+    
+    const services = await db('services')
+      .where({ is_active: true })
+      .orderBy('title', 'asc');
+    
+    // Гарантированная передача CSRF токена
+    const csrfToken = res.locals.csrfToken || req.session?.csrfToken || '';
+    
+    res.render('admin/gallery/form', {
+      title: galleryId ? 'Редактировать работу' : 'Добавить работу в галерею',
+      breadcrumb: galleryId ? `Редактирование: ${gallery.title}` : 'Новая работа',
+      currentPath: '/admin/gallery',
+      userName: req.session.user?.username || 'Администратор',
+      userRole: req.session.user?.role || 'admin',
+      gallery: gallery || {},
+      images,
+      services,
+      isEdit: !!galleryId,
+      csrfToken: csrfToken,
+      errors: req.query.errors ? JSON.parse(req.query.errors) : {},
+      oldInput: req.query.old ? JSON.parse(req.query.old) : {}
+    });
+    
+  } catch (error) {
+    logger.error('Error loading gallery form', {
+      error: error.message,
+      stack: error.stack
+    });
+    
+    res.redirect('/admin/gallery?error=server_error');
+  }
+};
+
+// ============================================
+// СОЗДАНИЕ РАБОТЫ В ГАЛЕРЕЕ (С ВАЛИДАЦИЕЙ)
+// ============================================
+exports.createGalleryItem = async (req, res) => {
+  try {
+    const { title, description, service_id, duration_days, is_published } = req.body;
+    const processedFiles = req.processedFiles || { before: null, after: null };
+    
+    // ============================================
+    // ВАЛИДАЦИЯ
+    // ============================================
+    const errors = {};
+    
+    if (!title || !title.trim()) {
+      errors.title = 'Название работы обязательно';
+    } else if (title.trim().length < 3) {
+      errors.title = 'Название должно содержать минимум 3 символа';
+    } else if (title.trim().length > 255) {
+      errors.title = 'Название слишком длинное (максимум 255 символов)';
+    }
+    
+    if (description && description.trim().length > 2000) {
+      errors.description = 'Описание слишком длинное (максимум 2000 символов)';
+    }
+    
+    if (duration_days) {
+      const days = parseInt(duration_days);
+      if (isNaN(days) || days < 1 || days > 365) {
+        errors.duration_days = 'Срок должен быть от 1 до 365 дней';
+      }
+    }
+    
+    // Проверяем наличие хотя бы одного фото
+    if (!processedFiles.before && !processedFiles.after) {
+      errors.images = 'Добавьте хотя бы одно изображение (До или После)';
+    }
+    
+    // Если есть ошибки - возвращаем на форму с сообщениями
+    if (Object.keys(errors).length > 0) {
+      const queryString = new URLSearchParams({
+        errors: JSON.stringify(errors),
+        old: JSON.stringify({ title, description, service_id, duration_days, is_published })
+      }).toString();
+      
+      return res.redirect(`/admin/gallery/create?${queryString}`);
+    }
+    
+    // ============================================
+    // СОЗДАНИЕ ЗАПИСИ
+    // ============================================
+    const slug = translit(title.trim()) + '-' + Date.now().toString(36);
+    const isActive = is_published === 'on' || is_published === '1' || is_published === true;
+    const serviceId = service_id ? parseInt(service_id) : null;
+    const durationDays = duration_days ? parseInt(duration_days) : null;
+    
+    const trx = await db.transaction();
+    
+    try {
+      const [newGallery] = await trx('gallery').insert({
+        title: title.trim(),
+        slug,
+        description: description ? description.trim() : '',
+        service_id: serviceId,
+        duration_days: durationDays,
+        is_published: isActive,
+        created_at: new Date(),
+        updated_at: new Date()
+      }).returning('*');
+      
+      // Добавляем изображения
+      const imageRecords = [];
+      
+      if (processedFiles.before) {
+        imageRecords.push({
+          gallery_id: newGallery.id,
+          image_url: processedFiles.before.web,
+          image_type: 'before',
+          alt_text: `${title} - До ремонта`,
+          sort_order: 0,
+          created_at: new Date()
+        });
+      }
+      
+      if (processedFiles.after) {
+        imageRecords.push({
+          gallery_id: newGallery.id,
+          image_url: processedFiles.after.web,
+          image_type: 'after',
+          alt_text: `${title} - После ремонта`,
+          sort_order: 1,
+          created_at: new Date()
+        });
+      }
+      
+      if (imageRecords.length > 0) {
+        await trx('gallery_images').insert(imageRecords);
+      }
+      
+      await trx.commit();
+      
+      // Логируем
+      await db('admin_logs').insert({
+        user_id: req.session.userId,
+        action: 'gallery_created',
+        target_type: 'gallery',
+        target_id: newGallery.id,
+        ip_address: req.ip,
+        user_agent: req.get('User-Agent')
+      }).catch(err => logger.warn('Failed to log gallery creation', { error: err.message }));
+      
+      logger.info('Gallery item created', {
+        userId: req.session.userId,
+        galleryId: newGallery.id,
+        title,
+        hasBefore: !!processedFiles.before,
+        hasAfter: !!processedFiles.after
+      });
+      
+      res.redirect('/admin/gallery?success=created');
+      
+    } catch (error) {
+      await trx.rollback();
+      throw error;
+    }
+    
+  } catch (error) {
+    logger.error('Error creating gallery item', {
+      error: error.message,
+      stack: error.stack
+    });
+    
+    res.redirect('/admin/gallery?error=creation_failed');
+  }
+};
+
+// ============================================
+// ОБНОВЛЕНИЕ РАБОТЫ В ГАЛЕРЕЕ (С ВАЛИДАЦИЕЙ)
+// ============================================
+exports.updateGalleryItem = async (req, res) => {
+  try {
+    const galleryId = req.params.id;
+    const { title, description, service_id, duration_days, is_published } = req.body;
+    const processedFiles = req.processedFiles || { before: null, after: null };
+    
+    if (!galleryId) {
+      return res.status(400).send('ID работы не указан');
+    }
+    
+    // ============================================
+    // ВАЛИДАЦИЯ
+    // ============================================
+    const errors = {};
+    
+    if (!title || !title.trim()) {
+      errors.title = 'Название работы обязательно';
+    } else if (title.trim().length < 3) {
+      errors.title = 'Название должно содержать минимум 3 символа';
+    } else if (title.trim().length > 255) {
+      errors.title = 'Название слишком длинное (максимум 255 символов)';
+    }
+    
+    if (description && description.trim().length > 2000) {
+      errors.description = 'Описание слишком длинное (максимум 2000 символов)';
+    }
+    
+    if (duration_days) {
+      const days = parseInt(duration_days);
+      if (isNaN(days) || days < 1 || days > 365) {
+        errors.duration_days = 'Срок должен быть от 1 до 365 дней';
+      }
+    }
+    
+    // Если есть ошибки - возвращаем на форму
+    if (Object.keys(errors).length > 0) {
+      const queryString = new URLSearchParams({
+        errors: JSON.stringify(errors),
+        old: JSON.stringify({ title, description, service_id, duration_days, is_published })
+      }).toString();
+      
+      return res.redirect(`/admin/gallery/${galleryId}/edit?${queryString}`);
+    }
+    
+    // Проверяем существование
+    const existing = await db('gallery').where({ id: galleryId }).first();
+    if (!existing) {
+      return res.redirect('/admin/gallery?error=not_found');
+    }
+    
+    const isActive = is_published === 'on' || is_published === '1' || is_published === true;
+    const serviceId = service_id ? parseInt(service_id) : null;
+    const durationDays = duration_days ? parseInt(duration_days) : null;
+    
+    // Обновляем основную запись
+    await db('gallery').where({ id: galleryId }).update({
+      title: title.trim(),
+      description: description ? description.trim() : '',
+      service_id: serviceId,
+      duration_days: durationDays,
+      is_published: isActive,
+      updated_at: new Date()
+    });
+    
+    // Если загружены новые фото - добавляем их
+    if (processedFiles.before || processedFiles.after) {
+      const imageRecords = [];
+      
+      if (processedFiles.before) {
+        imageRecords.push({
+          gallery_id: galleryId,
+          image_url: processedFiles.before.web,
+          image_type: 'before',
+          alt_text: `${title} - До ремонта`,
+          sort_order: 0,
+          created_at: new Date()
+        });
+      }
+      
+      if (processedFiles.after) {
+        imageRecords.push({
+          gallery_id: galleryId,
+          image_url: processedFiles.after.web,
+          image_type: 'after',
+          alt_text: `${title} - После ремонта`,
+          sort_order: 1,
+          created_at: new Date()
+        });
+      }
+      
+      if (imageRecords.length > 0) {
+        await db('gallery_images').insert(imageRecords);
+      }
+    }
+    
+    // Логируем
+    await db('admin_logs').insert({
+      user_id: req.session.userId,
+      action: 'gallery_updated',
+      target_type: 'gallery',
+      target_id: parseInt(galleryId),
+      ip_address: req.ip
+    }).catch(err => logger.warn('Failed to log gallery update', { error: err.message }));
+    
+    logger.info('Gallery item updated', {
+      userId: req.session.userId,
+      galleryId
+    });
+    
+    res.redirect('/admin/gallery?success=updated');
+    
+  } catch (error) {
+    logger.error('Error updating gallery item', {
+      error: error.message,
+      stack: error.stack
+    });
+    
+    res.redirect(`/admin/gallery/${req.params.id}/edit?error=update_failed`);
+  }
+};
+
+/**
+ * Удаление работы из галереи
+ */
+exports.deleteGalleryItem = async (req, res) => {
+  try {
+    const galleryId = req.params.id;
+    
+    if (!galleryId) {
+      return res.status(400).send('ID работы не указан');
+    }
+    
+    // Получаем работу и её изображения
+    const gallery = await db('gallery').where({ id: galleryId }).first();
+    
+    if (!gallery) {
+      return res.redirect('/admin/gallery?error=not_found');
+    }
+    
+    const images = await db('gallery_images').where({ gallery_id: galleryId });
+    
+    // Удаляем из БД (каскадно удалятся gallery_images)
+    await db('gallery').where({ id: galleryId }).del();
+    
+    // Удаляем файлы изображений
+    for (const img of images) {
+      try {
+        const baseName = path.basename(img.image_url, '_web.webp');
+        const dir = path.join(__dirname, '../../public/uploads/gallery');
+        
+        // Удаляем все версии
+        for (const suffix of ['_thumbnail.webp', '_web.webp', '_full.webp']) {
+          const filePath = path.join(dir, baseName + suffix);
+          try {
+            await fs.unlink(filePath);
+          } catch (e) {
+            // Файл может не существовать
+          }
+        }
+      } catch (e) {
+        logger.warn('Failed to delete image file', {
+          file: img.image_url,
+          error: e.message
+        });
+      }
+    }
+    
+    // Логируем
+    await db('admin_logs').insert({
+      user_id: req.session.userId,
+      action: 'gallery_deleted',
+      target_type: 'gallery',
+      target_id: parseInt(galleryId),
+      ip_address: req.ip
+    });
+    
+    logger.info('Gallery item deleted', {
+      userId: req.session.userId,
+      galleryId,
+      title: gallery.title
+    });
+    
+    res.redirect('/admin/gallery?success=deleted');
+    
+  } catch (error) {
+    logger.error('Error deleting gallery item', {
+      error: error.message,
+      stack: error.stack
+    });
+    
+    res.redirect('/admin/gallery?error=deletion_failed');
+  }
+};
+
+// ============================================
 // НАСТРОЙКИ САЙТА
 // ============================================
 

@@ -223,62 +223,35 @@ exports.gallery = async (req, res) => {
   try {
     const galleryService = require('../services/galleryService');
     
-    // Получаем параметры из запроса
     const page = parseInt(req.query.page) || 1;
-    const limit = 12; // Количество элементов на страницу
-    const categorySlug = req.query.category || null;
+    const category = req.query.category || null;
+    const limit = 9;
     
-    // Получаем все активные категории для фильтров
-    const categories = await galleryService.getCategories(true);
-    
-    // Определяем ID категории, если передан slug
-    let categoryId = null;
-    if (categorySlug) {
-      const category = await galleryService.getCategoryBySlug(categorySlug);
-      if (category) {
-        categoryId = category.id;
-      }
-    }
-    
-    // Получаем работы с пагинацией и фильтрацией
-    const galleryData = await galleryService.getPublished({
-      page,
-      limit,
-      categoryId,
-    });
-    
-    // Для AJAX-запросов возвращаем только JSON
-    if (req.xhr || req.headers.accept?.includes('application/json')) {
-      return res.json({
-        success: true,
-        works: galleryData.works,
-        pagination: galleryData.pagination,
-      });
-    }
-    
-    // Для обычных запросов рендерим страницу
-    res.render('pages/gallery/index', {
-      title: 'Галерея работ автосервиса AutoTeamVologda — До и После',
-      metaDescription: 'Реальные примеры работ автосервиса AutoTeamVologda в Вологде. Покраска, сварка, полировка, ремонт бамперов. Фото до и после ремонта.',
-      metaKeywords: 'галерея автосервис вологда, фото до и после, покраска авто примеры, ремонт бамперов фото',
-      categories,
-      works: galleryData.works,
-      pagination: galleryData.pagination,
-      currentCategory: categorySlug,
-    });
-  } catch (error) {
-    logger.error('Error loading gallery page', {
-      error: error.message,
-      stack: error.stack,
-    });
+    // Получаем работы и категории параллельно
+    const [galleryData, categories] = await Promise.all([
+      galleryService.getPublishedWorks({ page, limit, category }),
+      galleryService.getCategories()
+    ]);
     
     res.render('pages/gallery/index', {
       title: 'Галерея работ | AutoTeamVologda',
-      metaDescription: 'Галерея работ автосервиса.',
-      categories: [],
+      metaDescription: 'Портфолио выполненных работ AutoTeamVologda. Покраска, сварка, полировка и кузовной ремонт автомобилей в Вологде. Фото До/После.',
+      works: galleryData.works,
+      categories: categories,
+      currentCategory: category,
+      pagination: galleryData.pagination,
+      currentPath: '/gallery'
+    });
+  } catch (error) {
+    logger.error('Error loading gallery page', { error: error.message });
+    res.render('pages/gallery/index', {
+      title: 'Галерея работ | AutoTeamVologda',
       works: [],
-      pagination: { current: 1, totalPages: 0, hasNext: false, hasPrev: false },
+      categories: [],
       currentCategory: null,
+      pagination: { hasNext: false },
+      error: 'Ошибка загрузки галереи',
+      currentPath: '/gallery'
     });
   }
 };

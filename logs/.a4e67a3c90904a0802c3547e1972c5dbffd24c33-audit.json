@@ -6,11 +6,6 @@
     "auditLog": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\.a4e67a3c90904a0802c3547e1972c5dbffd24c33-audit.json",
     "files": [
         {
-            "date": 1783202574136,
-            "name": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\error-2026-07-05.log",
-            "hash": "a847e274ef968c46ae32ca43edfc3fc56a69660711ddba98f24bfa696abce721"
-        },
-        {
             "date": 1784046821596,
             "name": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\error-2026-07-14.log",
             "hash": "c9d880f56b6d2f746a3cef72995ec0c281ecfff889a71accdc8e6d19b9c88efa"
@@ -39,6 +34,16 @@
             "date": 1784798769887,
             "name": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\error-2026-07-23.log",
             "hash": "b784beac2e039d7c3d7f0dbe62fa3c8e3d605ffddc96ed9df54938828f89004e"
+        },
+        {
+            "date": 1786054434581,
+            "name": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\error-2026-08-07.log",
+            "hash": "26d495051c8c6597909069bd56d171268c313a79637ae7a7ac48b8daf9a6c9a5"
+        },
+        {
+            "date": 1786350325377,
+            "name": "C:\\Users\\Korep\\Documents\\AutoTeamVologda\\logs\\error-2026-08-10.log",
+            "hash": "2dc8734cc1c4c4321cacbee28a62dd88abc3e9e776e35e31601c0b69bf3cf350"
         }
     ],
     "hashType": "sha256"

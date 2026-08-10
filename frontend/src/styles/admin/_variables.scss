@@ -1,65 +1,319 @@
 // ============================================
-// ДИЗАЙН-СИСТЕМА АДМИН-ПАНЕЛИ
+// ПЕРЕМЕННЫЕ ДИЗАЙН-СИСТЕМЫ АДМИНКИ
 // ============================================
 
-// Основные цвета (наследуем из публичной части)
-$admin-primary: #0EA5E9;
-$admin-primary-hover: #2563EB;
-$admin-primary-light: #E0F2FE;
+// ============================================
+// ЦВЕТА (COLORS)
+// ============================================
 
-// Sidebar (темная тема)
-$admin-sidebar-bg: #111827;
-$admin-sidebar-hover: #1F2937;
-$admin-sidebar-active: #0EA5E9;
-$admin-sidebar-text: rgba(255, 255, 255, 0.7);
-$admin-sidebar-text-active: #FFFFFF;
+// Основные цвета
+$admin-primary: #0EA5E9;
+$admin-primary-hover: #0284C7;
+$admin-primary-dark: #0284C7;
+$admin-primary-light: #E0F2FE;
+$admin-primary-lighter: #F0F9FF;
+
+// Семантические цвета
+$admin-success: #10B981;
+$admin-success-light: #D1FAE5;
+$admin-success-dark: #059669;
+
+$admin-warning: #F59E0B;
+$admin-warning-light: #FEF3C7;
+$admin-warning-dark: #D97706;
+
+$admin-danger: #EF4444;
+$admin-danger-light: #FEE2E2;
+$admin-danger-dark: #DC2626;
+
+$admin-error: #EF4444; // Алиас для danger
+$admin-error-light: #FEE2E2;
+
+$admin-info: #3B82F6;
+$admin-info-light: #DBEAFE;
+$admin-info-dark: #2563EB;
+
+// Нейтральные цвета (Grayscale)
+$admin-black: #111111;
+$admin-gray-950: #0A0A0A;
+$admin-gray-900: #1F2937;
+$admin-gray-800: #374151;
+$admin-gray-700: #4B5563;
+$admin-gray-600: #6B7280;
+$admin-gray-500: #9CA3AF;
+$admin-gray-400: #D1D5DB;
+$admin-gray-300: #E5E7EB;
+$admin-gray-200: #F3F4F6;
+$admin-gray-100: #F9FAFB;
+$admin-gray-50: #FAFBFC;
+$admin-white: #FFFFFF;
+
+// Фоны
+$admin-bg: #F8FAFC;
+$admin-bg-light: #FFFFFF;
+$admin-bg-dark: #0F172A;
+$admin-bg-darker: #0A0F1C;
+$admin-bg-sidebar: #0F172A;
+$admin-bg-topbar: #FFFFFF;
+$admin-bg-card: #FFFFFF;
+$admin-bg-hover: #F1F5F9;
+$admin-bg-active: rgba(14, 165, 233, 0.1);
+
+// Текст
+$admin-text: #1F2937;
+$admin-text-primary: #1F2937;
+$admin-text-secondary: #4B5563;
+$admin-text-tertiary: #6B7280;
+$admin-text-light: #6B7280;
+$admin-text-lighter: #9CA3AF;
+$admin-text-lightest: #D1D5DB;
+$admin-text-inverse: #FFFFFF;
+$admin-text-link: #0EA5E9;
+$admin-text-link-hover: #0284C7;
+
+// Границы
+$admin-border: #E5E7EB;
+$admin-border-light: #F3F4F6;
+$admin-border-lighter: #F9FAFB;
+$admin-border-dark: #D1D5DB;
+$admin-border-darker: #9CA3AF;
+$admin-border-focus: #0EA5E9;
+$admin-border-error: #EF4444;
+
+// ============================================
+// LAYOUT ПЕРЕМЕННЫЕ (КРИТИЧНО ДЛЯ СБОРКИ!)
+// ============================================
+
+// Sidebar
 $admin-sidebar-width: 260px;
 $admin-sidebar-collapsed-width: 72px;
+$admin-sidebar-width-mobile: 280px;
+$admin-sidebar-bg: #0F172A;
+$admin-sidebar-text: #94A3B8;
+$admin-sidebar-text-hover: #E2E8F0;
+$admin-sidebar-text-active: #FFFFFF;
+$admin-sidebar-hover: rgba(255, 255, 255, 0.05);
+$admin-sidebar-border: rgba(255, 255, 255, 0.08);
+$admin-sidebar-item-height: 44px;
+$admin-sidebar-item-radius: 8px;
+$admin-sidebar-padding-x: 16px;
+$admin-sidebar-padding-y: 24px;
+$admin-sidebar-logo-height: 40px;
 
 // Topbar
 $admin-topbar-height: 64px;
+$admin-topbar-height-mobile: 56px;
 $admin-topbar-bg: #FFFFFF;
 $admin-topbar-border: #E5E7EB;
+$admin-topbar-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+$admin-topbar-padding-x: 24px;
+$admin-topbar-padding-x-mobile: 16px;
 
-// Основной контент
-$admin-content-bg: #F9FAFB;
+// Content area
+$admin-content-bg: #F8FAFC;
+$admin-content-padding: 32px;
+$admin-content-padding-mobile: 16px;
+$admin-content-padding-tablet: 24px;
+$admin-content-max-width: 1600px;
+$admin-content-min-height: calc(100vh - #{$admin-topbar-height});
+
+// Cards
 $admin-card-bg: #FFFFFF;
 $admin-card-border: #E5E7EB;
-$admin-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+$admin-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+$admin-card-padding: 24px;
+$admin-card-padding-sm: 16px;
+$admin-card-padding-lg: 32px;
+$admin-card-radius: 12px;
 
-// Текст
-$admin-text-primary: #111827;
-$admin-text-secondary: #6B7280;
-$admin-text-tertiary: #9CA3AF;
+// ============================================
+// ОТСТУПЫ (SPACING) - 8px Grid
+// ============================================
 
-// Статусы
-$admin-success: #10B981;
-$admin-warning: #F59E0B;
-$admin-error: #EF4444;
-$admin-info: #3B82F6;
+$admin-space-0: 0;
+$admin-space-1: 4px;
+$admin-space-2: 8px;
+$admin-space-3: 12px;
+$admin-space-4: 16px;
+$admin-space-5: 24px;
+$admin-space-6: 32px;
+$admin-space-7: 48px;
+$admin-space-8: 64px;
+$admin-space-9: 96px;
+$admin-space-10: 128px;
+$admin-space-11: 192px;
 
-// Шрифты (те же, что и в публичной части)
-$admin-font-heading: 'Sora', sans-serif;
-$admin-font-body: 'Manrope', sans-serif;
-$admin-font-ui: 'Inter', sans-serif;
-$admin-font-mono: 'JetBrains Mono', monospace;
+// ============================================
+// РАДИУСЫ (BORDER RADIUS)
+// ============================================
 
-// Размеры
+$admin-radius-none: 0;
 $admin-radius-sm: 6px;
 $admin-radius-md: 8px;
 $admin-radius-lg: 12px;
 $admin-radius-xl: 16px;
+$admin-radius-2xl: 24px;
 $admin-radius-full: 9999px;
+$admin-radius-circle: 50%;
 
-// Тени
-$admin-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-$admin-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
-$admin-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+// ============================================
+// ТЕНИ (BOX SHADOWS)
+// ============================================
 
-// Переходы
+$admin-shadow-none: none;
+$admin-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
+$admin-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+$admin-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+$admin-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+$admin-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+$admin-shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+$admin-shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.04);
+$admin-shadow-focus: 0 0 0 3px rgba(14, 165, 233, 0.15);
+$admin-shadow-focus-error: 0 0 0 3px rgba(239, 68, 68, 0.15);
+
+// ============================================
+// ПЕРЕХОДЫ (TRANSITIONS)
+// ============================================
+
 $admin-transition-fast: 150ms ease;
 $admin-transition-normal: 250ms ease;
+$admin-transition-slow: 400ms ease;
+$admin-transition-bounce: 500ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+$admin-easing-default: cubic-bezier(0.4, 0, 0.2, 1);
+$admin-easing-in: cubic-bezier(0.4, 0, 1, 1);
+$admin-easing-out: cubic-bezier(0, 0, 0.2, 1);
+$admin-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
-// Breakpoints
+// ============================================
+// БРЕЙКПОИНТЫ (BREAKPOINTS)
+// ============================================
+
+$admin-breakpoint-xs: 480px;
+$admin-breakpoint-sm: 640px;
+$admin-breakpoint-md: 768px;
+$admin-breakpoint-lg: 1024px;
+$admin-breakpoint-xl: 1280px;
+$admin-breakpoint-2xl: 1536px;
+
+// Альтернативные имена (для совместимости)
 $admin-breakpoint-mobile: 768px;
 $admin-breakpoint-tablet: 1024px;
+$admin-breakpoint-desktop: 1280px;
+$admin-breakpoint-wide: 1536px;
+
+// ============================================
+// ШРИФТЫ (TYPOGRAPHY)
+// ============================================
+
+// Семейства шрифтов
+$admin-font-heading: 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$admin-font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$admin-font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$admin-font-mono: 'JetBrains Mono', 'SF Mono', Monaco, 'Cascadia Code', monospace;
+
+// Размеры шрифтов
+$admin-text-xs: 11px;
+$admin-text-sm: 13px;
+$admin-text-base: 15px;
+$admin-text-md: 16px;
+$admin-text-lg: 18px;
+$admin-text-xl: 20px;
+$admin-text-2xl: 24px;
+$admin-text-3xl: 30px;
+$admin-text-4xl: 36px;
+$admin-text-5xl: 48px;
+
+// Высота строки
+$admin-leading-tight: 1.25;
+$admin-leading-snug: 1.375;
+$admin-leading-normal: 1.5;
+$admin-leading-relaxed: 1.625;
+$admin-leading-loose: 2;
+
+// Межбуквенный интервал
+$admin-tracking-tighter: -0.05em;
+$admin-tracking-tight: -0.025em;
+$admin-tracking-normal: 0;
+$admin-tracking-wide: 0.025em;
+$admin-tracking-wider: 0.05em;
+$admin-tracking-widest: 0.1em;
+
+// Насыщенность шрифта
+$admin-font-thin: 100;
+$admin-font-light: 300;
+$admin-font-regular: 400;
+$admin-font-medium: 500;
+$admin-font-semibold: 600;
+$admin-font-bold: 700;
+$admin-font-extrabold: 800;
+
+// ============================================
+// Z-INDEX (СЛОИ)
+// ============================================
+
+$admin-z-dropdown: 1000;
+$admin-z-sticky: 1020;
+$admin-z-fixed: 1030;
+$admin-z-sidebar: 1040;
+$admin-z-topbar: 1050;
+$admin-z-modal-backdrop: 1060;
+$admin-z-modal: 1070;
+$admin-z-popover: 1080;
+$admin-z-tooltip: 1090;
+$admin-z-toast: 1100;
+$admin-z-max: 9999;
+
+// ============================================
+// ФОРМЫ (FORMS)
+// ============================================
+
+$admin-input-height: 44px;
+$admin-input-height-lg: 52px;
+$admin-input-height-sm: 36px;
+$admin-input-padding-x: 14px;
+$admin-input-padding-y: 10px;
+$admin-input-bg: #FFFFFF;
+$admin-input-border: #D1D5DB;
+$admin-input-border-hover: #9CA3AF;
+$admin-input-border-focus: #0EA5E9;
+$admin-input-border-error: #EF4444;
+$admin-input-radius: 8px;
+$admin-input-font-size: 15px;
+$admin-input-placeholder: #9CA3AF;
+$admin-input-disabled-bg: #F3F4F6;
+
+// ============================================
+// КНОПКИ (BUTTONS)
+// ============================================
+
+$admin-btn-height-sm: 36px;
+$admin-btn-height-md: 44px;
+$admin-btn-height-lg: 52px;
+$admin-btn-padding-x-sm: 14px;
+$admin-btn-padding-x-md: 20px;
+$admin-btn-padding-x-lg: 28px;
+$admin-btn-radius: 8px;
+$admin-btn-font-weight: 600;
+$admin-btn-font-size: 14px;
+
+// ============================================
+// ТАБЛИЦЫ (TABLES)
+// ============================================
+
+$admin-table-header-bg: #F9FAFB;
+$admin-table-header-text: #6B7280;
+$admin-table-border: #F3F4F6;
+$admin-table-row-hover: #F9FAFB;
+$admin-table-padding-x: 16px;
+$admin-table-padding-y: 14px;
+$admin-table-radius: 12px;
+
+// ============================================
+// БЕЙДЖИ (BADGES)
+// ============================================
+
+$admin-badge-padding-x: 10px;
+$admin-badge-padding-y: 4px;
+$admin-badge-radius: 6px;
+$admin-badge-font-size: 12px;
+$admin-badge-font-weight: 600;

@@ -1,4 +1,3 @@
-<!-- views/pages/gallery/index.ejs -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,13 +7,10 @@
   <% if (typeof metaDescription !== 'undefined' && metaDescription) { %>
     <meta name="description" content="<%= metaDescription %>">
   <% } %>
-  <% if (typeof metaKeywords !== 'undefined' && metaKeywords) { %>
-    <meta name="keywords" content="<%= metaKeywords %>">
-  <% } %>
   
   <!-- Open Graph -->
   <meta property="og:title" content="<%= title %>">
-  <meta property="og:description" content="<%= metaDescription %>">
+  <meta property="og:description" content="<%= metaDescription || 'Портфолио работ AutoTeamVologda' %>">
   <meta property="og:type" content="website">
   <meta property="og:url" content="<%= typeof appUrl !== 'undefined' ? appUrl : 'http://localhost:3000' %>/gallery">
   
@@ -36,10 +32,10 @@
       </nav>
       
       <h1 class="gallery-page-hero__title" data-animate="fade-up">
-        Наши работы
+        Портфолио преображений
       </h1>
       <p class="gallery-page-hero__subtitle" data-animate="fade-up" data-animate-delay="100">
-        Каждый автомобиль — уникальный проект. Посмотрите, как мы возвращаем машинам первозданный вид.
+        Каждый автомобиль — уникальный проект. Мы не просто чиним, мы возвращаем характер.
       </p>
     </div>
   </section>
@@ -48,15 +44,17 @@
   <section class="gallery-page-content">
     <div class="container">
       
-      <!-- Фильтры по категориям -->
+      <!-- Фильтры по услугам -->
       <div class="gallery-filters" data-animate="fade-up" data-animate-delay="200">
         <a href="/gallery" class="gallery-filters__btn <%= !currentCategory ? 'is-active' : '' %>" data-category="">
           Все работы
         </a>
-        <% if (typeof categories !== 'undefined' && categories) { %>
+        <% if (typeof categories !== 'undefined' && categories && categories.length > 0) { %>
           <% categories.forEach(function(cat) { %>
-            <a href="/gallery?category=<%= cat.slug %>" class="gallery-filters__btn <%= currentCategory === cat.slug ? 'is-active' : '' %>" data-category="<%= cat.slug %>">
-              <%= cat.icon || '📁' %> <%= cat.name %>
+            <a href="/gallery?category=<%= cat.slug %>" 
+               class="gallery-filters__btn <%= currentCategory === cat.slug ? 'is-active' : '' %>" 
+               data-category="<%= cat.slug %>">
+              <%= cat.icon || '🚗' %> <%= cat.name %>
             </a>
           <% }); %>
         <% } %>
@@ -66,12 +64,24 @@
       <div class="gallery-masonry" id="galleryMasonry">
         <% if (typeof works !== 'undefined' && works && works.length > 0) { %>
           <% works.forEach(function(work, index) { %>
-            <a href="/gallery/<%= work.slug %>" class="gallery-masonry__item" data-slug="<%= work.slug %>" data-animate="fade-up" data-animate-delay="<%= (index % 6) * 50 %>">
+            <a href="/gallery/<%= work.slug %>" 
+               class="gallery-masonry__item" 
+               data-slug="<%= work.slug %>" 
+               data-animate="fade-up" 
+               data-animate-delay="<%= (index % 6) * 50 %>">
               <div class="gallery-masonry__image">
-                <% if (work.images && work.images.after && work.images.after.length > 0) { %>
-                  <img src="<%= work.images.after[0].file_path_thumb || work.images.after[0].file_path %>" alt="<%= work.title %>" loading="lazy">
-                <% } else if (work.images && work.images.before && work.images.before.length > 0) { %>
-                  <img src="<%= work.images.before[0].file_path_thumb || work.images.before[0].file_path %>" alt="<%= work.title %>" loading="lazy">
+                <% 
+                  // Приоритет: фото "После", если нет - фото "До"
+                  let previewImage = null;
+                  if (work.images && work.images.after && work.images.after.length > 0) {
+                    previewImage = work.images.after[0].file_path_thumb || work.images.after[0].file_path;
+                  } else if (work.images && work.images.before && work.images.before.length > 0) {
+                    previewImage = work.images.before[0].file_path_thumb || work.images.before[0].file_path;
+                  }
+                %>
+                
+                <% if (previewImage) { %>
+                  <img src="<%= previewImage %>" alt="<%= work.title %>" loading="lazy">
                 <% } else { %>
                   <div class="gallery-masonry__placeholder">
                     <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -79,6 +89,16 @@
                       <circle cx="8.5" cy="8.5" r="1.5"/>
                       <polyline points="21 15 16 10 5 21"/>
                     </svg>
+                  </div>
+                <% } %>
+                
+                <!-- Бейдж "До/После" если есть оба фото -->
+                <% if (work.images && work.images.before && work.images.before.length > 0 && work.images.after && work.images.after.length > 0) { %>
+                  <div class="gallery-masonry__badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                    </svg>
+                    До/После
                   </div>
                 <% } %>
                 
@@ -94,23 +114,25 @@
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <circle cx="11" cy="11" r="8"/>
                       <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                      <line x1="11" y1="8" x2="11" y2="14"/>
-                      <line x1="8" y1="11" x2="14" y2="11"/>
                     </svg>
                   </div>
                 </div>
               </div>
               
-              <!-- Метаданные (видны всегда на мобильных) -->
+              <!-- Метаданные -->
               <div class="gallery-masonry__meta">
                 <h3 class="gallery-masonry__meta-title"><%= work.title %></h3>
                 <div class="gallery-masonry__meta-info">
                   <% if (work.car_brand || work.car_model) { %>
-                    <span><%= work.car_brand %> <%= work.car_model %></span>
+                    <span><%= [work.car_brand, work.car_model].filter(Boolean).join(' ') %></span>
                   <% } %>
                   <% if (work.work_duration_days) { %>
                     <span>•</span>
                     <span><%= work.work_duration_days %> дн.</span>
+                  <% } %>
+                  <% if (work.category_name) { %>
+                    <span>•</span>
+                    <span><%= work.category_name %></span>
                   <% } %>
                 </div>
               </div>
@@ -123,8 +145,8 @@
               <circle cx="8.5" cy="8.5" r="1.5"/>
               <polyline points="21 15 16 10 5 21"/>
             </svg>
-            <h3>Работы не найдены</h3>
-            <p>В этой категории пока нет опубликованных работ. Попробуйте выбрать другую категорию или загляните позже.</p>
+            <h3>Работ пока нет</h3>
+            <p><%= currentCategory ? 'В этой категории пока нет опубликованных работ.' : 'Галерея пока пуста. Скоро здесь появятся наши лучшие работы!' %></p>
           </div>
         <% } %>
       </div>
@@ -132,7 +154,9 @@
       <!-- Кнопка "Показать еще" -->
       <% if (typeof pagination !== 'undefined' && pagination && pagination.hasNext) { %>
         <div class="gallery-load-more" id="galleryLoadMoreContainer">
-          <button class="btn btn--outline btn--lg" id="galleryLoadMoreBtn">
+          <button class="btn btn--outline btn--lg" id="galleryLoadMoreBtn" 
+                  data-current-page="<%= pagination.currentPage %>"
+                  data-category="<%= currentCategory || '' %>">
             <span class="gallery-load-more__text">Показать еще работы</span>
             <span class="gallery-load-more__loader" style="display: none;">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">

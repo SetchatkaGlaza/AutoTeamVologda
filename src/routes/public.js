@@ -14,8 +14,32 @@ router.get('/', publicController.home);
 router.get('/services', publicController.services);
 router.get('/services/:slug', publicController.serviceDetail);
 
-// Галерея
-// API: Получение данных работы галереи по slug (для Lightbox)
+// ============================================
+// API: ГАЛЕРЕЯ (для AJAX пагинации и Lightbox)
+// ============================================
+
+// API: Пагинация работ
+router.get('/api/gallery', async (req, res) => {
+  try {
+    const galleryService = require('../services/galleryService');
+    const page = parseInt(req.query.page) || 1;
+    const category = req.query.category || null;
+    const limit = parseInt(req.query.limit) || 9;
+    
+    const data = await galleryService.getPublishedWorks({ page, limit, category });
+    
+    res.json({
+      success: true,
+      works: data.works,
+      pagination: data.pagination
+    });
+  } catch (error) {
+    logger.error('Error fetching gallery API', { error: error.message });
+    res.status(500).json({ success: false, message: 'Ошибка сервера' });
+  }
+});
+
+// API: Получение работы по slug (для Lightbox)
 router.get('/api/gallery/:slug', async (req, res) => {
   try {
     const galleryService = require('../services/galleryService');
@@ -25,7 +49,7 @@ router.get('/api/gallery/:slug', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Работа не найдена' });
     }
     
-    res.json(work);
+    res.json({ success: true, work });
   } catch (error) {
     logger.error('Error fetching gallery work', { error: error.message, slug: req.params.slug });
     res.status(500).json({ success: false, message: 'Ошибка сервера' });

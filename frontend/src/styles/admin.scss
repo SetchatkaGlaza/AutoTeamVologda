@@ -2,14 +2,22 @@
 // ГЛАВНЫЙ ФАЙЛ СТИЛЕЙ АДМИН-ПАНЕЛИ
 // ============================================
 
+// 1. ПЕРЕМЕННЫЕ (ОБЯЗАТЕЛЬНО ПЕРВЫМИ!)
 @import 'admin/variables';
+
+// 2. БАЗОВЫЕ СТИЛИ
 @import 'admin/layout';
 @import 'admin/sidebar';
 @import 'admin/topbar';
+
+// 3. КОМПОНЕНТЫ
 @import 'admin/login';
 @import 'admin/dashboard';
 @import 'admin/services';
 @import 'admin/bookings';
+
+// 4. ГАЛЕРЕЯ
+@import 'admin/gallery';
 
 // ============================================
 // БАЗОВЫЕ СТИЛИ
@@ -33,6 +41,69 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+// ============================================
+// КНОПКИ (BUTTONS)
+// ============================================
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-family: $admin-font-ui;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: $admin-radius-md;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all $admin-transition-fast;
+  white-space: nowrap;
+  
+  &--primary {
+    background: $admin-primary;
+    color: #FFFFFF;
+    
+    &:hover {
+      background: $admin-primary-dark;
+      transform: translateY(-1px);
+      box-shadow: $admin-shadow-md;
+    }
+  }
+  
+  &--secondary {
+    background: $admin-white;
+    color: $admin-text;
+    border-color: $admin-border;
+    
+    &:hover {
+      background: $admin-bg;
+      border-color: $admin-primary;
+      color: $admin-primary;
+    }
+  }
+  
+  &--danger {
+    background: $admin-danger;
+    color: #FFFFFF;
+    
+    &:hover {
+      background: $admin-danger-dark;
+    }
+  }
+  
+  &--sm {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  
+  &--lg {
+    padding: 14px 28px;
+    font-size: 16px;
+  }
 }
 
 // ============================================
