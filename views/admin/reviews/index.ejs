@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'Отзывы' %> | ATV Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/dist/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include('../partials/sidebar.ejs') %>
+    <%- include('../partials/topbar.ejs') %>
+    
+    <main class="admin-content">
+      
+      <!-- ═══════════════════════════════════════════════════ -->
+      <!-- HEADER -->
+      <!-- ═══════════════════════════════════════════════════ -->
+      <div class="admin-content__header">
+        <h1 class="admin-content__title">Отзывы клиентов</h1>
+        <p class="admin-content__subtitle">Модерация социального доказательства и обратная связь с клиентами</p>
+      </div>
+
+      <!-- Alerts -->
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="admin-alert admin-alert--success">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <% if (success === 'deleted') { %>Отзыв удален.<% } else { %>Операция выполнена.<% } %>
+        </div>
+      <% } %>
+      
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="admin-alert admin-alert--error">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <% if (error === 'server_error') { %>Ошибка сервера.<% } else { %>Произошла ошибка.<% } %>
+        </div>
+      <% } %>
+
+      <!-- ═══════════════════════════════════════════════════ -->
+      <!-- STATS GRID -->
+      <!-- ═══════════════════════════════════════════════════ -->
+      <div class="admin-stats-grid">
+        <div class="admin-stats-card">
+          <div class="admin-stats-card__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <div class="admin-stats-card__info">
+            <div class="admin-stats-card__label">Всего отзывов</div>
+            <div class="admin-stats-card__value"><%= stats.total %></div>
+          </div>
+        </div>
+        
+        <div class="admin-stats-card admin-stats-card--success">
+          <div class="admin-stats-card__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <div class="admin-stats-card__info">
+            <div class="admin-stats-card__label">На сайте</div>
+            <div class="admin-stats-card__value"><%= stats.published %></div>
+          </div>
+        </div>
+        
+        <div class="admin-stats-card admin-stats-card--warning">
+          <div class="admin-stats-card__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="admin-stats-card__info">
+            <div class="admin-stats-card__label">Ожидают проверки</div>
+            <div class="admin-stats-card__value"><%= stats.pending %></div>
+          </div>
+        </div>
+        
+        <div class="admin-stats-card admin-stats-card--accent">
+          <div class="admin-stats-card__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+          </div>
+          <div class="admin-stats-card__info">
+            <div class="admin-stats-card__label">Средний рейтинг</div>
+            <div class="admin-stats-card__value"><%= stats.avgRating %></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════ -->
+      <!-- FILTER TABS -->
+      <!-- ═══════════════════════════════════════════════════ -->
+      <div class="admin-tabs">
+        <a href="/admin/reviews?filter=all" 
+           class="admin-tabs__item <%= currentFilter === 'all' ? 'is-active' : '' %>">
+          Все отзывы
+          <span class="admin-tabs__count"><%= stats.total %></span>
+        </a>
+        <a href="/admin/reviews?filter=published" 
+           class="admin-tabs__item <%= currentFilter === 'published' ? 'is-active' : '' %>">
+          Опубликованные
+          <span class="admin-tabs__count"><%= stats.published %></span>
+        </a>
+        <a href="/admin/reviews?filter=pending" 
+           class="admin-tabs__item <%= currentFilter === 'pending' ? 'is-active' : '' %>">
+          На модерации
+          <span class="admin-tabs__count"><%= stats.pending %></span>
+        </a>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════ -->
+      <!-- REVIEWS LIST -->
+      <!-- ═══════════════════════════════════════════════════ -->
+      <% if (reviews && reviews.length > 0) { %>
+        <div class="admin-reviews-list">
+          <% reviews.forEach(function(review) { %>
+            <article class="review-card" data-review-id="<%= review.id %>">
+              
+              <!-- Status Badge -->
+              <div class="review-card__status-bar">
+                <% if (review.is_published) { %>
+                  <div class="review-status review-status--published">
+                    <span class="review-status__dot"></span>
+                    Опубликовано на сайте
+                  </div>
+                <% } else if (review.moderation_status === 'rejected') { %>
+                  <div class="review-status review-status--rejected">
+                    <span class="review-status__dot"></span>
+                    Отклонено
+                  </div>
+                <% } else { %>
+                  <div class="review-status review-status--pending">
+                    <span class="review-status__dot"></span>
+                    Ожидает модерации
+                  </div>
+                <% } %>
+                
+                <div class="review-card__rating">
+                  <% for (let i = 1; i <= 5; i++) { %>
+                    <svg class="review-star <%= i <= review.rating ? 'review-star--filled' : '' %>" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                  <% } %>
+                </div>
+              </div>
+              
+              <!-- Author Info -->
+              <div class="review-card__header">
+                <div class="review-card__author">
+                  <div class="review-avatar">
+                    <%= review.customer_name.charAt(0).toUpperCase() %>
+                  </div>
+                  <div class="review-card__author-info">
+                    <h3 class="review-card__author-name"><%= review.customer_name %></h3>
+                    <div class="review-card__meta">
+                      <time class="review-card__date">
+                        <%= new Date(review.created_at).toLocaleDateString('ru-RU', { 
+                          day: 'numeric', month: 'long', year: 'numeric' 
+                        }) %>
+                      </time>
+                      <% if (review.service_title || review.service_type) { %>
+                        <span class="review-card__divider">•</span>
+                        <span class="review-card__service"><%= review.service_title || review.service_type %></span>
+                      <% } %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Review Text -->
+              <div class="review-card__body">
+                <p class="review-card__text"><%= review.text %></p>
+              </div>
+              
+              <!-- Existing Reply or Rejection Reason -->
+              <% if (review.admin_response) { %>
+                <% if (review.admin_response.startsWith('[ОТКЛОНЕНО]')) { %>
+                  <div class="review-card__rejection">
+                    <div class="review-card__rejection-header">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="15" y1="9" x2="9" y2="15"/>
+                        <line x1="9" y1="9" x2="15" y2="15"/>
+                      </svg>
+                      <span>Причина отклонения</span>
+                    </div>
+                    <p class="review-card__rejection-text"><%= review.admin_response.replace('[ОТКЛОНЕНО] ', '') %></p>
+                  </div>
+                <% } else { %>
+                  <div class="review-card__reply review-card__reply--existing">
+                    <div class="review-card__reply-header">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 17 4 12 9 7"/>
+                        <path d="M20 18v-2a4 4 0 0 0-4-4H4"/>
+                      </svg>
+                      <span>Ответ мастерской</span>
+                      <button type="button" 
+                              class="review-card__edit-btn"
+                              data-edit-reply="<%= review.id %>">
+                        Изменить
+                      </button>
+                    </div>
+                    <p class="review-card__reply-text"><%= review.admin_response %></p>
+                  </div>
+                <% } %>
+              <% } %>
+              
+              <!-- Reply Form (hidden by default) -->
+              <div class="review-card__reply-form" 
+                   data-reply-form="<%= review.id %>" 
+                   style="display: <%= review.admin_response && !review.admin_response.startsWith('[ОТКЛОНЕНО]') ? 'none' : 'block' %>;">
+                <div class="review-reply-form">
+                  <label class="review-reply-form__label">
+                    <%= review.admin_response && !review.admin_response.startsWith('[ОТКЛОНЕНО]') ? 'Редактировать ответ' : 'Ответить от имени мастерской' %>
+                  </label>
+                  <textarea class="review-reply-form__input" 
+                            data-reply-input="<%= review.id %>"
+                            rows="3" 
+                            placeholder="Напишите ответ клиенту..."><%= (review.admin_response && !review.admin_response.startsWith('[ОТКЛОНЕНО]')) ? review.admin_response : '' %></textarea>
+                  <div class="review-reply-form__actions">
+                    <button type="button" 
+                            class="btn btn--primary btn--sm"
+                            data-save-reply="<%= review.id %>">
+                      Сохранить ответ
+                    </button>
+                    <% if (review.admin_response && !review.admin_response.startsWith('[ОТКЛОНЕНО]')) { %>
+                      <button type="button" 
+                              class="btn btn--ghost btn--sm"
+                              data-cancel-reply="<%= review.id %>">
+                        Отмена
+                      </button>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Actions -->
+              <div class="review-card__actions">
+                
+                <!-- MODERATION BUTTONS (для отзывов на модерации) -->
+                <% if (!review.is_published && review.moderation_status !== 'rejected') { %>
+                  <button type="button" 
+                          class="btn btn--success btn--sm"
+                          data-approve-review="<%= review.id %>"
+                          title="Одобрить и опубликовать на сайте">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Одобрить
+                  </button>
+                  
+                  <button type="button" 
+                          class="btn btn--warning btn--sm"
+                          data-open-reject-modal="<%= review.id %>"
+                          title="Отклонить с указанием причины">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"/>
+                      <line x1="15" y1="9" x2="9" y2="15"/>
+                      <line x1="9" y1="9" x2="15" y2="15"/>
+                    </svg>
+                    Отклонить
+                  </button>
+                <% } %>
+                
+                <!-- PUBLISHED REVIEW BUTTONS (для опубликованных отзывов) -->
+                <% if (review.is_published) { %>
+                  <button type="button" 
+                          class="btn btn--secondary btn--sm"
+                          data-hide-review="<%= review.id %>"
+                          title="Скрыть с сайта (можно опубликовать позже)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                    Скрыть с сайта
+                  </button>
+                <% } %>
+                
+                <!-- REJECTED REVIEW BUTTONS (для отклоненных отзывов) -->
+                <% if (review.moderation_status === 'rejected') { %>
+                  <button type="button" 
+                          class="btn btn--success btn--sm"
+                          data-approve-review="<%= review.id %>"
+                          title="Пересмотреть решение и опубликовать">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Одобрить
+                  </button>
+                <% } %>
+                
+                <!-- REPLY BUTTON (если нет ответа) -->
+                <% if (!review.admin_response || review.admin_response.startsWith('[ОТКЛОНЕНО]')) { %>
+                  <button type="button" 
+                          class="btn btn--secondary btn--sm"
+                          data-add-reply="<%= review.id %>">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                    </svg>
+                    Ответить
+                  </button>
+                <% } %>
+                
+                <!-- DELETE BUTTON -->
+                <form method="POST" 
+                      action="/admin/reviews/<%= review.id %>/delete" 
+                      class="review-card__delete-form"
+                      data-item-title="отзыв от <%= review.customer_name %>">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken || '' %>">
+                  <button type="submit" class="btn btn--danger-ghost btn--sm" title="Удалить отзыв">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </form>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+        
+        <!-- Pagination -->
+        <% if (pagination.totalPages > 1) { %>
+          <div class="admin-pagination">
+            <% if (pagination.currentPage > 1) { %>
+              <a href="?page=<%= pagination.currentPage - 1 %>&filter=<%= currentFilter %>" class="admin-pagination__link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+              </a>
+            <% } %>
+            
+            <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+              <a href="?page=<%= i %>&filter=<%= currentFilter %>" 
+                 class="admin-pagination__link <%= i === pagination.currentPage ? 'is-active' : '' %>">
+                <%= i %>
+              </a>
+            <% } %>
+            
+            <% if (pagination.currentPage < pagination.totalPages) { %>
+              <a href="?page=<%= pagination.currentPage + 1 %>&filter=<%= currentFilter %>" class="admin-pagination__link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            <% } %>
+          </div>
+        <% } %>
+        
+      <% } else { %>
+        <!-- Empty State -->
+        <div class="admin-empty-state">
+          <div class="admin-empty-state__icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <h3 class="admin-empty-state__title">Отзывов пока нет</h3>
+          <p class="admin-empty-state__text">
+            <% if (currentFilter === 'pending') { %>
+              Все отзывы уже проверены и опубликованы.
+            <% } else if (currentFilter === 'published') { %>
+              Пока нет опубликованных отзывов.
+            <% } else { %>
+              Когда клиенты начнут оставлять отзывы, они появятся здесь.
+            <% } %>
+          </p>
+        </div>
+      <% } %>
+    </main>
+  </div>
+  
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- MODAL: REJECTION REASON -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="modal" id="rejectModal" style="display: none;">
+    <div class="modal__overlay" data-close-modal></div>
+    <div class="modal__content">
+      <div class="modal__header">
+        <h3 class="modal__title">Отклонить отзыв</h3>
+        <button type="button" class="modal__close" data-close-modal>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <p class="modal__description">
+          Укажите причину отклонения отзыва. Эта информация будет сохранена в системе.
+        </p>
+        <label class="modal__label">Причина отклонения <span class="required">*</span></label>
+        <textarea class="modal__textarea" 
+                  id="rejectionReason" 
+                  rows="4" 
+                  placeholder="Например: Отзыв содержит нецензурную лексику / Не соответствует действительности / Дублирует другой отзыв"></textarea>
+        <div class="modal__hint">Минимум 5 символов</div>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--secondary" data-close-modal>Отмена</button>
+        <button type="button" class="btn btn--danger" id="confirmRejectBtn">
+          Отклонить отзыв
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toast -->
+  <div class="admin-toast" id="adminToast" style="display: none;"></div>
+  
+  <script type="module" src="/dist/admin.js"></script>
+</body>
+</html>

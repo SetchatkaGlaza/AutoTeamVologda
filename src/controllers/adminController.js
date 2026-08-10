@@ -730,228 +730,284 @@ exports.galleryDelete = async (req, res) => {
 };
 
 // ============================================
-// УПРАВЛЕНИЕ ОТЗЫВАМИ
+// УПРАВЛЕНИЕ ОТЗЫВАМИ (С УЧЕТОМ РЕАЛЬНОЙ СХЕМЫ БД)
 // ============================================
 
 /**
- * Список отзывов
+ * Список отзывов с фильтрацией, статистикой и пагинацией
  */
-exports.reviewsList = async (req, res) => {
+exports.getReviews = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = 20;
     const offset = (page - 1) * limit;
-    const filter = req.query.filter || 'all'; // all, published, pending
+    const filter = req.query.filter || 'all';
     
     let query = db('reviews')
-      .select('reviews.*', 'services.title as service_title')
+      .select(
+        'reviews.*',
+        'services.title as service_title'
+      )
       .leftJoin('services', 'reviews.service_id', 'services.id');
     
+    // Фильтрация по статусу публикации
     if (filter === 'published') {
-      query = query.where({ is_published: true });
+      query = query.where('reviews.is_published', true);
     } else if (filter === 'pending') {
-      query = query.where({ is_published: false });
+      query = query.where('reviews.is_published', false);
     }
     
-    const [reviews, countResult] = await Promise.all([
-      query.orderBy('reviews.created_at', 'desc').limit(limit).offset(offset),
-      query.clone().clearSelect().clearOrder().count('reviews.id as count').first(),
-    ]);
+    const reviews = await query.orderBy('reviews.created_at', 'desc').limit(limit).offset(offset);
+    const countResult = await query.clone().clearSelect().clearOrder().count('reviews.id as count').first();
     
     const totalPages = Math.ceil(parseInt(countResult.count) / limit);
     
     // Статистика
-    const [publishedCount, pendingCount] = await Promise.all([
+    const [publishedCount, pendingCount, avgRatingResult] = await Promise.all([
       db('reviews').where({ is_published: true }).count('id as count').first(),
       db('reviews').where({ is_published: false }).count('id as count').first(),
+      db('reviews').where({ is_published: true }).avg('rating as avg').first()
     ]);
     
-    res.render('pages/admin/reviews/list', {
-      title: 'Отзывы | AutoTeamVologda',
-      layout: 'layouts/admin',
-      reviews,
+    res.render('admin/reviews/index', {
+      title: 'Отзывы клиентов',
+      breadcrumb: 'Отзывы',
+      currentPath: '/admin/reviews',
+      userName: req.session.user?.username || 'Администратор',
+      userRole: req.session.user?.role || 'admin',
+      reviews: reviews || [],
+      currentFilter: filter,
       pagination: {
         currentPage: page,
         totalPages,
-        totalItems: parseInt(countResult.count),
-      },
-      filters: {
-        filter,
+        totalItems: parseInt(countResult.count)
       },
       stats: {
+        total: parseInt(countResult.count),
         published: parseInt(publishedCount.count),
         pending: parseInt(pendingCount.count),
+        avgRating: avgRatingResult.avg ? parseFloat(avgRatingResult.avg).toFixed(1) : '0.0'
       },
+      success: req.query.success || null,
+      error: req.query.error || null,
+      csrfToken: res.locals.csrfToken || ''
     });
     
   } catch (error) {
-    logger.error('Reviews list error', { error: error.message });
-    res.render('pages/admin/reviews/list', {
-      title: 'Отзывы | AutoTeamVologda',
-      layout: 'layouts/admin',
+    console.error('Error loading reviews:', error);
+    res.render('admin/reviews/index', {
+      title: 'Отзывы клиентов',
       reviews: [],
-      error: 'Ошибка загрузки отзывов',
+      currentFilter: 'all',
+      pagination: { currentPage: 1, totalPages: 1, totalItems: 0 },
+      stats: { total: 0, published: 0, pending: 0, avgRating: '0.0' },
+      success: null,
+      error: 'server_error',
+      csrfToken: res.locals.csrfToken || ''
     });
   }
 };
 
 /**
- * Одобрение отзыва (публикация)
+ * AJAX: Переключение публикации отзыва
  */
-exports.reviewApprove = async (req, res) => {
-  const { id } = req.params;
-  
+exports.toggleReviewPublished = async (req, res) => {
   try {
-    const review = await db('reviews').where({ id }).first();
+    const reviewId = req.params.id;
+    
+    if (!reviewId) {
+      return res.status(400).json({ success: false, message: 'ID отзыва не указан' });
+    }
+    
+    const review = await db('reviews').where({ id: reviewId }).first();
     
     if (!review) {
-      return res.status(404).json({
+      return res.status(404).json({ success: false, message: 'Отзыв не найден' });
+    }
+    
+    const newStatus = !review.is_published;
+    
+    // Обновляем и is_published, и moderation_status
+    await db('reviews').where({ id: reviewId }).update({
+      is_published: newStatus,
+      moderation_status: newStatus ? 'approved' : 'pending',
+      moderated_at: new Date(),
+      updated_at: new Date()
+    });
+    
+    // Логируем
+    await db('admin_logs').insert({
+      user_id: req.session.userId,
+      action: newStatus ? 'review_published' : 'review_hidden',
+      target_type: 'review',
+      target_id: parseInt(reviewId),
+      ip_address: req.ip
+    }).catch(err => console.warn('Failed to log review toggle', err.message));
+    
+    res.json({
+      success: true,
+      message: newStatus ? 'Отзыв опубликован' : 'Отзыв скрыт',
+      data: { is_published: newStatus }
+    });
+    
+  } catch (error) {
+    console.error('Error toggling review:', error);
+    res.status(500).json({ success: false, message: 'Ошибка сервера' });
+  }
+};
+
+/**
+ * AJAX: Сохранение ответа от имени мастерской
+ */
+exports.saveReviewReply = async (req, res) => {
+  try {
+    const reviewId = req.params.id;
+    const { admin_reply } = req.body;
+    
+    if (!reviewId) {
+      return res.status(400).json({ success: false, message: 'ID отзыва не указан' });
+    }
+    
+    if (!admin_reply || admin_reply.trim().length < 3) {
+      return res.status(400).json({
         success: false,
-        message: 'Отзыв не найден',
+        message: 'Ответ должен содержать минимум 3 символа'
       });
     }
     
-    await db('reviews').where({ id }).update({
-      is_published: true,
-      updated_at: new Date(),
-    });
+    if (admin_reply.trim().length > 1000) {
+      return res.status(400).json({
+        success: false,
+        message: 'Ответ слишком длинный (максимум 1000 символов)'
+      });
+    }
     
-    await db('admin_logs').insert({
-      user_id: req.session.userId,
-      action: 'review_approved',
-      target_type: 'review',
-      target_id: parseInt(id),
-      ip_address: req.ip,
-    });
+    const review = await db('reviews').where({ id: reviewId }).first();
     
-    logger.info('Review approved', {
-      userId: req.session.userId,
-      reviewId: id,
-    });
+    if (!review) {
+      return res.status(404).json({ success: false, message: 'Отзыв не найден' });
+    }
     
-    res.json({
-      success: true,
-      message: 'Отзыв опубликован',
-    });
-    
-  } catch (error) {
-    logger.error('Review approve error', { error: error.message });
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка при публикации',
-    });
-  }
-};
-
-/**
- * Отклонение отзыва
- */
-exports.reviewReject = async (req, res) => {
-  const { id } = req.params;
-  
-  try {
-    await db('reviews').where({ id }).update({
-      is_published: false,
-      updated_at: new Date(),
-    });
-    
-    await db('admin_logs').insert({
-      user_id: req.session.userId,
-      action: 'review_rejected',
-      target_type: 'review',
-      target_id: parseInt(id),
-      ip_address: req.ip,
-    });
-    
-    res.json({
-      success: true,
-      message: 'Отзыв скрыт',
-    });
-    
-  } catch (error) {
-    logger.error('Review reject error', { error: error.message });
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка',
-    });
-  }
-};
-
-/**
- * Ответ на отзыв
- */
-exports.reviewReply = async (req, res) => {
-  const { id } = req.params;
-  const { admin_reply } = req.body;
-  
-  if (!admin_reply || admin_reply.trim().length < 3) {
-    return res.status(400).json({
-      success: false,
-      message: 'Ответ должен содержать минимум 3 символа',
-    });
-  }
-  
-  try {
-    await db('reviews').where({ id }).update({
-      admin_reply: admin_reply.trim(),
-      updated_at: new Date(),
+    // ВАЖНО: В БД поле называется admin_response, а не admin_reply!
+    await db('reviews').where({ id: reviewId }).update({
+      admin_response: admin_reply.trim(), // ← ПРАВИЛЬНОЕ ИМЯ ПОЛЯ
+      updated_at: new Date()
     });
     
     await db('admin_logs').insert({
       user_id: req.session.userId,
       action: 'review_replied',
       target_type: 'review',
-      target_id: parseInt(id),
-      ip_address: req.ip,
-    });
-    
-    logger.info('Review replied', {
-      userId: req.session.userId,
-      reviewId: id,
-    });
+      target_id: parseInt(reviewId),
+      ip_address: req.ip
+    }).catch(err => console.warn('Failed to log review reply', err.message));
     
     res.json({
       success: true,
       message: 'Ответ сохранен',
+      data: { admin_response: admin_reply.trim() }
     });
     
   } catch (error) {
-    logger.error('Review reply error', { error: error.message });
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка при сохранении ответа',
+    console.error('Error saving reply:', error);
+    res.status(500).json({ success: false, message: 'Ошибка сервера' });
+  }
+};
+
+/**
+ * AJAX: Отклонение отзыва с обязательной причиной
+ */
+exports.rejectReview = async (req, res) => {
+  try {
+    const reviewId = req.params.id;
+    const { rejection_reason } = req.body;
+    
+    if (!reviewId) {
+      return res.status(400).json({ success: false, message: 'ID отзыва не указан' });
+    }
+    
+    // Валидация причины отклонения
+    if (!rejection_reason || rejection_reason.trim().length < 5) {
+      return res.status(400).json({
+        success: false,
+        message: 'Укажите причину отклонения (минимум 5 символов)'
+      });
+    }
+    
+    if (rejection_reason.trim().length > 500) {
+      return res.status(400).json({
+        success: false,
+        message: 'Причина слишком длинная (максимум 500 символов)'
+      });
+    }
+    
+    const review = await db('reviews').where({ id: reviewId }).first();
+    
+    if (!review) {
+      return res.status(404).json({ success: false, message: 'Отзыв не найден' });
+    }
+    
+    // Сохраняем причину отклонения и скрываем отзыв
+    // Используем admin_response для хранения причины отклонения (чтобы не добавлять новую колонку)
+    await db('reviews').where({ id: reviewId }).update({
+      is_published: false,
+      moderation_status: 'rejected',
+      admin_response: `[ОТКЛОНЕНО] ${rejection_reason.trim()}`,
+      moderated_at: new Date(),
+      updated_at: new Date()
     });
+    
+    await db('admin_logs').insert({
+      user_id: req.session.userId,
+      action: 'review_rejected',
+      target_type: 'review',
+      target_id: parseInt(reviewId),
+      ip_address: req.ip
+    }).catch(err => console.warn('Failed to log review rejection', err.message));
+    
+    res.json({
+      success: true,
+      message: 'Отзыв отклонен'
+    });
+    
+  } catch (error) {
+    console.error('Error rejecting review:', error);
+    res.status(500).json({ success: false, message: 'Ошибка сервера' });
   }
 };
 
 /**
  * Удаление отзыва
  */
-exports.reviewDelete = async (req, res) => {
-  const { id } = req.params;
-  
+exports.deleteReview = async (req, res) => {
   try {
-    await db('reviews').where({ id }).del();
+    const reviewId = req.params.id;
+    
+    if (!reviewId) {
+      return res.status(400).send('ID отзыва не указан');
+    }
+    
+    const review = await db('reviews').where({ id: reviewId }).first();
+    
+    if (!review) {
+      return res.redirect('/admin/reviews?error=not_found');
+    }
+    
+    await db('reviews').where({ id: reviewId }).del();
     
     await db('admin_logs').insert({
       user_id: req.session.userId,
       action: 'review_deleted',
       target_type: 'review',
-      target_id: parseInt(id),
-      ip_address: req.ip,
-    });
+      target_id: parseInt(reviewId),
+      ip_address: req.ip
+    }).catch(err => console.warn('Failed to log review deletion', err.message));
     
-    res.json({
-      success: true,
-      message: 'Отзыв удален',
-    });
+    res.redirect('/admin/reviews?success=deleted');
     
   } catch (error) {
-    logger.error('Review delete error', { error: error.message });
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка при удалении',
-    });
+    console.error('Error deleting review:', error);
+    res.redirect('/admin/reviews?error=deletion_failed');
   }
 };
 

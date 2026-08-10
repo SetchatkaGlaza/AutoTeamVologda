@@ -73,4 +73,13 @@ router.get('/gallery/:id/edit', adminController.getGalleryForm);
 router.post('/gallery/:id', upload, csrfAfterMulter, processImages, adminController.updateGalleryItem);
 router.post('/gallery/:id/delete', adminController.deleteGalleryItem);
 
+// ============================================
+// МАРШРУТЫ ОТЗЫВОВ
+// ============================================
+router.get('/reviews', adminController.getReviews);
+router.post('/reviews/:id/toggle', adminController.toggleReviewPublished);
+router.post('/reviews/:id/reply', adminController.saveReviewReply);
+router.post('/reviews/:id/reject', adminController.rejectReview); // ← НОВЫЙ!
+router.post('/reviews/:id/delete', adminController.deleteReview);
+
 module.exports = router;
