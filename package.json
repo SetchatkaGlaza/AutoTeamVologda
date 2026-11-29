@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "concurrently -k -n server,vite \"node --watch-path=src --watch-path=views src/server.js\" \"vite build --watch\"",
+    "dev": "vite build && concurrently -k -n server,vite \"node --watch-path=src --watch-path=views src/server.js\" \"vite build --watch\"",
     "build": "vite build",
     "start": "node src/server.js",
     "images": "node tools/optimize-images.js"
