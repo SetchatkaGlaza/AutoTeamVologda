@@ -6,19 +6,12 @@
 <div class="card">
   <h2>Фото</h2>
   <p class="hint">Главное фото — готовая машина целиком, горизонтально, при дневном свете. Оно будет обложкой.</p>
-  <div style="max-width:520px">
+  <div class="upload-wrap">
     <%- include('_upload', { field: 'image', label: 'Главное фото (обязательно)', current: it.image, hint: '', required: true }) %>
   </div>
   <h2 style="margin-top:28px">Дополнительные фото</h2>
   <p class="hint">До 8 штук: детали, процесс, вид с другой стороны. Посетитель листает их в галерее.</p>
-  <% if ((it.gallery || []).length) { %>
-  <div class="gallery-edit">
-    <% it.gallery.forEach(src => { %>
-    <label class="gallery-edit__item"><img src="<%= src %>" alt="" data-hide-broken><span class="check"><input type="checkbox" name="gallery_remove" value="<%= src %>">Удалить</span></label>
-    <% }) %>
-  </div>
-  <% } %>
-  <label class="field" style="max-width:520px;margin-top:12px"><span>Добавить фото</span><input type="file" name="gallery" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><small>Можно выбрать несколько сразу</small></label>
+  <%- include('_gallery', { items: it.gallery || [], max: 8 }) %>
 </div>
 <div class="card">
   <div class="grid">

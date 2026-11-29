@@ -1,0 +1,15 @@
+# В образ попадает только нужное для сборки
+.git
+.github
+node_modules
+public/dist
+assets-src
+Unselected files
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+# Рабочие данные — только на сервере (в постоянном хранилище /data)
+data/*
+!data/default-content.json

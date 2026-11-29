@@ -1,0 +1,18 @@
+# Конфигурация Amvera Cloud (https://amvera.ru)
+# Сборка — по Dockerfile из корня репозитория.
+meta:
+  environment: docker
+  toolchain:
+    name: docker
+    version: latest
+
+build:
+  dockerfile: Dockerfile
+  skip: false
+
+run:
+  # Постоянное хранилище: здесь живут контент из админки, фото, резервные копии и пароль.
+  # Переживает перезапуски и обновления сайта.
+  persistenceMount: /data
+  # Порт, который слушает сайт (PORT=80 в Dockerfile; это и порт Amvera по умолчанию)
+  containerPort: 80

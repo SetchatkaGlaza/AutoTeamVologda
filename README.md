@@ -76,11 +76,16 @@ npm start                # http://localhost:3000
 
 Для разработки: `npm run dev` (сервер перезапускается при изменениях, фронтенд пересобирается).
 
-### На сервере
+### Публикация на Amvera Cloud
+
+Пошаговая инструкция: **[DEPLOY.md](DEPLOY.md)**. Всё нужное (`amvera.yml`, `Dockerfile`) уже в проекте.
+
+### На своём сервере
 
 - Запуск через pm2 или systemd: `NODE_ENV=production node src/server.js`.
 - Перед сайтом нужен nginx с HTTPS (Let's Encrypt) и `proxy_set_header X-Forwarded-Proto $scheme;`. Cookie входа настраиваются автоматически.
-- **Бэкап:** вся «живая» информация лежит в папке `data/` (`content.json`, `uploads/`, `backups/`). Для переноса или резервной копии достаточно скопировать её.
+- **Бэкап:** вся «живая» информация лежит в папке `data/` (или в `DATA_DIR`): `content.json`, `uploads/`, `backups/`, пароль. Для переноса или резервной копии достаточно скопировать её.
+- Есть `Dockerfile`: подойдёт любой Docker-хостинг, нужен постоянный диск в `/data` и порт 80.
 
 ## Структура
 

@@ -1,8 +1,24 @@
 <%# locals: field, label, current, hint, required %>
-<div class="upload<%= current ? ' has-image' : '' %>">
-  <span style="font-size:13px;font-weight:700;color:var(--text-2)"><%= label %></span>
-  <div class="upload__box"><img id="pv-<%= field %>" src="<%= current || '' %>" alt=""><span>Фото не выбрано</span></div>
-  <input type="file" name="<%= field %>" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-preview="pv-<%= field %>"<%= required && !current ? ' required' : '' %>>
+<div class="upload<%= current ? ' has-image' : '' %>" data-upload>
+  <span class="upload__label"><%= label %></span>
+  <%# Поле выбора файла растянуто на всю зону (прозрачное): клик в любом месте открывает выбор фото,
+      фото можно просто перетащить на зону, а проверка «обязательно» браузера работает как обычно. %>
+  <div class="upload__box">
+    <img src="<%= current || '' %>" alt="" data-upload-img>
+    <span class="upload__empty" aria-hidden="true">
+      <span class="upload__ico"><svg><use href="#i-camera"/></svg></span>
+      <b>Выберите фото</b>
+      <small>или перетащите его сюда · JPG, PNG, HEIC с телефона</small>
+    </span>
+    <span class="upload__bar" aria-hidden="true">
+      <span class="upload__chip"><svg><use href="#i-camera"/></svg><span data-upload-action>Заменить фото</span></span>
+      <span class="upload__name" data-upload-name></span>
+    </span>
+    <span class="upload__gone" aria-hidden="true">Фото будет удалено после сохранения</span>
+    <input type="file" class="upload__input" name="<%= field %>" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" aria-label="<%= label %>" data-upload-input<%= required && !current ? ' required' : '' %>>
+  </div>
+  <% if (current && !required) { %>
+  <label class="upload__remove"><input type="checkbox" name="<%= field %>_remove" data-upload-remove><span><svg><use href="#i-close"/></svg>Удалить фото</span></label>
+  <% } %>
   <% if (hint) { %><small class="muted"><%= hint %></small><% } %>
-  <% if (current && !required) { %><label class="check"><input type="checkbox" name="<%= field %>_remove">Удалить фото</label><% } %>
 </div>

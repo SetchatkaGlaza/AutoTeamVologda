@@ -20,7 +20,7 @@
 <div class="card">
   <h2>Фото</h2>
   <p class="hint">Горизонтальное, лучше 1600 px и шире. Сайт сам сожмёт и подготовит версии для телефонов.</p>
-  <div style="max-width:480px"><%- include('_upload', { field: 'image', label: 'Обложка услуги', current: it.image, hint: '', required: false }) %></div>
+  <div class="upload-wrap"><%- include('_upload', { field: 'image', label: 'Обложка услуги', current: it.image, hint: '', required: false }) %></div>
 </div>
 
 <div class="card" data-rows="tpl-price">
