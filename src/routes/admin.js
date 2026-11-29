@@ -1,5 +1,7 @@
 // Админ-панель: управление ТОЛЬКО контентом сайта (услуги, цены, работы, отзывы, контакты).
 // Данных клиентов здесь нет и не будет — поэтому нет и обязанностей оператора ПДн.
+const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
 const rateLimit = require('express-rate-limit');
@@ -36,11 +38,34 @@ const slugify = (s) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60);
 
+// ---------- пароль ----------
+// Первый пароль задаётся в .env (ADMIN_PASSWORD). Владелец может сменить его в админке —
+// тогда хэш нового пароля хранится в data/auth.json и имеет приоритет над .env.
+const AUTH_FILE = path.join(store.DATA_DIR, 'auth.json');
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
+function readAuth() {
+  try {
+    const a = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8'));
+    return a && a.hash && a.salt ? a : null;
+  } catch {
+    return null;
+  }
+}
+const hasPassword = () => Boolean(readAuth() || process.env.ADMIN_PASSWORD);
 function checkPassword(input) {
+  const auth = readAuth();
+  if (auth) {
+    const got = crypto.scryptSync(String(input), Buffer.from(auth.salt, 'hex'), 32);
+    return crypto.timingSafeEqual(got, Buffer.from(auth.hash, 'hex'));
+  }
   const real = process.env.ADMIN_PASSWORD;
   if (!real) return false;
   return crypto.timingSafeEqual(sha(input), sha(real));
+}
+function setPassword(pw) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(String(pw), salt, 32);
+  fs.writeFileSync(AUTH_FILE, JSON.stringify({ salt: salt.toString('hex'), hash: hash.toString('hex'), changed: new Date().toISOString() }), { mode: 0o600 });
 }
 
 // ---------- общие middleware ----------
@@ -92,11 +117,11 @@ const loginLimiter = rateLimit({
 // ---------- вход ----------
 router.get('/login', (req, res) => {
   if (req.session.admin) return res.redirect('/admin');
-  res.render('admin/login', { error: null, disabled: !process.env.ADMIN_PASSWORD });
+  res.render('admin/login', { error: null, disabled: !hasPassword() });
 });
 
 router.post('/login', loginLimiter, verifyCsrf, (req, res) => {
-  if (!process.env.ADMIN_PASSWORD) return res.render('admin/login', { error: null, disabled: true });
+  if (!hasPassword()) return res.render('admin/login', { error: null, disabled: true });
   if (!checkPassword(req.body.password || '')) {
     return res.status(401).render('admin/login', { error: 'Неверный пароль', disabled: false });
   }
@@ -128,6 +153,20 @@ router.get('/', (req, res) => {
       faq: c.faq.length,
     },
   });
+});
+
+// ---------- инструкция и смена пароля ----------
+router.get('/help', (req, res) => res.render('admin/help', { section: 'help', host: req.get('x-forwarded-host') || req.get('host') }));
+router.get('/password', (req, res) => res.render('admin/password', { section: 'password', error: null }));
+router.post('/password', verifyCsrf, (req, res) => {
+  const { current = '', next: pw = '', repeat = '' } = req.body;
+  const fail = (error) => res.status(400).render('admin/password', { section: 'password', error });
+  if (!checkPassword(current)) return fail('Текущий пароль введён неверно.');
+  if (String(pw).length < 6) return fail('Новый пароль — минимум 6 символов.');
+  if (pw !== repeat) return fail('Новые пароли не совпадают.');
+  setPassword(pw);
+  flash(req, 'ok', 'Пароль изменён. Запишите его в надёжное место.');
+  res.redirect('/admin');
 });
 
 // ---------- настройки ----------

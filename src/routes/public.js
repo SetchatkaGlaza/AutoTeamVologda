@@ -75,6 +75,9 @@ router.get('/raboty', (req, res) => {
   });
 });
 
+// Короткие «человеческие» адреса входа для владельца
+router.get(['/vhod', '/login', '/admin-panel', '/вход'], (req, res) => res.redirect('/admin'));
+
 router.get('/kontakty', (req, res) => {
   res.render('pages/contacts', {
     page: 'contacts',

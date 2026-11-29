@@ -15,7 +15,7 @@ fs.mkdirSync(OUT, { recursive: true });
       const suffix = w === 1600 ? '' : '-sm';
       await sharp(path.join(SRC, file))
         .resize({ width: w, withoutEnlargement: true })
-        .webp({ quality: w === 1600 ? 78 : 72 })
+        .webp({ quality: w === 1600 ? 84 : 76 })
         .toFile(path.join(OUT, `${name}${suffix}.webp`));
     }
     console.log('✓', name);

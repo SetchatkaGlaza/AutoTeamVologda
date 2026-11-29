@@ -1,6 +1,6 @@
 {
   "name": "autoteamvologda",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
   "description": "Сайт кузовного ателье AutoTeamVologda (ATV) — Вологда",
   "main": "src/server.js",

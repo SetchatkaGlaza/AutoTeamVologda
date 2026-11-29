@@ -1,24 +1,12 @@
 import { $, $$, toast } from './core.js';
 
-// ---------- Отзывы: нативная горизонтальная прокрутка со snap + кнопки ----------
+// ---------- Отзывы: бегущая лента (CSS), касание на телефоне ставит на паузу ----------
 export function initReviews() {
-  const slider = $('[data-reviews]');
-  if (!slider) return;
-  const prev = $('[data-reviews-prev]');
-  const next = $('[data-reviews-next]');
-  const step = () => (slider.querySelector('.rcard')?.offsetWidth || 360) + 16;
-  let ticking = false;
-  const update = () => {
-    const max = slider.scrollWidth - slider.clientWidth;
-    if (prev) prev.disabled = slider.scrollLeft < 5;
-    if (next) next.disabled = slider.scrollLeft > max - 5;
-    ticking = false;
-  };
-  slider.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  window.addEventListener('resize', update);
-  update();
-  prev?.addEventListener('click', () => slider.scrollBy({ left: -step(), behavior: 'smooth' }));
-  next?.addEventListener('click', () => slider.scrollBy({ left: step(), behavior: 'smooth' }));
+  const box = $('[data-reviews-marquee]');
+  if (!box) return;
+  box.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') box.classList.toggle('is-paused'); });
+  // за пределами экрана анимацию не крутим
+  new IntersectionObserver(([en]) => { box.style.setProperty('--play', en.isIntersecting ? 'running' : 'paused'); }).observe(box);
 }
 
 // ---------- Карта по клику (до клика — никаких запросов к Яндексу) ----------
