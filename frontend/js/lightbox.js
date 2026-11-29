@@ -36,8 +36,10 @@ export function initLightbox() {
     $('[data-lb-text]', lb).textContent = d.text || '';
     $('[data-lb-facts]', lb).textContent = d.facts || '';
     thumbs.innerHTML = images.length > 1
-      ? images.map((src, k) => `<button type="button" aria-label="Фото ${k + 1}"><img src="${small(src)}" alt="" loading="lazy" onerror="this.src='${src}'"></button>`).join('')
+      ? images.map((src, k) => `<button type="button" aria-label="Фото ${k + 1}"><img src="${small(src)}" alt="" loading="lazy" data-full="${src}"></button>`).join('')
       : '';
+    // Нет уменьшенной копии (фото загружено старым способом) — берём полное. Без inline-обработчиков: их блокирует CSP.
+    $$('img', thumbs).forEach((t) => t.addEventListener('error', () => { if (t.src !== new URL(t.dataset.full, location.href).href) t.src = t.dataset.full; }, { once: true }));
     $$('button', thumbs).forEach((b, k) => b.addEventListener('click', () => show(k)));
     show(0);
     lb.hidden = false;

@@ -1,6 +1,6 @@
 <%- include('_top', { pageTitle: 'Инструкция' }) %>
 <div class="a-head"><div><h1>Как пользоваться</h1><p>Короткая шпаргалка. Всё, что вы меняете, появляется на сайте сразу после нажатия «Сохранить».</p></div>
-<button class="btn btn--ghost" type="button" onclick="window.print()">Распечатать</button></div>
+<button class="btn btn--ghost" type="button" data-print>Распечатать</button></div>
 
 <div class="help">
   <section class="card help__item">
@@ -63,7 +63,8 @@
     <span class="help__num">7</span>
     <div>
       <h2>Пароль</h2>
-      <p>Смените выданный пароль на свой в разделе <a href="/admin/password">«Сменить пароль»</a>. Если забудете — разработчик сбросит его, удалив на сервере файл <code>data/auth.json</code>: снова заработает пароль из настроек сервера.</p>
+      <p>Смените выданный пароль на свой в разделе <a href="/admin/password">«Сменить пароль»</a>. Если забудете — разработчик сбросит его, удалив на сервере файл <code>data/auth.json</code>: снова заработает выданный им пароль.</p>
+      <p>Вход в админку — всегда по адресу <b><%= host %>/vhod</b> или по ссылке «Вход для владельца» внизу сайта. Сохраните эту страницу в закладки телефона.</p>
     </div>
   </section>
 </div>

@@ -1,20 +1,42 @@
 <%- include('_top', { pageTitle: 'Вход' }) %>
 <div class="login">
-  <form class="login__card" method="post" action="/admin/login">
+  <form class="login__card" method="post" action="/admin/login" data-login>
     <svg><use href="#logo-atv"/></svg>
     <h1>Вход для владельца сайта</h1>
-    <% if (disabled) { %>
-      <p>Пароль ещё не задан. Разработчику: укажите <b>ADMIN_PASSWORD</b> в файле <b>.env</b> на сервере и перезапустите сайт.</p>
+
+    <% if (cookieFail) { %>
+      <div class="login__box login__box--warn">
+        <b>Пароль верный, но браузер не сохранил вход.</b>
+        <span>Так бывает, когда сайт открыт внутри другого окна или в браузере запрещены cookie. Откройте вход в отдельной вкладке — там всё сработает.</span>
+        <a class="btn btn--primary" href="/admin/login" target="_blank" rel="noopener">Открыть вход в новой вкладке</a>
+      </div>
     <% } else { %>
       <p class="login__hint">Здесь меняются цены, фото работ, отзывы и телефон. Посетители сайта эту страницу не видят.</p>
-      <input type="hidden" name="_csrf" value="<%= csrf %>">
-      <label class="field"><span>Пароль</span>
-        <span class="pw"><input type="password" name="password" autocomplete="current-password" required autofocus data-pw><button type="button" class="pw__eye" data-pw-toggle aria-label="Показать пароль">Показать</button></span>
-      </label>
-      <% if (error) { %><p class="login__err"><%= error %></p><% } %>
-      <button class="btn btn--primary" type="submit">Войти</button>
-      <p class="login__hint">После входа сайт запомнит вас на этом устройстве на 2 месяца. Забыли пароль — обратитесь к тому, кто делал сайт: он сбросит его за минуту.</p>
     <% } %>
+
+    <div class="login__box login__box--frame" data-frame-note hidden>
+      <span>Сайт открыт внутри другого окна. Если вход не сработает — <a href="/admin/login" target="_blank" rel="noopener">откройте его в новой вкладке</a>.</span>
+    </div>
+
+    <label class="field"><span>Пароль</span>
+      <span class="pw"><input type="password" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus data-pw><button type="button" class="pw__eye" data-pw-toggle aria-label="Показать пароль">Показать</button></span>
+    </label>
+    <% if (error) { %><p class="login__err" role="alert"><%= error %></p><% } %>
+    <button class="btn btn--primary" type="submit">Войти</button>
+
+    <details class="login__help">
+      <summary>Где взять пароль?</summary>
+      <% if (source === 'owner') { %>
+        <p>Это пароль, который вы сами задали в разделе «Сменить пароль».</p>
+      <% } else if (source === 'env') { %>
+        <p>Пароль выдал тот, кто делал сайт. После первого входа смените его на свой в разделе «Сменить пароль».</p>
+      <% } else { %>
+        <p>Пароль создан автоматически и лежит на сервере в файле <code>data/admin-password.txt</code>. Попросите того, кто делал сайт, прислать его. После входа смените пароль на свой.</p>
+      <% } %>
+      <p>Забыли пароль? Разработчик удалит на сервере файл <code>data/auth.json</code>: снова заработает выданный им пароль.</p>
+    </details>
+
+    <p class="login__hint">После входа сайт запомнит вас на этом устройстве на 2 месяца.</p>
     <p><a href="/">← Вернуться на сайт</a></p>
   </form>
 </div>

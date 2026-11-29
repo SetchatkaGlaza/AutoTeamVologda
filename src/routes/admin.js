@@ -39,34 +39,8 @@ const slugify = (s) =>
     .slice(0, 60);
 
 // ---------- пароль ----------
-// Первый пароль задаётся в .env (ADMIN_PASSWORD). Владелец может сменить его в админке —
-// тогда хэш нового пароля хранится в data/auth.json и имеет приоритет над .env.
-const AUTH_FILE = path.join(store.DATA_DIR, 'auth.json');
-const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
-function readAuth() {
-  try {
-    const a = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8'));
-    return a && a.hash && a.salt ? a : null;
-  } catch {
-    return null;
-  }
-}
-const hasPassword = () => Boolean(readAuth() || process.env.ADMIN_PASSWORD);
-function checkPassword(input) {
-  const auth = readAuth();
-  if (auth) {
-    const got = crypto.scryptSync(String(input), Buffer.from(auth.salt, 'hex'), 32);
-    return crypto.timingSafeEqual(got, Buffer.from(auth.hash, 'hex'));
-  }
-  const real = process.env.ADMIN_PASSWORD;
-  if (!real) return false;
-  return crypto.timingSafeEqual(sha(input), sha(real));
-}
-function setPassword(pw) {
-  const salt = crypto.randomBytes(16);
-  const hash = crypto.scryptSync(String(pw), salt, 32);
-  fs.writeFileSync(AUTH_FILE, JSON.stringify({ salt: salt.toString('hex'), hash: hash.toString('hex'), changed: new Date().toISOString() }), { mode: 0o600 });
-}
+// Вся логика пароля — в src/auth.js (пароль есть всегда: свой → .env → созданный автоматически).
+const auth = require('../auth');
 
 // ---------- общие middleware ----------
 router.use((req, res, next) => {
@@ -86,18 +60,17 @@ const files = upload.fields([
   { name: 'gallery', maxCount: 10 },
 ]);
 
+// Защита форм от подделки запросов с чужих сайтов.
+// 1) Браузер сам сообщает, откуда пришёл запрос (Sec-Fetch-Site) — чужие сайты отсекаем.
+//    Это надёжнее сравнения Host: за прокси/хостингом Host часто подменяется.
+// 2) Секретный токен _csrf в каждой форме админки.
+const crossSite = (req) => req.get('sec-fetch-site') === 'cross-site';
+
 function verifyCsrf(req, res, next) {
-  // Доп. защита: если браузер прислал Origin — он должен совпадать с нашим хостом.
-  // Основная защита — секретный токен _csrf в форме.
-  const origin = req.get('origin');
-  if (origin && origin !== 'null') {
-    let host = '';
-    try { host = new URL(origin).host; } catch { host = ''; }
-    const allowed = [req.get('host'), req.get('x-forwarded-host')].filter(Boolean);
-    if (!allowed.includes(host)) return res.status(403).send('Запрос отклонён (неверный источник).');
-  }
-  if (!req.body || req.body._csrf !== req.session.csrf) {
-    return res.status(403).send('Сессия устарела — обновите страницу и попробуйте ещё раз.');
+  if (crossSite(req)) return res.status(403).send('Запрос отклонён (форма отправлена с чужого сайта).');
+  if (!req.body || !req.session.csrf || req.body._csrf !== req.session.csrf) {
+    flash(req, 'err', 'Страница была открыта слишком долго — повторите действие ещё раз.');
+    return res.redirect(req.session.admin ? req.get('referer') || '/admin' : '/admin/login');
   }
   next();
 }
@@ -106,28 +79,39 @@ const flash = (req, type, text) => {
   req.session.flash = { type, text };
 };
 
+// Только неудачные попытки: 20 ошибок за 15 минут с одного адреса
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: 20,
+  skipSuccessfulRequests: true,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  handler: (req, res) => res.status(429).render('admin/login', { error: 'Слишком много попыток. Подождите 15 минут.', disabled: false }),
+  handler: (req, res) => res.status(429).render('admin/login', loginView(req, { error: 'Слишком много неверных попыток. Подождите 15 минут и попробуйте снова.' })),
 });
+
+function loginView(req, extra = {}) {
+  auth.ensurePassword();
+  return { error: null, cookieFail: false, source: auth.source(), ...extra };
+}
 
 // ---------- вход ----------
 router.get('/login', (req, res) => {
   if (req.session.admin) return res.redirect('/admin');
-  res.render('admin/login', { error: null, disabled: !hasPassword() });
+  res.render('admin/login', loginView(req));
 });
 
-router.post('/login', loginLimiter, verifyCsrf, (req, res) => {
-  if (!hasPassword()) return res.render('admin/login', { error: null, disabled: true });
-  if (!checkPassword(req.body.password || '')) {
-    return res.status(401).render('admin/login', { error: 'Неверный пароль', disabled: false });
+// Вход не требует CSRF-токена из сессии: до входа сессии может ещё не быть
+// (например, сайт открыт внутри другого сайта и браузер не дал cookie). Чужие сайты всё равно отсекаются.
+router.post('/login', loginLimiter, (req, res) => {
+  if (crossSite(req)) return res.status(403).render('admin/login', loginView(req, { error: 'Запрос отклонён. Откройте страницу входа заново.' }));
+  if (!auth.checkPassword(req.body.password)) {
+    return res.status(401).render('admin/login', loginView(req, { error: 'Неверный пароль. Проверьте раскладку (EN/RU) и Caps Lock.' }));
   }
   req.session.admin = true;
   req.session.csrf = crypto.randomBytes(18).toString('hex');
-  res.redirect('/admin');
+  req.session.at = Date.now();
+  // ?ok=1 — проверяем, что браузер действительно сохранил вход
+  res.redirect('/admin?ok=1');
 });
 
 router.post('/logout', verifyCsrf, (req, res) => {
@@ -136,8 +120,10 @@ router.post('/logout', verifyCsrf, (req, res) => {
 });
 
 router.use((req, res, next) => {
-  if (!req.session.admin) return res.redirect('/admin/login');
-  next();
+  if (req.session.admin) return next();
+  // Пароль был верный, но браузер не сохранил вход (запрет cookie / встроенное окно)
+  if (req.query.ok) return res.status(401).render('admin/login', loginView(req, { cookieFail: true }));
+  res.redirect('/admin/login');
 });
 
 // ---------- дашборд ----------
@@ -161,10 +147,10 @@ router.get('/password', (req, res) => res.render('admin/password', { section: 'p
 router.post('/password', verifyCsrf, (req, res) => {
   const { current = '', next: pw = '', repeat = '' } = req.body;
   const fail = (error) => res.status(400).render('admin/password', { section: 'password', error });
-  if (!checkPassword(current)) return fail('Текущий пароль введён неверно.');
-  if (String(pw).length < 6) return fail('Новый пароль — минимум 6 символов.');
-  if (pw !== repeat) return fail('Новые пароли не совпадают.');
-  setPassword(pw);
+  if (!auth.checkPassword(current)) return fail('Текущий пароль введён неверно.');
+  if (String(pw).trim().length < 6) return fail('Новый пароль — минимум 6 символов.');
+  if (String(pw).trim() !== String(repeat).trim()) return fail('Новые пароли не совпадают.');
+  auth.setPassword(pw);
   flash(req, 'ok', 'Пароль изменён. Запишите его в надёжное место.');
   res.redirect('/admin');
 });

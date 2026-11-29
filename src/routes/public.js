@@ -76,7 +76,9 @@ router.get('/raboty', (req, res) => {
 });
 
 // Короткие «человеческие» адреса входа для владельца
-router.get(['/vhod', '/login', '/admin-panel', '/вход'], (req, res) => res.redirect('/admin'));
+// (кириллические адреса браузер присылает в закодированном виде — поэтому encodeURI)
+const LOGIN_ALIASES = ['/vhod', '/login', '/admin-panel', '/adminka', ...['/вход', '/админка'].map(encodeURI)];
+router.get(LOGIN_ALIASES, (req, res) => res.redirect('/admin/login'));
 
 router.get('/kontakty', (req, res) => {
   res.render('pages/contacts', {

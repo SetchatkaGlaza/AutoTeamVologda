@@ -14,7 +14,7 @@
   <% if ((it.gallery || []).length) { %>
   <div class="gallery-edit">
     <% it.gallery.forEach(src => { %>
-    <label class="gallery-edit__item"><img src="<%= src %>" alt="" onerror="this.style.visibility='hidden'"><span class="check"><input type="checkbox" name="gallery_remove" value="<%= src %>">Удалить</span></label>
+    <label class="gallery-edit__item"><img src="<%= src %>" alt="" data-hide-broken><span class="check"><input type="checkbox" name="gallery_remove" value="<%= src %>">Удалить</span></label>
     <% }) %>
   </div>
   <% } %>
