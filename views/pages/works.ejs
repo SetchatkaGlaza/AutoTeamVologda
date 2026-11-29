@@ -1,5 +1,5 @@
 <%- include('../partials/head') %>
-<%- include('../partials/page-hero', { crumbs: [{ label: 'Работы' }], heroTitle: 'Наши работы', heroLead: 'Покраска, сварка, полировка и ремонт бамперов. Нажмите на фото, чтобы посмотреть ближе.' }) %>
+<%- include('../partials/page-hero', { crumbs: [{ label: 'Работы' }], heroTitle: 'Наши работы', heroLead: 'Реальные задачи наших клиентов: что было, что сделали, сколько заняло времени и сколько стоило. Нажмите на работу, чтобы посмотреть все фото.', heroImage: '/images/site/polish-2-a.webp' }) %>
 <section class="section works-page">
   <div class="container">
     <div class="filters" data-filters>
@@ -8,7 +8,7 @@
       <button type="button" class="filters__btn" data-filter="<%= sv.slug %>"><%= sv.title %> <sup><%= n %></sup></button>
       <% } }) %>
     </div>
-    <div class="works-grid works-grid--page" data-lightbox-group data-works-grid>
+    <div class="works-grid" data-lightbox-group data-works-grid>
       <% works.forEach((w, i) => { %><%- include('../partials/work-card', { w, i, services }) %><% }) %>
     </div>
   </div>

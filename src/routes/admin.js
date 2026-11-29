@@ -56,7 +56,10 @@ router.use((req, res, next) => {
 });
 
 router.use(express.urlencoded({ extended: true, limit: '2mb' }));
-const files = upload.fields([{ name: 'image', maxCount: 1 }]);
+const files = upload.fields([
+  { name: 'image', maxCount: 1 },
+  { name: 'gallery', maxCount: 10 },
+]);
 
 function verifyCsrf(req, res, next) {
   // Доп. защита: если браузер прислал Origin — он должен совпадать с нашим хостом.
@@ -287,6 +290,8 @@ collection({
   onDelete: (item) => removeImage(item.image),
 });
 
+const MAX_GALLERY = 8;
+
 collection({
   key: 'works',
   prefix: 'w',
@@ -294,20 +299,34 @@ collection({
   withFiles: true,
   async parse(b, f, existing) {
     const image = await imageField(f, 'image', existing, b);
-    if (!image) throw new Error('Добавьте фото работы (фото «после»)');
+    if (!image) throw new Error('Добавьте главное фото работы');
+    // дополнительные фото: удаляем отмеченные, добавляем новые
+    const remove = new Set([].concat(b.gallery_remove || []).map(String));
+    let gallery = (existing?.gallery || []).filter((src) => {
+      if (remove.has(src)) { removeImage(src); return false; }
+      return true;
+    });
+    for (const file of f.gallery || []) {
+      if (gallery.length >= MAX_GALLERY) break;
+      const saved = await saveImage(file);
+      if (saved) gallery.push(saved);
+    }
     return {
       title: str(b.title, 120) || 'Работа',
       service: str(b.service, 80),
       car: str(b.car, 80),
       text: str(b.text, 1000),
+      duration: str(b.duration, 40),
+      price: str(b.price, 40),
       featured: bool(b.featured),
       active: bool(b.active),
       image,
-      before: '',
+      gallery,
     };
   },
   onDelete: (item) => {
     removeImage(item.image);
+    (item.gallery || []).forEach(removeImage);
     if (item.before) removeImage(item.before);
   },
 });

@@ -1,35 +1,51 @@
 import { $, $$, lockScroll } from './core.js';
 
+// Галерея работы: несколько фото одного примера, миниатюры, стрелки, свайп и клавиатура
 export function initLightbox() {
   const lb = $('[data-lb]');
   if (!lb) return;
   const img = $('[data-lb-img]', lb);
-  let items = [];
+  const thumbs = $('[data-lb-thumbs]', lb);
+  const small = (src) => src.replace(/\.webp$/, '-sm.webp');
+  let images = [];
   let index = 0;
   let lastFocus = null;
 
   const show = (i) => {
-    index = (i + items.length) % items.length;
-    const d = items[index].dataset;
-    img.src = d.src;
+    index = (i + images.length) % images.length;
+    img.classList.add('is-loading');
+    const next = new Image();
+    next.onload = next.onerror = () => {
+      img.src = images[index];
+      img.classList.remove('is-loading');
+    };
+    next.src = images[index];
+    $('[data-lb-count]', lb).textContent = images.length > 1 ? `${index + 1} / ${images.length}` : '';
+    $$('button', thumbs).forEach((b, k) => b.classList.toggle('is-active', k === index));
+    $$('[data-lb-prev], [data-lb-next]', lb).forEach((b) => { b.hidden = images.length < 2; });
+  };
+
+  const open = (btn) => {
+    const d = btn.dataset;
+    try { images = JSON.parse(d.images || '[]'); } catch { images = []; }
+    if (!images.length) return;
+    lastFocus = btn;
     img.alt = d.title || '';
     $('[data-lb-title]', lb).textContent = d.title || '';
     $('[data-lb-meta]', lb).textContent = d.meta || '';
     $('[data-lb-text]', lb).textContent = d.text || '';
-    $('[data-lb-count]', lb).textContent = items.length > 1 ? `${index + 1} / ${items.length} ·` : '';
-    $$('[data-lb-prev], [data-lb-next]', lb).forEach((b) => { b.hidden = items.length < 2; });
-  };
-
-  const open = (btn) => {
-    const group = btn.closest('[data-lightbox-group]') || document;
-    items = $$('[data-lightbox]', group).filter((b) => !b.closest('.is-hidden'));
-    lastFocus = btn;
-    show(items.indexOf(btn));
+    $('[data-lb-facts]', lb).textContent = d.facts || '';
+    thumbs.innerHTML = images.length > 1
+      ? images.map((src, k) => `<button type="button" aria-label="Фото ${k + 1}"><img src="${small(src)}" alt="" loading="lazy" onerror="this.src='${src}'"></button>`).join('')
+      : '';
+    $$('button', thumbs).forEach((b, k) => b.addEventListener('click', () => show(k)));
+    show(0);
     lb.hidden = false;
     requestAnimationFrame(() => lb.classList.add('is-open'));
     lockScroll(true);
     $('.lightbox__close', lb).focus({ preventScroll: true });
   };
+
   const close = () => {
     lb.classList.remove('is-open');
     lockScroll(false);
@@ -50,13 +66,12 @@ export function initLightbox() {
     if (e.key === 'ArrowLeft') show(index - 1);
     if (e.key === 'ArrowRight') show(index + 1);
   });
-  // свайп на телефоне
   let sx = null;
   img.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
   img.addEventListener('touchend', (e) => {
     if (sx === null) return;
     const dx = e.changedTouches[0].clientX - sx;
-    if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 50 && images.length > 1) show(index + (dx < 0 ? 1 : -1));
     sx = null;
   });
 }

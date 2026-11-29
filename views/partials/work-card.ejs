@@ -1,11 +1,26 @@
-<% const svc = (services || []).find(x => x.slug === w.service); const meta = [svc && svc.title, w.car].filter(Boolean).join(' · '); %>
-<figure class="wcard" data-work data-service="<%= w.service %>" data-reveal style="--d:<%= (i || 0) % 3 %>">
-  <button type="button" class="wcard__btn" data-lightbox data-src="<%= w.image %>" data-title="<%= w.title %>" data-meta="<%= meta %>" data-text="<%= w.text %>" aria-label="Открыть фото: <%= w.title %>">
-    <span class="wcard__img"><%- h.img(w.image, w.title, { sizes: '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw' }) %></span>
-    <span class="wcard__zoom"><svg><use href="#i-expand"/></svg></span>
+<%
+  const svc = (services || []).find(x => x.slug === w.service);
+  const imgs = w.images || [w.image];
+  const meta = [svc && svc.title, w.car].filter(Boolean).join(' · ');
+  const isBig = typeof big !== 'undefined' && big;
+%>
+<article class="wcard<%= isBig ? ' wcard--big' : '' %>" data-work data-service="<%= w.service %>" data-reveal style="--d:<%= (i || 0) % 3 %>">
+  <button type="button" class="wcard__btn" data-lightbox
+    data-images="<%= JSON.stringify(imgs) %>" data-title="<%= w.title %>" data-meta="<%= meta %>" data-text="<%= w.text %>"
+    data-facts="<%= [w.duration && 'Срок: ' + w.duration, w.price].filter(Boolean).join(' · ') %>"
+    aria-label="Смотреть фото: <%= w.title %>">
+    <span class="wcard__img"><%- h.img(w.cover || w.image, w.title + (w.car ? ', ' + w.car : ''), { sizes: isBig ? '(max-width: 700px) 100vw, 66vw' : '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw' }) %></span>
+    <span class="wcard__shade" aria-hidden="true"></span>
+    <% if (imgs.length > 1) { %><span class="wcard__count"><svg><use href="#i-camera"/></svg><%= imgs.length %> фото</span><% } %>
+    <span class="wcard__cap">
+      <span class="wcard__meta"><%= meta %></span>
+      <span class="wcard__title"><%= w.title %></span>
+      <% if (w.duration || w.price) { %>
+      <span class="wcard__facts">
+        <% if (w.duration) { %><span><svg><use href="#i-clock"/></svg><%= w.duration %></span><% } %>
+        <% if (w.price) { %><span><%= w.price %></span><% } %>
+      </span>
+      <% } %>
+    </span>
   </button>
-  <figcaption class="wcard__cap">
-    <span class="wcard__title"><%= w.title %></span>
-    <% if (meta) { %><span class="wcard__meta"><%= meta %></span><% } %>
-  </figcaption>
-</figure>
+</article>

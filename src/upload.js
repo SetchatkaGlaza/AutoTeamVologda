@@ -9,7 +9,7 @@ const { UPLOAD_DIR } = require('./store');
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 25 * 1024 * 1024, files: 4 },
+  limits: { fileSize: 25 * 1024 * 1024, files: 12 },
   fileFilter: (req, file, cb) => {
     if (/^image\/(jpeg|png|webp|heic|heif|avif|gif)$/.test(file.mimetype)) cb(null, true);
     else cb(new Error('Можно загружать только изображения (JPG, PNG, WebP, HEIC)'));

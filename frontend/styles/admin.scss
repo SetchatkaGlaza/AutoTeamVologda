@@ -143,3 +143,7 @@ textarea { resize: vertical; min-height: 110px; line-height: 1.55; }
 }
 .muted { color: var(--muted); }
 .mt { margin-top: 16px; }
+
+.gallery-edit { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 12px;
+  &__item { display: grid; gap: 6px; img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; background: var(--surface-2); } }
+}
