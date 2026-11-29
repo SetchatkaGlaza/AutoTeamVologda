@@ -32,7 +32,7 @@ async function appleIcon() {
 async function og() {
   const W = 1200;
   const H = 630;
-  const photo = await sharp(path.join(ROOT, 'public/images/site/hero.webp')).resize(560, H, { fit: 'cover' }).toBuffer();
+  const photo = await sharp(path.join(ROOT, 'public/images/site/hero.webp')).resize(560, H, { fit: 'contain', background: '#ffffff' }).toBuffer();
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <rect width="${W}" height="${H}" fill="${PAPER}"/>
   <svg x="72" y="64" width="200" height="149" viewBox="${VB_FULL}" fill="${INK}">${inner}</svg>

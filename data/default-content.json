@@ -421,10 +421,10 @@
       "text": "Пожелтевшие мутные фары. Отшлифовали, отполировали и покрыли защитным лаком — свет снова яркий, машина выглядит моложе.",
       "duration": "3 часа",
       "price": "от 2 500 ₽",
-      "image": "/images/site/polish-3-a.webp",
+      "image": "/images/site/polish-3-c.webp",
       "gallery": [
-        "/images/site/polish-3-b.webp",
-        "/images/site/polish-3-c.webp"
+        "/images/site/polish-3-a.webp",
+        "/images/site/polish-3-b.webp"
       ],
       "featured": true,
       "active": true
