@@ -2,14 +2,18 @@
 <div class="login">
   <form class="login__card" method="post" action="/admin/login">
     <svg><use href="#logo-atv"/></svg>
-    <h1>Вход в панель управления</h1>
+    <h1>Вход для владельца сайта</h1>
     <% if (disabled) { %>
-      <p>Вход отключён: задайте пароль в переменной <b>ADMIN_PASSWORD</b> в файле <b>.env</b> на сервере и перезапустите сайт.</p>
+      <p>Пароль ещё не задан. Разработчику: укажите <b>ADMIN_PASSWORD</b> в файле <b>.env</b> на сервере и перезапустите сайт.</p>
     <% } else { %>
+      <p class="login__hint">Здесь меняются цены, фото работ, отзывы и телефон. Посетители сайта эту страницу не видят.</p>
       <input type="hidden" name="_csrf" value="<%= csrf %>">
-      <label class="field"><span>Пароль</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
+      <label class="field"><span>Пароль</span>
+        <span class="pw"><input type="password" name="password" autocomplete="current-password" required autofocus data-pw><button type="button" class="pw__eye" data-pw-toggle aria-label="Показать пароль">Показать</button></span>
+      </label>
       <% if (error) { %><p class="login__err"><%= error %></p><% } %>
       <button class="btn btn--primary" type="submit">Войти</button>
+      <p class="login__hint">После входа сайт запомнит вас на этом устройстве на 2 месяца. Забыли пароль — обратитесь к тому, кто делал сайт: он сбросит его за минуту.</p>
     <% } %>
     <p><a href="/">← Вернуться на сайт</a></p>
   </form>

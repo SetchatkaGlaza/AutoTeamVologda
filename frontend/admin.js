@@ -73,3 +73,11 @@ if (flash) setTimeout(() => flash.classList.add('is-hidden'), 4000);
 
 // Мобильное меню
 document.querySelector('[data-admin-burger]')?.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+
+// Показать / скрыть пароль на странице входа
+document.querySelector('[data-pw-toggle]')?.addEventListener('click', (e) => {
+  const input = document.querySelector('[data-pw]');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  e.currentTarget.textContent = show ? 'Скрыть' : 'Показать';
+});

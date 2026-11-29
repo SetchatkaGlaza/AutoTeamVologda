@@ -12,3 +12,4 @@ data/.session-secret
 
 # Исходники картинок в высоком качестве (в репозитории — уже оптимизированные WebP)
 assets-src/
+data/auth.json

@@ -80,7 +80,7 @@ function createApp() {
     cookieSession({
       name: 'atv_admin',
       secret: sessionSecret(),
-      maxAge: 1000 * 60 * 60 * 24 * 14,
+      maxAge: 1000 * 60 * 60 * 24 * 60, // владелец остаётся в админке 60 дней (удобно с телефона)
       httpOnly: true,
       sameSite: process.env.COOKIE_SAMESITE || 'lax',
       secure: process.env.COOKIE_SECURE === 'true',

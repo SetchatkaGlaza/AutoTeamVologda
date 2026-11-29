@@ -17,15 +17,6 @@
 }
 .header__inner { height: 100%; display: flex; align-items: center; gap: 28px; }
 
-// Главная: шапка прозрачная поверх тёмного первого экрана, при прокрутке становится светлой
-.page-home .header:not(.is-scrolled) {
-  background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff;
-  .brand, .header__phone { color: #fff; }
-  .nav__link { color: rgba(255, 255, 255, .78); @include hover { &:hover { background: rgba(255, 255, 255, .1); color: #fff; } } }
-  .header__contact .status { color: rgba(255, 255, 255, .7); }
-  .burger { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .25); span { background: #fff; } }
-}
-.page-home.menu-open .header { color: var(--ink); .brand, .header__phone { color: var(--ink); } .burger { background: var(--white); border-color: var(--line-2); span { background: var(--ink); } } }
 
 // Горизонтальная версия логотипа: ATV | AUTOTEAM / VOLOGDA (подпись — настоящий текст, выровнен по ширине)
 .brand {
@@ -126,6 +117,10 @@
 .footer__phone { color: #fff; font-weight: 800; font-size: 18px; }
 .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 48px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: 13px; color: rgba(255, 255, 255, .4);
   a { text-decoration: underline; text-underline-offset: 3px; }
+}
+.footer__owner { display: inline-flex; align-items: center; gap: 6px; text-decoration: none !important; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14); color: rgba(255, 255, 255, .6); transition: color .2s, border-color .2s;
+  svg { width: 14px; height: 14px; }
+  @include hover { &:hover { color: #fff; border-color: rgba(255, 255, 255, .4); } }
 }
 
 // Полный логотип: ATV + подпись (текст по ширине ATV) + машина
