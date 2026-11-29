@@ -1,0 +1,20 @@
+<%# locals: items (массив путей), max %>
+<div class="gal" data-gallery data-max="<%= max %>">
+  <div class="gal__grid" data-gal-grid>
+    <% items.forEach((src, i) => { %>
+    <label class="gal__item" data-gal-old>
+      <img src="<%= src %>" alt="Фото <%= i + 1 %>" loading="lazy" data-hide-broken>
+      <input type="checkbox" name="gallery_remove" value="<%= src %>" class="gal__check" data-gal-remove>
+      <span class="gal__x" title="Удалить фото"><svg><use href="#i-close"/></svg></span>
+      <span class="gal__undo"><b>Будет удалено</b><span>Нажмите, чтобы вернуть</span></span>
+    </label>
+    <% }) %>
+    <label class="gal__add" data-gal-add>
+      <input type="file" name="gallery" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif" aria-label="Добавить фото в галерею" data-gal-input>
+      <span class="upload__ico"><svg><use href="#i-plus"/></svg></span>
+      <b>Добавить фото</b>
+      <small>можно несколько сразу</small>
+    </label>
+  </div>
+  <p class="gal__count" data-gal-count></p>
+</div>

@@ -110,13 +110,90 @@ textarea { resize: vertical; min-height: 110px; line-height: 1.55; }
   @media (max-width: 520px) { grid-template-columns: 1fr; &__num { display: none; } &__tools { flex-direction: row; justify-content: flex-end; } }
 }
 
+// ---------- загрузка фото ----------
+.upload-wrap { max-width: 560px; }
 .upload { display: grid; gap: 10px;
-  &__box { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; border: 1.5px dashed var(--line-2); background: #0b0d12; overflow: hidden; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 10px;
-    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  &__label { font-size: 13px; font-weight: 700; color: var(--text-2); }
+  &__box { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; isolation: isolate;
+    background: radial-gradient(120% 90% at 50% 0%, rgba(46, 123, 255, .10), transparent 60%), #0b0d12;
+    border: 1.5px dashed rgba(124, 150, 200, .35); transition: border-color .2s, box-shadow .2s, transform .2s;
+    &:hover, &:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(46, 123, 255, .14); }
+    &.is-drag { border-color: var(--accent-2); border-style: solid; box-shadow: 0 0 0 6px rgba(60, 211, 255, .18); transform: scale(1.01); }
+    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter .25s, opacity .25s; }
   }
+  // Прозрачное поле на всю зону: клик и перетаскивание работают нативно (и на телефоне)
+  &__input { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+  &__empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 16px; text-align: center;
+    b { font-size: 16px; color: var(--text); }
+    small { font-size: 12.5px; color: var(--muted); max-width: 30ch; }
+  }
+  &__ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 10px 30px rgba(46, 123, 255, .35);
+    svg { width: 26px; height: 26px; }
+  }
+  &__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 40px 12px 12px;
+    background: linear-gradient(transparent, rgba(5, 7, 10, .82)); opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s;
+  }
+  &__chip { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; font-size: 13.5px; font-weight: 700; white-space: nowrap;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .22);
+    svg { width: 16px; height: 16px; }
+  }
+  &__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: rgba(255, 255, 255, .8); }
+  &__gone { position: absolute; inset: 0; z-index: 2; display: none; place-items: center; padding: 16px; text-align: center; font-weight: 800; color: #fff; background: rgba(255, 90, 95, .28); }
+  // Есть фото: прячем пустое состояние, показываем панель «Заменить» (на телефоне — всегда, на ПК — при наведении)
+  &.has-image { .upload__empty { display: none; } .upload__box { border-style: solid; border-color: var(--line-2); } }
   &:not(.has-image) .upload__box img { display: none; }
-  input[type=file] { font-size: 13px; color: var(--text-2); }
-  input[type=file]::file-selector-button { margin-right: 10px; min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+  &.has-image .upload__bar { opacity: 1; transform: none; }
+  @media (hover: hover) { &.has-image:not(.is-new) .upload__bar { opacity: 0; transform: translateY(6px); } &.has-image .upload__box:hover .upload__bar { opacity: 1; transform: none; } }
+  &.is-new .upload__box { border-color: var(--ok); box-shadow: 0 0 0 4px rgba(52, 211, 153, .14); }
+  &.is-removed { .upload__box img { filter: grayscale(1); opacity: .35; } .upload__gone { display: grid; } .upload__bar { display: none; } }
+  &__remove { justify-self: start; cursor: pointer;
+    input { position: absolute; opacity: 0; pointer-events: none; }
+    span { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); font-size: 13.5px; font-weight: 700; transition: background .2s, color .2s, border-color .2s;
+      svg { width: 14px; height: 14px; }
+    }
+    &:hover span { border-color: var(--danger); color: var(--danger); }
+    input:checked + span { background: rgba(255, 90, 95, .14); border-color: var(--danger); color: #ffb3b5; }
+    input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  }
+}
+
+// ---------- галерея работы ----------
+.gal { display: grid; gap: 10px;
+  &__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;
+    @media (max-width: 520px) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  }
+  &__item, &__add { position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; }
+  &__item { cursor: pointer; background: var(--surface-2); border: 1px solid var(--line-2); transition: border-color .2s, transform .2s;
+    img { width: 100%; height: 100%; object-fit: cover; transition: filter .25s, opacity .25s, transform .4s; }
+    &:hover img { transform: scale(1.04); }
+    &.is-new { border-color: var(--ok); }
+    &.is-new::after { content: 'Новое'; position: absolute; left: 8px; top: 8px; padding: 3px 9px; border-radius: 999px; background: var(--ok); color: #05291c; font-size: 11.5px; font-weight: 800; }
+  }
+  &__check { position: absolute; opacity: 0; pointer-events: none; }
+  &__x { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(5, 7, 10, .62); color: #fff; border: 1px solid rgba(255, 255, 255, .2); transition: background .2s, transform .2s;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    svg { width: 14px; height: 14px; }
+    button { all: unset; }
+  }
+  &__item:hover &__x { background: var(--danger); transform: scale(1.06); }
+  &__undo { position: absolute; inset: 0; display: none; place-content: center; gap: 2px; text-align: center; color: #fff; background: rgba(255, 90, 95, .3); font-size: 12px;
+    b { font-size: 14px; }
+  }
+  &__check:checked ~ &__undo { display: grid; }
+  &__check:checked ~ &__x { display: none; }
+  &__item:has(&__check:checked) { border-color: var(--danger); img { filter: grayscale(1); opacity: .35; } }
+  &__check:focus-visible ~ &__x { outline: 2px solid var(--accent); outline-offset: 2px; }
+  &__add { display: grid; place-content: center; justify-items: center; gap: 4px; padding: 10px; text-align: center; cursor: pointer;
+    border: 1.5px dashed rgba(124, 150, 200, .35); background: radial-gradient(120% 90% at 50% 0%, rgba(46, 123, 255, .10), transparent 60%), #0b0d12; transition: border-color .2s, box-shadow .2s;
+    &:hover, &:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(46, 123, 255, .14); }
+    &.is-drag { border-color: var(--accent-2); border-style: solid; }
+    &[hidden] { display: none; }
+    .upload__ico { width: 44px; height: 44px; border-radius: 13px; margin-bottom: 4px; svg { width: 20px; height: 20px; } }
+    b { font-size: 14px; } small { font-size: 12px; color: var(--muted); }
+    input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+  }
+  &__count { font-size: 13px; color: var(--muted); &.is-warn { color: var(--warn); font-weight: 700; } }
 }
 
 .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;
@@ -146,9 +223,6 @@ textarea { resize: vertical; min-height: 110px; line-height: 1.55; }
 .muted { color: var(--muted); }
 .mt { margin-top: 16px; }
 
-.gallery-edit { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 12px;
-  &__item { display: grid; gap: 6px; img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; background: var(--surface-2); } }
-}
 
 .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px;
   a { display: grid; gap: 4px; padding: 18px 18px 16px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text); text-decoration: none; transition: border-color .2s, transform .2s;

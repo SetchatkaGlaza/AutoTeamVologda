@@ -78,6 +78,9 @@ function createApp() {
   );
   app.use(compression());
 
+  // Проверка «сайт жив» для хостинга и мониторинга
+  app.get('/healthz', (req, res) => res.set('Cache-Control', 'no-store').type('text').send('ok'));
+
   const staticOpts = { maxAge: isProd ? '30d' : 0, etag: true };
   app.use('/dist', express.static(path.join(ROOT, 'public', 'dist'), staticOpts));
   app.use('/uploads', express.static(store.UPLOAD_DIR, staticOpts));
