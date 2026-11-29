@@ -1,13 +1,22 @@
 <div class="lightbox" data-lb hidden role="dialog" aria-modal="true" aria-label="Просмотр фото">
   <div class="lightbox__bg" data-lb-close></div>
   <button type="button" class="lightbox__close" data-lb-close aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
-  <button type="button" class="lightbox__nav lightbox__nav--prev" data-lb-prev aria-label="Предыдущая"><svg style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
-  <button type="button" class="lightbox__nav lightbox__nav--next" data-lb-next aria-label="Следующая"><svg><use href="#i-arrow"/></svg></button>
-  <figure class="lightbox__fig">
-    <img data-lb-img alt="">
-    <figcaption class="lightbox__info">
-      <div><p class="lightbox__meta"><span data-lb-count></span> <span data-lb-meta></span></p><h3 class="lightbox__title" data-lb-title></h3><p class="lightbox__text" data-lb-text></p></div>
-      <a href="<%= tel %>" class="btn btn--primary btn--sm" data-call><svg><use href="#i-phone"/></svg><span>Хочу так же</span></a>
-    </figcaption>
-  </figure>
+  <div class="lightbox__wrap">
+    <div class="lightbox__stage">
+      <img data-lb-img alt="">
+      <button type="button" class="lightbox__nav lightbox__nav--prev" data-lb-prev aria-label="Предыдущее фото"><svg style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
+      <button type="button" class="lightbox__nav lightbox__nav--next" data-lb-next aria-label="Следующее фото"><svg><use href="#i-arrow"/></svg></button>
+      <span class="lightbox__count" data-lb-count></span>
+    </div>
+    <div class="lightbox__thumbs" data-lb-thumbs></div>
+    <div class="lightbox__info">
+      <div>
+        <p class="lightbox__meta" data-lb-meta></p>
+        <h3 class="lightbox__title" data-lb-title></h3>
+        <p class="lightbox__text" data-lb-text></p>
+        <p class="lightbox__facts" data-lb-facts></p>
+      </div>
+      <a href="<%= tel %>" class="btn btn--primary" data-call><svg><use href="#i-phone"/></svg><span>Хочу так же</span></a>
+    </div>
+  </div>
 </div>

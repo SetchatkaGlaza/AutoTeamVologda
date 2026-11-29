@@ -19,6 +19,18 @@
   &--light { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .18);
     @include hover { &:hover { background: #fff; color: var(--ink); } }
   }
+  &--glass { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .22);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    @include hover { &:hover { background: rgba(255, 255, 255, .2); } }
+  }
+  // Мягкое «дыхание» главной кнопки звонка (только box-shadow на псевдоэлементе через opacity — дёшево)
+  &--glow { position: relative; isolation: isolate;
+    &::after { content: ''; position: absolute; inset: -6px; border-radius: inherit; z-index: -1; background: rgba(31, 91, 255, .45); filter: blur(14px); opacity: .0; animation: glow 2.8s ease-in-out infinite; }
+  }
+  &--xl { --h: 66px; padding: 0 26px 0 10px; font-size: 16px; gap: 14px;
+    > svg { margin-left: 14px; width: 22px; height: 22px; }
+    @include sm { --h: 62px; justify-content: flex-start; }
+  }
   &--sm { --h: 42px; padding: 0 16px; font-size: 14px; svg { width: 16px; height: 16px; } }
   &--lg { --h: 58px; padding: 0 26px; font-size: 16px; }
   &--block { width: 100%; }
@@ -28,3 +40,9 @@
   small { font-size: 12px; font-weight: 600; opacity: .8; }
   b { font-size: 17px; letter-spacing: .01em; }
 }
+
+.btn__ring { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .16); flex-shrink: 0;
+  svg { width: 20px; height: 20px; animation: ring 3.2s ease-in-out infinite; transform-origin: 50% 50%; }
+}
+@keyframes glow { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
+@keyframes ring { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(-14deg); } 78% { transform: rotate(12deg); } 82% { transform: rotate(-8deg); } 86% { transform: rotate(4deg); } }

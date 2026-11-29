@@ -38,7 +38,8 @@ function fixSiteImages(content, defaults) {
     const byId = new Map((defaults[key] || []).map((x) => [x.id, x]));
     for (const item of content[key] || []) {
       for (const field of ['image', 'before']) {
-        if (missingSiteImage(item[field])) item[field] = (byId.get(item.id) || {})[field] || '';
+        const fallback = (byId.get(item.id) || {})[field];
+        if (missingSiteImage(item[field]) && fallback && !missingSiteImage(fallback)) item[field] = fallback;
       }
     }
   }

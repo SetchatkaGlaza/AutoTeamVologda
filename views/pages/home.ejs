@@ -5,74 +5,94 @@
   };
   const svcIcons = { pokraska: 'i-spray', svarka: 'i-spark', polirovka: 'i-shine', 'remont-bamperov': 'i-bumper' };
   const advIcons = ['i-doc', 'i-booth', 'i-camera', 'i-shield'];
+  const wa = messengers.find(m => m.id === 'whatsapp') || messengers[0];
+  const words = ['заводской блеск', 'ровную геометрию', 'точный цвет', 'новую жизнь'];
+  const marquee = [...services.map(sv => sv.title), 'Подбор цвета по коду', 'Покрасочная камера', 'Восстановление после ДТП', 'Локальный ремонт'];
 %>
 <%- include('../partials/head', { extraSchema: faqSchema }) %>
 
 <!-- ============ ПЕРВЫЙ ЭКРАН ============ -->
 <section class="hero">
-  <svg class="hero__mark" aria-hidden="true"><use href="#logo-atv"/></svg>
-  <div class="container hero__grid">
+  <div class="hero__media" aria-hidden="true">
+    <%- h.img('/images/site/hero.webp', '', { eager: true, sizes: '100vw' }) %>
+  </div>
+  <div class="hero__shade" aria-hidden="true"></div>
+
+  <div class="container hero__inner">
     <div class="hero__text">
-      <p class="kicker hero__in" style="--d:0"><svg><use href="#logo-car"/></svg><%= s.heroEyebrow %></p>
+      <p class="kicker kicker--light hero__in" style="--d:0"><svg><use href="#logo-car"/></svg><%= s.tagline || 'Кузовное ателье в Вологде' %></p>
       <h1 class="hero__title hero__in" style="--d:1"><%= s.heroTitle %></h1>
-      <p class="hero__sub hero__in" style="--d:2"><%= s.heroSubtitle %></p>
-      <div class="hero__actions hero__in" style="--d:3">
-        <a href="<%= tel %>" class="btn btn--primary btn--lg" data-call>
-          <svg><use href="#i-phone"/></svg>
+      <p class="hero__rotator hero__in" style="--d:2" aria-label="Вернём машине <%= words.join(', ') %>">
+        <span aria-hidden="true">Вернём машине</span>
+        <span class="rotator" aria-hidden="true"><% words.forEach((w, i) => { %><b style="--i:<%= i %>"><%= w %></b><% }) %></span>
+      </p>
+      <p class="hero__sub hero__in" style="--d:3"><%= s.heroSubtitle %></p>
+      <div class="hero__actions hero__in" style="--d:4">
+        <a href="<%= tel %>" class="btn btn--primary btn--xl btn--glow" data-call>
+          <span class="btn__ring"><svg><use href="#i-phone"/></svg></span>
           <span class="btn__stack"><small>Позвонить и записаться</small><b><%= s.phone %></b></span>
         </a>
-        <% const wa = messengers.find(m => m.id === 'whatsapp') || messengers[0]; if (wa) { %>
-        <a href="<%= wa.href %>" target="_blank" rel="noopener" class="btn btn--outline btn--lg"><svg><use href="#i-<%= wa.id %>"/></svg><span>Прислать фото в <%= wa.name %></span></a>
+        <% if (wa) { %>
+        <a href="<%= wa.href %>" target="_blank" rel="noopener" class="btn btn--glass btn--xl">
+          <svg><use href="#i-<%= wa.id %>"/></svg>
+          <span class="btn__stack"><small>Оценим по фото за 15 минут</small><b>Написать в <%= wa.name %></b></span>
+        </a>
         <% } %>
       </div>
-      <ul class="hero__facts hero__in" style="--d:4">
-        <li><svg><use href="#i-check"/></svg>Осмотр и смета бесплатно</li>
-        <li><svg><use href="#i-check"/></svg>Цена не меняется без вашего согласия</li>
-        <li><svg><use href="#i-check"/></svg>Гарантия на работы</li>
+      <ul class="hero__facts hero__in" style="--d:5">
+        <li><svg><use href="#i-check"/></svg>Осмотр и смета — бесплатно</li>
+        <li><svg><use href="#i-check"/></svg>Цена фиксируется до начала работ</li>
+        <li><svg><use href="#i-check"/></svg>Гарантия на все работы</li>
       </ul>
     </div>
 
-    <div class="hero__visual hero__in" style="--d:2">
-      <figure class="hero__photo">
-        <%- h.img('/images/site/hero.webp', 'Мастерская ATV: автомобиль на кузовном ремонте', { eager: true, sizes: '(max-width: 900px) 100vw, 50vw' }) %>
-      </figure>
-      <div class="hero__plate">
-        <%- include('../partials/logo-lockup', { cls: 'lockup--drive' }) %>
-        <p class="hero__addr"><svg><use href="#i-pin"/></svg><%= s.city %>, <%= s.address %></p>
+    <aside class="hero__card hero__in" style="--d:4">
+      <%- include('../partials/logo-lockup', { cls: 'lockup--drive' }) %>
+      <div class="hero__card-info">
+        <p><svg><use href="#i-pin"/></svg><%= s.address %></p>
         <% if (status.text) { %><p class="status <%= status.open ? 'status--open' : 'status--closed' %>"><i></i><%= status.text %></p><% } %>
       </div>
-    </div>
+    </aside>
   </div>
 
   <% if ((s.stats || []).length) { %>
-  <div class="container">
-    <dl class="stats" data-reveal>
+  <div class="container hero__stats-wrap">
+    <dl class="hero-stats hero__in" style="--d:6">
       <% s.stats.forEach(st => { %>
-      <div class="stats__item"><dt><span data-count="<%= st.value %>"><%= st.value %></span><%= st.suffix %></dt><dd><%= st.label %></dd></div>
+      <div><dt><span data-count="<%= st.value %>"><%= st.value %></span><%= st.suffix %></dt><dd><%= st.label %></dd></div>
       <% }) %>
     </dl>
   </div>
   <% } %>
 </section>
 
+<!-- ============ БЕГУЩАЯ СТРОКА ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <% for (let k = 0; k < 2; k++) { %><div class="marquee__group"><% marquee.forEach(t => { %><span><%= t %></span><svg><use href="#logo-car"/></svg><% }) %></div><% } %>
+  </div>
+</div>
+
 <!-- ============ УСЛУГИ ============ -->
 <section class="section" id="services">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <div><p class="kicker">Услуги</p><h2 class="h2">Что мы делаем</h2></div>
+      <div><p class="kicker">Услуги</p><h2 class="h2">Делаем кузов <span class="accent">как с завода</span></h2></div>
       <a href="/uslugi" class="link">Все услуги и цены<svg><use href="#i-arrow"/></svg></a>
     </div>
     <div class="svc-grid">
       <% services.forEach((sv, i) => { const mp = h.minPrice(sv); %>
       <a href="/uslugi/<%= sv.slug %>" class="svc-card" data-reveal style="--d:<%= i %>">
         <div class="svc-card__img"><%- h.img(sv.image, sv.title, { sizes: '(max-width: 700px) 100vw, 50vw' }) %></div>
+        <span class="svc-card__num">0<%= i + 1 %></span>
         <div class="svc-card__body">
           <span class="svc-card__ico"><svg><use href="#<%= svcIcons[sv.slug] || 'i-spark' %>"/></svg></span>
           <h3><%= sv.title %></h3>
           <p><%= sv.short %></p>
           <div class="svc-card__foot">
-            <% if (mp) { %><span class="svc-card__price">от <%= h.fmtNum(mp) %>&nbsp;₽</span><% } %>
-            <span class="svc-card__go">Подробнее<svg><use href="#i-arrow"/></svg></span>
+            <% if (mp) { %><span class="svc-card__price"><small>от</small> <%= h.fmtNum(mp) %>&nbsp;₽</span><% } %>
+            <% if (sv.duration) { %><span class="svc-card__time"><svg><use href="#i-clock"/></svg><%= sv.duration %></span><% } %>
+            <span class="svc-card__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
           </div>
         </div>
       </a>
@@ -81,15 +101,52 @@
   </div>
 </section>
 
+<!-- ============ ВИТРИНА ============ -->
+<section class="showcase">
+  <div class="showcase__media" aria-hidden="true"><%- h.img('/images/site/showcase.webp', '', { sizes: '100vw' }) %></div>
+  <div class="container showcase__inner">
+    <p class="kicker kicker--light" data-reveal>Результат</p>
+    <h2 class="showcase__title" data-reveal>Отдаёте машину —<br>забираете <span class="accent accent--light">как&nbsp;с&nbsp;завода</span></h2>
+    <ul class="showcase__list">
+      <li data-reveal style="--d:1"><b>Камера</b><span>Красим в покрасочной камере с сушкой — без пыли, потёков и шагрени</span></li>
+      <li data-reveal style="--d:2"><b>Цвет</b><span>Подбор по коду и тестовые выкрасы при дневном свете — стык не видно</span></li>
+      <li data-reveal style="--d:3"><b>Контроль</b><span>Каждую машину проверяем при ярком свете перед выдачей</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ РАБОТЫ ============ -->
+<% if (featured.length) { %>
+<section class="section section--white" id="works">
+  <div class="container">
+    <div class="sec-head" data-reveal>
+      <div><p class="kicker">Наши работы</p><h2 class="h2">Машины, которые <span class="accent">мы&nbsp;вернули</span></h2></div>
+      <a href="/raboty" class="link">Все работы (<%= worksCount %>)<svg><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="bento" data-lightbox-group>
+      <% featured.forEach((w, i) => { %><%- include('../partials/work-card', { w, i, services, big: i === 0 }) %><% }) %>
+    </div>
+    <div class="works-cta" data-reveal>
+      <p>Хотите так же? Пришлите фото повреждений — назовём цену и срок за 15 минут.</p>
+      <div>
+        <a href="<%= tel %>" class="btn btn--primary" data-call><svg><use href="#i-phone"/></svg><span>Позвонить</span></a>
+        <% if (wa) { %><a href="<%= wa.href %>" target="_blank" rel="noopener" class="btn btn--outline"><svg><use href="#i-<%= wa.id %>"/></svg><span>Прислать фото</span></a><% } %>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
 <!-- ============ О МАСТЕРСКОЙ ============ -->
-<section class="section section--white" id="about">
+<section class="section" id="about">
   <div class="container about">
-    <figure class="about__photo" data-reveal>
-      <%- h.img('/images/site/about.webp', 'Мастерская ATV изнутри', { sizes: '(max-width: 900px) 100vw, 50vw' }) %>
-    </figure>
+    <div class="about__media" data-reveal>
+      <figure class="about__photo"><%- h.img('/images/site/about.webp', 'Мастер ATV проверяет покраску двери', { sizes: '(max-width: 900px) 100vw, 50vw' }) %></figure>
+      <div class="about__badge"><svg><use href="#i-shield"/></svg><span><b>Гарантия</b>на все виды работ</span></div>
+    </div>
     <div class="about__text">
-      <p class="kicker" data-reveal>О мастерской</p>
-      <h2 class="h2" data-reveal>Небольшая мастерская, где за машину отвечает мастер</h2>
+      <p class="kicker" data-reveal>Почему нам доверяют</p>
+      <h2 class="h2" data-reveal>За каждую машину <span class="accent">отвечает мастер</span></h2>
       <p class="lead" data-reveal><%= s.manifesto %></p>
       <ul class="adv">
         <% (s.advantages || []).forEach((a, i) => { %>
@@ -103,18 +160,42 @@
   </div>
 </section>
 
-<!-- ============ КАК МЫ РАБОТАЕМ ============ -->
-<section class="section" id="process">
+<!-- ============ ЦЕНЫ ============ -->
+<section class="section section--white" id="prices">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <div><p class="kicker">Как мы работаем</p><h2 class="h2">Пять простых шагов</h2></div>
+      <div><p class="kicker">Цены</p><h2 class="h2">Популярные работы <span class="accent">и&nbsp;цены</span></h2></div>
+      <a href="/uslugi" class="link">Полный прайс<svg><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="prices">
+      <% services.forEach((sv, i) => { %>
+      <div class="prices__col" data-reveal style="--d:<%= i %>">
+        <h3><span><svg><use href="#<%= svcIcons[sv.slug] || 'i-spark' %>"/></svg></span><a href="/uslugi/<%= sv.slug %>"><%= sv.title %></a></h3>
+        <% (sv.prices || []).slice(0, 3).forEach(p => { %>
+        <div class="prices__row"><span><%= p.name %></span><i></i><b><%= h.priceLabel(p) %></b></div>
+        <% }) %>
+      </div>
+      <% }) %>
+    </div>
+    <div class="prices__note" data-reveal>
+      <p><b>Точную цену назовём после бесплатного осмотра</b> — и она не изменится без вашего согласия.</p>
+      <a href="<%= tel %>" class="btn btn--primary" data-call><svg><use href="#i-phone"/></svg><span>Узнать цену для своей машины</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ КАК МЫ РАБОТАЕМ ============ -->
+<section class="section section--dark" id="process">
+  <div class="container">
+    <div class="sec-head" data-reveal>
+      <div><p class="kicker">Как мы работаем</p><h2 class="h2">От звонка до выдачи — <span class="accent">5&nbsp;шагов</span></h2></div>
     </div>
     <ol class="steps">
       <% [
         ['Звонок или фото', 'Расскажите, что случилось, или пришлите фото в мессенджер — сразу сориентируем по цене и срокам.'],
         ['Осмотр и смета', 'Бесплатно и при вас. Называем точную цену и срок — и придерживаемся их.'],
         ['Ремонт', 'Присылаем фото по ходу работы. Можно приехать и посмотреть машину вживую.'],
-        ['Проверка', 'Смотрим результат при ярком свете: цвет, глянец, зазоры.'],
+        ['Контроль', 'Проверяем результат при ярком свете: цвет, глянец, зазоры.'],
         ['Выдача', 'Принимаете работу, оплачиваете — и получаете гарантию.'],
       ].forEach((st, i) => { %>
       <li class="step" data-reveal style="--d:<%= i %>">
@@ -126,21 +207,6 @@
     </ol>
   </div>
 </section>
-
-<!-- ============ РАБОТЫ ============ -->
-<% if (featured.length) { %>
-<section class="section section--white" id="works">
-  <div class="container">
-    <div class="sec-head" data-reveal>
-      <div><p class="kicker">Работы</p><h2 class="h2">Недавние работы</h2></div>
-      <a href="/raboty" class="link">Все работы<svg><use href="#i-arrow"/></svg></a>
-    </div>
-    <div class="works-grid" data-lightbox-group>
-      <% featured.forEach((w, i) => { %><%- include('../partials/work-card', { w, i, services }) %><% }) %>
-    </div>
-  </div>
-</section>
-<% } %>
 
 <!-- ============ ОТЗЫВЫ ============ -->
 <% if (reviews.length) { %><%- include('../partials/reviews', { reviews }) %><% } %>

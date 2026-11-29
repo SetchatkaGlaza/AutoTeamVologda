@@ -56,7 +56,7 @@ ul, ol { list-style: none; }
   &::before { content: ''; width: 22px; height: 1px; background: currentColor; }
   svg { width: 34px; height: 13px; color: var(--ink); }
   &:has(svg)::before { display: none; }
-  &--light { color: rgba(255, 255, 255, 0.6); }
+  &--light { color: rgba(255, 255, 255, 0.7); svg { color: #fff; } }
   &--mt { margin-top: 44px; }
 }
 
@@ -69,6 +69,16 @@ ul, ol { list-style: none; }
 
 .section { padding-block: clamp(64px, 9vw, 120px); position: relative;
   &--white { background: var(--white); }
+  &--dark { background: var(--dark); color: #fff;
+    .kicker { color: rgba(255, 255, 255, .55); }
+    .lead { color: rgba(255, 255, 255, .7); }
+    .accent { background-image: var(--grad-light); }
+  }
+}
+
+// Акцент заголовка: фирменный градиент
+.accent { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  &--light { background-image: var(--grad-light); }
 }
 
 .sec-head {

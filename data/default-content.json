@@ -125,7 +125,7 @@
         "Финишная полировка после лака"
       ],
       "duration": "от 1 дня",
-      "image": "/images/site/paint.webp",
+      "image": "/images/site/paint-4-a.webp",
       "active": true,
       "prices": [
         {
@@ -184,7 +184,7 @@
         "Антикоррозийная обработка швов"
       ],
       "duration": "от 1 дня",
-      "image": "/images/site/weld.webp",
+      "image": "/images/site/weld-2-a.webp",
       "active": true,
       "prices": [
         {
@@ -243,7 +243,7 @@
         "Восстановление фар"
       ],
       "duration": "1–2 дня",
-      "image": "/images/site/polish.webp",
+      "image": "/images/site/polish-2-a.webp",
       "active": true,
       "prices": [
         {
@@ -302,7 +302,7 @@
         "Покраска в цвет кузова"
       ],
       "duration": "1–2 дня",
-      "image": "/images/site/bumper.webp",
+      "image": "/images/site/bumper-2-a.webp",
       "active": true,
       "prices": [
         {
@@ -350,82 +350,258 @@
   ],
   "works": [
     {
-      "id": "w1",
-      "title": "Покраска крыла и двери",
+      "id": "p2",
+      "title": "Полная перекраска кузова",
       "service": "pokraska",
-      "car": "Lada Vesta",
-      "text": "Выправили вмятину, подготовили и покрасили два элемента в камере. Цвет подобрали по коду — стык не виден.",
-      "image": "/images/site/work-red.webp",
+      "car": "Toyota Camry, чёрная",
+      "text": "Лак выгорел и помутнел по всему кузову, много сколов. Сняли навесное, подготовили каждый элемент, покрасили в камере и отполировали. Машина выглядит как из салона.",
+      "duration": "10 дней",
+      "price": "от 120 000 ₽",
+      "image": "/images/site/hero.webp",
+      "gallery": [
+        "/images/site/paint-2-b.webp",
+        "/images/site/paint-2-c.webp"
+      ],
       "featured": true,
       "active": true
     },
     {
-      "id": "w2",
+      "id": "l2",
+      "title": "Полировка и керамика",
+      "service": "polirovka",
+      "car": "Toyota Land Cruiser Prado",
+      "text": "Трёхэтапная полировка и керамическое покрытие: глубокий чёрный цвет, вода скатывается, реагенты не въедаются в лак.",
+      "duration": "2 дня",
+      "price": "от 35 000 ₽",
+      "image": "/images/site/polish-2-a.webp",
+      "gallery": [
+        "/images/site/polish-2-b.webp",
+        "/images/site/polish-2-c.webp"
+      ],
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "p1",
+      "title": "Покраска крыла и двери",
+      "service": "pokraska",
+      "car": "Lada Vesta, красная",
+      "text": "Вмятина и глубокие царапины после парковки. Выправили металл, подготовили и покрасили в камере с плавным переходом — стык не видно даже на солнце.",
+      "duration": "2 дня",
+      "price": "от 14 000 ₽",
+      "image": "/images/site/paint-1-a.webp",
+      "gallery": [
+        "/images/site/paint-1-b.webp",
+        "/images/site/paint-1-c.webp"
+      ],
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "s3",
+      "title": "Ремонт задних арок",
+      "service": "svarka",
+      "car": "Hyundai Creta",
+      "text": "Рыжие пузыри на задних арках. Вырезали поражённый металл, вварили ремонтные арки, обработали антикором и покрасили в цвет.",
+      "duration": "3 дня",
+      "price": "от 18 000 ₽",
+      "image": "/images/site/weld-3-a.webp",
+      "gallery": [
+        "/images/site/weld-3-b.webp",
+        "/images/site/weld-3-c.webp"
+      ],
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "l3",
       "title": "Полировка фар",
       "service": "polirovka",
       "car": "Toyota Corolla",
-      "text": "Пожелтевший мутный пластик снова прозрачный: на фото — половина до и половина после полировки.",
-      "image": "/images/site/work-headlight.webp",
+      "text": "Пожелтевшие мутные фары. Отшлифовали, отполировали и покрыли защитным лаком — свет снова яркий, машина выглядит моложе.",
+      "duration": "3 часа",
+      "price": "от 2 500 ₽",
+      "image": "/images/site/polish-3-a.webp",
+      "gallery": [
+        "/images/site/polish-3-b.webp",
+        "/images/site/polish-3-c.webp"
+      ],
       "featured": true,
       "active": true
     },
     {
-      "id": "w3",
-      "title": "Кузовной ремонт после ДТП",
-      "service": "svarka",
-      "car": "Volkswagen Golf",
-      "text": "Восстановили заднее крыло и задний бампер, покрасили с переходом на соседние элементы.",
-      "image": "/images/site/work-gray.webp",
-      "featured": true,
-      "active": true
-    },
-    {
-      "id": "w4",
-      "title": "Полировка кузова",
-      "service": "polirovka",
-      "car": "Kia Rio",
-      "text": "Убрали мелкие царапины и мутность лака, вернули блеск. Машина ушла к владельцу в тот же день.",
-      "image": "/images/site/work-white.webp",
-      "featured": true,
-      "active": true
-    },
-    {
-      "id": "w5",
-      "title": "Замена порога",
-      "service": "svarka",
-      "car": "Седан",
-      "text": "Вырезали гнилой металл, вварили новый порог полуавтоматом, обработали шов и загрунтовали.",
-      "image": "/images/site/weld.webp",
-      "featured": true,
-      "active": true
-    },
-    {
-      "id": "w6",
-      "title": "Пайка бампера",
-      "service": "remont-bamperov",
-      "car": "Хэтчбек",
-      "text": "Спаяли трещину с армированием сеткой и восстановили крепления — дешевле, чем новый бампер.",
-      "image": "/images/site/bumper.webp",
-      "featured": true,
-      "active": true
-    },
-    {
-      "id": "w7",
-      "title": "Покраска двери в камере",
+      "id": "p4",
+      "title": "Покраска двери после вмятины",
       "service": "pokraska",
-      "car": "Седан",
-      "text": "Дверь после подготовки и покраски в камере: ровный глянец без пыли и потёков.",
-      "image": "/images/site/paint.webp",
+      "car": "Skoda Octavia",
+      "text": "Вмятина на задней двери. Вытянули без замены детали, подготовили и покрасили в камере — цвет подобран по коду.",
+      "duration": "2 дня",
+      "price": "от 9 000 ₽",
+      "image": "/images/site/paint-4-a.webp",
+      "gallery": [
+        "/images/site/paint-4-b.webp",
+        "/images/site/paint-4-c.webp"
+      ],
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "b2",
+      "title": "Восстановление и покраска бампера",
+      "service": "remont-bamperov",
+      "car": "Renault Duster",
+      "text": "Бампер сорвало о сугроб: трещины и вырванные крепления. Спаяли, восстановили крепления, подготовили и покрасили в цвет.",
+      "duration": "2 дня",
+      "price": "от 9 000 ₽",
+      "image": "/images/site/bumper-2-a.webp",
+      "gallery": [
+        "/images/site/bumper-2-b.webp",
+        "/images/site/bumper-2-c.webp"
+      ],
       "featured": false,
       "active": true
     },
     {
-      "id": "w8",
-      "title": "Полировка капота",
+      "id": "s2",
+      "title": "Кузовной ремонт после ДТП",
+      "service": "svarka",
+      "car": "Volkswagen Golf",
+      "text": "Удар в заднее крыло и бампер. Вытянули крыло, восстановили геометрию проёма, бампер отремонтировали, всё покрасили в цвет.",
+      "duration": "5 дней",
+      "price": "от 35 000 ₽",
+      "image": "/images/site/weld-2-a.webp",
+      "gallery": [
+        "/images/site/weld-2-b.webp",
+        "/images/site/weld-2-c.webp"
+      ],
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "s1",
+      "title": "Замена порогов",
+      "service": "svarka",
+      "car": "Renault Logan",
+      "text": "Пороги сгнили с обеих сторон. Вырезали гниль, вварили новые пороги, обработали швы, покрасили и сделали антикор.",
+      "duration": "4 дня",
+      "price": "от 25 000 ₽",
+      "image": "/images/site/weld-1-a.webp",
+      "gallery": [
+        "/images/site/weld-1-b.webp",
+        "/images/site/weld-1-c.webp"
+      ],
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "s4",
+      "title": "Ремонт передней части",
+      "service": "svarka",
+      "car": "Lada Vesta, серебристая",
+      "text": "После лёгкого ДТП: смещённый усилитель, мятые крыло и капот. Восстановили геометрию, отремонтировали и покрасили — зазоры ровные.",
+      "duration": "7 дней",
+      "price": "от 45 000 ₽",
+      "image": "/images/site/weld-4-a.webp",
+      "gallery": [
+        "/images/site/weld-4-b.webp",
+        "/images/site/weld-4-c.webp"
+      ],
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "l1",
+      "title": "Восстановительная полировка",
       "service": "polirovka",
-      "car": "Седан",
-      "text": "Двухэтапная полировка капота перед нанесением защитного покрытия.",
-      "image": "/images/site/polish.webp",
+      "car": "Kia Rio, белый",
+      "text": "Паутинка, мелкие царапины и мутный лак. Двухэтапная полировка — блеск вернулся, царапины ушли.",
+      "duration": "1 день",
+      "price": "от 12 000 ₽",
+      "image": "/images/site/polish-1-a.webp",
+      "gallery": [
+        "/images/site/polish-1-b.webp",
+        "/images/site/polish-1-c.webp"
+      ],
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "l4",
+      "title": "Полировка перед продажей",
+      "service": "polirovka",
+      "car": "Mazda 6, красная",
+      "text": "Подготовка к продаже: полировка кузова и фар. Машину продали за неделю и по хорошей цене.",
+      "duration": "1 день",
+      "price": "от 10 000 ₽",
+      "image": "/images/site/polish-4-a.webp",
+      "gallery": [
+        "/images/site/polish-4-b.webp",
+        "/images/site/polish-4-c.webp"
+      ],
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "p3",
+      "title": "Покраска бампера в цвет",
+      "service": "pokraska",
+      "car": "Hyundai Solaris, белый",
+      "text": "Царапины и сколы на переднем бампере. Сняли, подготовили и покрасили в цвет кузова по коду краски.",
+      "duration": "1 день",
+      "price": "от 7 000 ₽",
+      "image": "/images/site/paint-3-a.webp",
+      "gallery": [
+        "/images/site/paint-3-b.webp",
+        "/images/site/paint-3-c.webp"
+      ],
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "b1",
+      "title": "Пайка трещины бампера",
+      "service": "remont-bamperov",
+      "car": "Volkswagen Polo",
+      "text": "Трещина 15 см и сломанное крепление. Спаяли с армирующей сеткой, восстановили крепление и покрасили — дешевле, чем новый бампер.",
+      "duration": "1 день",
+      "price": "от 6 000 ₽",
+      "image": "/images/site/bumper-1-a.webp",
+      "gallery": [
+        "/images/site/bumper-1-b.webp",
+        "/images/site/bumper-1-c.webp"
+      ],
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "b3",
+      "title": "Задний бампер после парковки",
+      "service": "remont-bamperov",
+      "car": "Kia Sportage",
+      "text": "Вмятина и царапины на заднем бампере. Выправили пластик, подготовили и покрасили в цвет — без замены детали.",
+      "duration": "1 день",
+      "price": "от 7 500 ₽",
+      "image": "/images/site/bumper-3-a.webp",
+      "gallery": [
+        "/images/site/bumper-3-b.webp",
+        "/images/site/bumper-3-c.webp"
+      ],
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "b4",
+      "title": "Глубокие царапины на бампере",
+      "service": "remont-bamperov",
+      "car": "Haval Jolion",
+      "text": "Царапины до пластика после ДТП. Локальный ремонт и покраска бампера с плавным переходом.",
+      "duration": "1 день",
+      "price": "от 6 500 ₽",
+      "image": "/images/site/bumper-4-a.webp",
+      "gallery": [
+        "/images/site/bumper-4-b.webp",
+        "/images/site/bumper-4-c.webp"
+      ],
       "featured": false,
       "active": true
     }

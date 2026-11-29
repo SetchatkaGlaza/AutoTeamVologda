@@ -145,7 +145,13 @@ function fmtDate(iso) {
   return d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
 }
 
+// Разбивает слово на буквы для выравнивания по ширине (подпись логотипа)
+function spread(text = '') {
+  return Array.from(String(text)).map((ch) => `<i>${escapeAttr(ch)}</i>`).join('');
+}
+
 module.exports = {
+  spread,
   NBSP,
   DAY_NAMES,
   fmtNum,

@@ -5,16 +5,28 @@
 <div class="a-head"><div><h1><%= item ? item.title : 'Новая работа' %></h1><p>Можно загружать фото прямо с телефона.</p></div></div>
 <div class="card">
   <h2>Фото</h2>
-  <p class="hint">Горизонтальное фото готовой работы. Подойдёт обычное фото с телефона при хорошем свете.</p>
+  <p class="hint">Главное фото — готовая машина целиком, горизонтально, при дневном свете. Оно будет обложкой.</p>
   <div style="max-width:520px">
-    <%- include('_upload', { field: 'image', label: 'Фото работы (обязательно)', current: it.image, hint: '', required: true }) %>
+    <%- include('_upload', { field: 'image', label: 'Главное фото (обязательно)', current: it.image, hint: '', required: true }) %>
   </div>
+  <h2 style="margin-top:28px">Дополнительные фото</h2>
+  <p class="hint">До 8 штук: детали, процесс, вид с другой стороны. Посетитель листает их в галерее.</p>
+  <% if ((it.gallery || []).length) { %>
+  <div class="gallery-edit">
+    <% it.gallery.forEach(src => { %>
+    <label class="gallery-edit__item"><img src="<%= src %>" alt="" onerror="this.style.visibility='hidden'"><span class="check"><input type="checkbox" name="gallery_remove" value="<%= src %>">Удалить</span></label>
+    <% }) %>
+  </div>
+  <% } %>
+  <label class="field" style="max-width:520px;margin-top:12px"><span>Добавить фото</span><input type="file" name="gallery" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><small>Можно выбрать несколько сразу</small></label>
 </div>
 <div class="card">
   <div class="grid">
     <label class="field"><span>Заголовок</span><input type="text" name="title" value="<%= it.title || '' %>" placeholder="Покраска переднего крыла" required></label>
     <label class="field"><span>Услуга</span><select name="service"><option value="">— без категории —</option><% content.services.forEach(sv => { %><option value="<%= sv.slug %>"<%= sv.slug === it.service ? ' selected' : '' %>><%= sv.title %></option><% }) %></select><small>Для фильтра на странице «Работы»</small></label>
     <label class="field"><span>Автомобиль</span><input type="text" name="car" value="<%= it.car || '' %>" placeholder="Kia Rio, 2019"></label>
+    <label class="field"><span>Срок</span><input type="text" name="duration" value="<%= it.duration || '' %>" placeholder="2 дня"></label>
+    <label class="field"><span>Стоимость</span><input type="text" name="price" value="<%= it.price || '' %>" placeholder="от 14 000 ₽"><small>Можно оставить пустым</small></label>
     <div class="field" style="justify-content:flex-end;gap:12px">
       <label class="check"><input type="checkbox" name="featured"<%= it.featured ? ' checked' : '' %>>Показывать на главной</label>
       <label class="check"><input type="checkbox" name="active"<%= it.active !== false ? ' checked' : '' %>>Показывать на сайте</label>
