@@ -81,3 +81,25 @@ document.querySelector('[data-pw-toggle]')?.addEventListener('click', (e) => {
   input.type = show ? 'text' : 'password';
   e.currentTarget.textContent = show ? 'Скрыть' : 'Показать';
 });
+
+// Вход: если сайт открыт внутри другого окна (превью, конструктор), показываем запасной путь —
+// браузеры иногда не сохраняют вход во встроенных окнах.
+(() => {
+  const note = document.querySelector('[data-frame-note]');
+  if (!note) return;
+  let framed = false;
+  try { framed = window.top !== window.self; } catch { framed = true; }
+  if (framed || !navigator.cookieEnabled) note.hidden = false;
+})();
+
+// Без inline-обработчиков (их блокирует политика безопасности CSP)
+document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+document.querySelectorAll('img[data-hide-broken]').forEach((img) => {
+  const hide = () => { img.style.visibility = 'hidden'; };
+  if (img.complete && !img.naturalWidth) hide(); else img.addEventListener('error', hide, { once: true });
+});
+
+// После входа убираем служебный ?ok=1 из адресной строки (чтобы закладка была чистой)
+if (new URLSearchParams(location.search).has('ok') && document.querySelector('.a-topbar')) {
+  history.replaceState(null, '', location.pathname);
+}

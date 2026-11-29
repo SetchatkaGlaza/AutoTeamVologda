@@ -167,30 +167,36 @@
 }
 
 // ---------- галерея работы ----------
-.lightbox { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 56px 24px 24px; opacity: 0; transition: opacity .25s;
+.lightbox { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: center; padding: 64px 24px 20px; overflow: hidden; opacity: 0; transition: opacity .25s; overscroll-behavior: contain;
   &[hidden] { display: none; }
   &.is-open { opacity: 1; }
-  &__bg { position: absolute; inset: 0; background: rgba(10, 11, 14, .97); }
-  &__wrap { position: relative; width: min(1100px, 100%, calc((100svh - 340px) * 16 / 9)); min-width: min(100%, 560px); max-height: 100%; display: flex; flex-direction: column; > * { flex-shrink: 0; } gap: 14px; overflow-y: auto; transform: translateY(10px); transition: transform .35s var(--ease);
+  &__bg { position: absolute; inset: 0; background: rgba(10, 11, 14, .96); }
+  // Окно всегда помещается в экран: фото занимает всё свободное место, подписи — сколько нужно. Без внутренней прокрутки.
+  &__wrap { position: relative; width: min(1180px, 100%, calc((100svh - 330px) * 1.8)); min-width: min(100%, 620px); height: 100%; display: flex; flex-direction: column; gap: 14px; transform: translateY(10px); transition: transform .35s var(--ease);
     .is-open & { transform: none; }
   }
-  &__stage { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 16 / 9;
-    img { width: 100%; height: 100%; object-fit: contain; transition: opacity .2s; &.is-loading { opacity: .4; } }
+  // Фото в родных пропорциях (без чёрных полей и обрезки), по центру свободной области
+  &__stage { position: relative; flex: 1 1 auto; min-height: 140px;
+    img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); transition: opacity .2s; user-select: none; -webkit-user-drag: none;
+      &.is-loading { opacity: .4; }
+      &:not([src]) { display: none; }
+    }
   }
-  &__count { position: absolute; left: 14px; bottom: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 13px; font-weight: 700; &:empty { display: none; } }
-  &__thumbs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; &:empty { display: none; }
+  &__count { position: fixed; z-index: 2; top: 15px; left: 16px; padding: 7px 13px; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 13px; font-weight: 700; &:empty { display: none; } }
+  &__thumbs { flex: none; display: flex; justify-content: center; gap: 8px; overflow-x: auto; scrollbar-width: none; &::-webkit-scrollbar { display: none; } &:empty { display: none; }
     button { flex: 0 0 96px; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; opacity: .45; outline: 2px solid transparent; outline-offset: -2px; transition: opacity .2s, outline-color .2s;
       img { width: 100%; height: 100%; object-fit: cover; }
       &.is-active { opacity: 1; outline-color: #fff; }
       @include hover { &:hover { opacity: .85; } }
     }
   }
-  &__info { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; color: #fff;
+  &__info { flex: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; color: #fff;
+    .btn { flex-shrink: 0; }
     @include sm { flex-direction: column; align-items: stretch; }
   }
   &__meta { font-size: 13px; color: rgba(255, 255, 255, .55); font-weight: 600; }
   &__title { font: 400 1.35rem/1.25 var(--f-display); margin: 6px 0; }
-  &__text { color: rgba(255, 255, 255, .75); font-size: 15px; max-width: 64ch; }
+  &__text { color: rgba(255, 255, 255, .75); font-size: 15px; max-width: 64ch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
   &__facts { margin-top: 8px; font-weight: 700; color: #9fc0ff; font-size: 15px; &:empty { display: none; } }
   &__close, &__nav { position: absolute; z-index: 2; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .14); color: #fff; transition: background .2s;
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
@@ -200,5 +206,7 @@
   }
   &__close { top: 8px; right: 12px; position: fixed; }
   &__nav { top: 50%; transform: translateY(-50%); &--prev { left: 12px; } &--next { right: 12px; } }
-  @include sm { padding: 56px 10px 12px; &__thumbs button { flex-basis: 72px; } }
+  @include sm { padding: 64px 12px calc(12px + env(safe-area-inset-bottom)); &__wrap { gap: 12px; } &__thumbs { justify-content: flex-start; } &__thumbs button { flex-basis: 72px; } &__title { font-size: 1.15rem; } &__text { font-size: 14px; } &__nav { width: 40px; height: 40px; } }
+  // Низкий экран (телефон боком): оставляем фото и кнопку
+  @media (max-height: 560px) { padding-top: 56px; &__thumbs, &__text, &__meta { display: none; } &__info { flex-direction: row; align-items: center; } }
 }

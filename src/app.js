@@ -30,6 +30,15 @@ function assetVersion() {
   }
 }
 
+// Открыт ли сайт у посетителя по HTTPS. Учитываем прокси (X-Forwarded-Proto) и подсказки самого браузера:
+// заголовки Sec-Fetch-* браузеры шлют только на HTTPS-страницах (и на localhost).
+function isHttps(req) {
+  if (req.secure || req.protocol === 'https') return true;
+  if (/^https:/i.test(req.get('origin') || req.get('referer') || '')) return true;
+  const local = ['localhost', '127.0.0.1', '::1'].includes(req.hostname);
+  return Boolean(req.get('sec-fetch-site')) && !local;
+}
+
 function createApp() {
   const app = express();
   store.load();
@@ -75,17 +84,32 @@ function createApp() {
   app.use(express.static(path.join(ROOT, 'public'), { ...staticOpts, maxAge: isProd ? '7d' : 0 }));
 
   // Технический cookie сессии нужен ТОЛЬКО для входа в админку.
-  app.use(
-    '/admin',
-    cookieSession({
-      name: 'atv_admin',
-      secret: sessionSecret(),
-      maxAge: 1000 * 60 * 60 * 24 * 60, // владелец остаётся в админке 60 дней (удобно с телефона)
-      httpOnly: true,
-      sameSite: process.env.COOKIE_SAMESITE || 'lax',
-      secure: process.env.COOKIE_SECURE === 'true',
-    })
-  );
+  // Параметры cookie подбираются под каждый запрос автоматически — ничего настраивать не нужно:
+  //  • обычная вкладка: SameSite=Lax (+ Secure, если сайт открыт по HTTPS);
+  //  • сайт открыт внутри другого сайта (iframe, превью): SameSite=None; Secure; Partitioned —
+  //    иначе браузер молча не сохраняет вход.
+  const session = cookieSession({
+    name: 'atv_admin',
+    secret: sessionSecret(),
+    maxAge: 1000 * 60 * 60 * 24 * 60, // владелец остаётся в админке 60 дней (удобно с телефона)
+    httpOnly: true,
+    sameSite: 'lax',
+  });
+  app.use('/admin', (req, res, next) => {
+    const https = isHttps(req);
+    // Браузер на HTTPS-странице, а прокси не сообщил протокол — подсказываем это библиотеке cookie
+    if (https && req.protocol !== 'https') Object.defineProperty(req, 'protocol', { value: 'https', configurable: true });
+    session(req, res, () => {
+      const framed = https && req.get('sec-fetch-dest') === 'iframe';
+      const forceInsecure = process.env.COOKIE_SECURE === 'false';
+      Object.assign(req.sessionOptions, {
+        secure: https && !forceInsecure,
+        sameSite: framed && !forceInsecure ? 'none' : 'lax',
+        partitioned: framed && !forceInsecure,
+      });
+      next();
+    });
+  });
 
   const version = assetVersion();
   app.use((req, res, next) => {

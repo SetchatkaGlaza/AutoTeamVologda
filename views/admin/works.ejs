@@ -5,7 +5,7 @@
 <div class="list">
 <% items.forEach((it, i) => { %>
   <div class="item<%= it.active === false ? ' is-off' : '' %>">
-    <img class="item__img" src="<%= it.image %>" alt="" onerror="this.style.visibility='hidden'">
+    <img class="item__img" src="<%= it.image %>" alt="" data-hide-broken>
     <div class="item__body"><b><%= it.title %><% if (it.featured) { %><span class="badge badge--blue">★ на главной</span><% } %><% if (it.active === false) { %><span class="badge badge--off">скрыта</span><% } %></b><small><%= svcName(it.service) %><%= it.car ? ' · ' + it.car : '' %> · <%= 1 + (it.gallery || []).length %> фото</small></div>
     <%- include('_item-tools', { key: 'works', it, i, total: items.length, toggles: [['featured', '★ Убрать', 'Показывать на главной', '☆ На главную'], ['active', 'Скрыть', 'Показать/скрыть на сайте', 'Показать']] }) %>
   </div>
