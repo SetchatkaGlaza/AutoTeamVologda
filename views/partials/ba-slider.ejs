@@ -1,0 +1,8 @@
+<div class="ba-slider" data-ba style="--pos: 50%" data-cursor="Тяните">
+  <div class="ba-slider__after"><%- h.img(w.image, (w.title || '') + ' — после', { sizes: '(max-width: 900px) 100vw, 1200px' }) %></div>
+  <div class="ba-slider__before"><%- h.img(w.before, (w.title || '') + ' — до', { sizes: '(max-width: 900px) 100vw, 1200px' }) %></div>
+  <span class="ba-slider__tag ba-slider__tag--before">До</span>
+  <span class="ba-slider__tag ba-slider__tag--after">После</span>
+  <div class="ba-slider__handle" aria-hidden="true"><span><svg style="transform:scaleX(-1)"><use href="#i-chevron"/></svg><svg><use href="#i-chevron"/></svg></span></div>
+  <input class="ba-slider__range" type="range" min="0" max="100" value="50" aria-label="Сравнение до и после: <%= w.title %>">
+</div>

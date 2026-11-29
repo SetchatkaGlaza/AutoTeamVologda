@@ -1,0 +1,18 @@
+<section class="section faq" id="faq">
+  <div class="container faq__grid">
+    <div class="faq__aside">
+      <div class="section-label" data-reveal><span>08</span>Вопросы</div>
+      <h2 class="h2" data-split>Частые <em class="text-grad">вопросы</em></h2>
+      <p class="lead" data-reveal>Не нашли ответ? Позвоните — объясним по-человечески, без навязывания лишних работ.</p>
+      <a href="<%= tel %>" class="link-arrow" data-call data-reveal><%= s.phone %><svg><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="faq__list" data-stagger>
+      <% content.faq.forEach((f, i) => { %>
+      <details class="acc" data-acc<%= i === 0 ? ' open' : '' %>>
+        <summary><span class="acc__num">0<%= i + 1 %></span><span class="acc__q"><%= f.q %></span><span class="acc__ico"><svg><use href="#i-plus"/></svg></span></summary>
+        <div class="acc__body"><div class="acc__inner"><%- h.paragraphs(f.a) %></div></div>
+      </details>
+      <% }) %>
+    </div>
+  </div>
+</section>

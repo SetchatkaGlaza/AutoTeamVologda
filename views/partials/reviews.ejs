@@ -1,0 +1,41 @@
+<% const avg = reviews.reduce((a, r) => a + Number(r.rating || 5), 0) / reviews.length; %>
+<section class="section reviews" id="reviews">
+  <div class="container">
+    <div class="reviews__head">
+      <div>
+        <div class="section-label" data-reveal><span>07</span>Отзывы</div>
+        <h2 class="h2" data-split>Нам доверяют <em class="text-grad">свои машины</em></h2>
+      </div>
+      <div class="rating" data-reveal>
+        <div class="rating__num"><%= avg.toFixed(1).replace('.', ',') %></div>
+        <div>
+          <div class="stars" style="--r: <%= avg %>"><% for (let i = 0; i < 5; i++) { %><svg><use href="#i-star"/></svg><% } %></div>
+          <p><%= reviews.length %> <%= h.plural(reviews.length, ['отзыв', 'отзыва', 'отзывов']) %><% if (s.vk) { %> · <a href="<%= s.vk %>" target="_blank" rel="noopener">оставить свой</a><% } %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="reviews__slider" data-reviews data-cursor="Листайте">
+    <div class="reviews__track" data-reviews-track>
+      <% reviews.forEach(r => { %>
+      <article class="rcard">
+        <svg class="rcard__quote" viewBox="0 0 40 32" aria-hidden="true"><path d="M0 32V19C0 8 6 1.5 16 0l1.8 4.6C12 6.4 9.3 10 9 15h8v17zm22 0V19c0-11 6-17.5 16-19l1.8 4.6C34 6.4 31.3 10 31 15h8v17z"/></svg>
+        <div class="stars stars--sm" style="--r: <%= r.rating %>"><% for (let i = 0; i < 5; i++) { %><svg><use href="#i-star"/></svg><% } %></div>
+        <p class="rcard__text"><%= r.text %></p>
+        <footer class="rcard__foot">
+          <span class="rcard__ava"><%= (r.name || 'К').trim().charAt(0) %></span>
+          <span class="rcard__who"><b><%= r.name %></b><small><%= [r.car, h.fmtDate(r.date)].filter(Boolean).join(' · ') %></small></span>
+          <% if (r.url) { %><a class="rcard__src" href="<%= r.url %>" target="_blank" rel="noopener nofollow"><%= r.source || 'Источник' %><svg><use href="#i-arrow-ur"/></svg></a><% } else if (r.source) { %><span class="rcard__src"><%= r.source %></span><% } %>
+        </footer>
+      </article>
+      <% }) %>
+    </div>
+  </div>
+  <div class="container reviews__ctrl">
+    <div class="reviews__bar"><span data-reviews-bar></span></div>
+    <div class="reviews__btns">
+      <button type="button" class="round-btn" data-reviews-prev aria-label="Назад"><svg style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
+      <button type="button" class="round-btn" data-reviews-next aria-label="Вперёд"><svg><use href="#i-arrow"/></svg></button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,15 @@
+<% const svc = (services || []).find(x => x.slug === w.service); %>
+<figure class="wcard<%= w.before ? ' wcard--ba' : '' %>" data-work data-service="<%= w.service %>" data-reveal-card>
+  <button type="button" class="wcard__btn" data-lightbox
+    data-src="<%= w.image %>" data-before="<%= w.before || '' %>"
+    data-title="<%= w.title %>" data-meta="<%= [svc && svc.title, w.car].filter(Boolean).join(' · ') %>" data-text="<%= w.text %>"
+    data-cursor="Смотреть" aria-label="Открыть: <%= w.title %>">
+    <div class="wcard__img"><%- h.img(w.image, w.title, { sizes: '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw' }) %></div>
+    <% if (w.before) { %><span class="wcard__badge">До / После</span><% } %>
+    <figcaption class="wcard__cap">
+      <span class="wcard__meta"><%= [svc && svc.title, w.car].filter(Boolean).join(' · ') %></span>
+      <span class="wcard__title"><%= w.title %></span>
+    </figcaption>
+    <span class="wcard__plus"><svg><use href="#i-expand"/></svg></span>
+  </button>
+</figure>

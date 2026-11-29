@@ -1,0 +1,21 @@
+<%- include('_top', { pageTitle: item ? 'Отзыв: ' + item.name : 'Новый отзыв' }) %>
+<% const it = item || { active: true, rating: 5, date: new Date().toISOString().slice(0, 10) }; %>
+<form method="post" action="/admin/reviews/<%= item ? item.id : 'new' %>" data-dirty-check>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="a-head"><div><h1><%= item ? 'Отзыв: ' + item.name : 'Новый отзыв' %></h1></div></div>
+<% if (it.demo) { %><div class="notice">Это <b>пример</b>. После сохранения пометка «демо» снимется — сохраняйте, только если вписали настоящий отзыв.</div><% } %>
+<div class="card">
+  <div class="grid">
+    <label class="field"><span>Имя клиента</span><input type="text" name="name" value="<%= it.name || '' %>" placeholder="Только имя — так безопаснее"><small>Не публикуйте фамилию и телефон без согласия человека</small></label>
+    <label class="field"><span>Автомобиль</span><input type="text" name="car" value="<%= it.car || '' %>"></label>
+    <label class="field"><span>Оценка</span><select name="rating"><% [5,4,3,2,1].forEach(n => { %><option value="<%= n %>"<%= Number(it.rating) === n ? ' selected' : '' %>><%= '★'.repeat(n) %> <%= n %></option><% }) %></select></label>
+    <label class="field"><span>Дата</span><input type="date" name="date" value="<%= it.date || '' %>"></label>
+    <label class="field"><span>Источник</span><input type="text" name="source" value="<%= it.demo ? '' : (it.source || '') %>" placeholder="ВКонтакте, Яндекс Карты, 2ГИС…"></label>
+    <label class="field"><span>Ссылка на оригинал</span><input type="url" name="url" value="<%= it.url || '' %>" placeholder="https://…"></label>
+    <label class="field field--full"><span>Текст отзыва</span><textarea name="text" rows="6" required><%= it.text || '' %></textarea></label>
+    <label class="check"><input type="checkbox" name="active"<%= it.active !== false ? ' checked' : '' %>>Показывать на сайте</label>
+  </div>
+</div>
+<%- include('_edit-actions', { key: 'reviews' }) %>
+</form>
+<%- include('_bottom') %>

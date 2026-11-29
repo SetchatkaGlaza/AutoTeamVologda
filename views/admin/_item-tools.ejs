@@ -1,0 +1,10 @@
+<%# locals: key, it, i, total, toggles %>
+<div class="item__tools">
+  <form method="post" action="/admin/<%= key %>/<%= it.id %>/move"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="dir" value="up"><button class="btn btn--ghost btn--sm btn--icon" title="Выше"<%= i === 0 ? ' disabled' : '' %>>↑</button></form>
+  <form method="post" action="/admin/<%= key %>/<%= it.id %>/move"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="dir" value="down"><button class="btn btn--ghost btn--sm btn--icon" title="Ниже"<%= i === total - 1 ? ' disabled' : '' %>>↓</button></form>
+  <% (toggles || []).forEach(t => { %>
+  <form method="post" action="/admin/<%= key %>/<%= it.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="field" value="<%= t[0] %>"><button class="btn btn--ghost btn--sm" title="<%= t[2] %>"><%= it[t[0]] === false || (t[0] === 'featured' && !it[t[0]]) ? t[3] : t[1] %></button></form>
+  <% }) %>
+  <a class="btn btn--ghost btn--sm" href="/admin/<%= key %>/<%= it.id %>">Изменить</a>
+  <form method="post" action="/admin/<%= key %>/<%= it.id %>/delete" data-confirm="Удалить безвозвратно?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--danger btn--sm btn--icon" title="Удалить">✕</button></form>
+</div>

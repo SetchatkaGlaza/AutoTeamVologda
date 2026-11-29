@@ -1,0 +1,14 @@
+<section class="phero<%= typeof heroImage !== 'undefined' && heroImage ? ' phero--image' : '' %>">
+  <% if (typeof heroImage !== 'undefined' && heroImage) { %>
+  <div class="phero__media" data-parallax="18"><%- h.img(heroImage, heroTitle, { eager: true, sizes: '100vw' }) %></div>
+  <% } %>
+  <div class="phero__glow" aria-hidden="true"></div>
+  <div class="container phero__inner">
+    <nav class="crumbs" aria-label="Хлебные крошки" data-hero-in>
+      <a href="/">Главная</a><% (crumbs || []).forEach(c => { %><svg><use href="#i-chevron"/></svg><% if (c.href) { %><a href="<%= c.href %>"><%= c.label %></a><% } else { %><span><%= c.label %></span><% } %><% }) %>
+    </nav>
+    <h1 class="phero__title" data-hero-title><%- heroTitle %></h1>
+    <% if (typeof heroLead !== 'undefined' && heroLead) { %><p class="phero__lead" data-hero-in><%= heroLead %></p><% } %>
+  </div>
+  <svg class="phero__car" aria-hidden="true"><use href="#logo-car"/></svg>
+</section>

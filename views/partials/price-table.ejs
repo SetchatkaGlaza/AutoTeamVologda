@@ -1,0 +1,9 @@
+<div class="ptable">
+  <% (sv.prices || []).forEach(p => { %>
+  <div class="ptable__row">
+    <div class="ptable__name"><b><%= p.name %></b><% if (p.note) { %><small><%= p.note %></small><% } %></div>
+    <div class="ptable__dots" aria-hidden="true"></div>
+    <div class="ptable__price"><%= h.priceLabel(p) %><% if (p.unit) { %><small>/ <%= p.unit %></small><% } %></div>
+  </div>
+  <% }) %>
+</div>

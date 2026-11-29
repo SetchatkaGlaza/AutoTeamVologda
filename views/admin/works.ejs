@@ -1,0 +1,15 @@
+<%- include('_top', { pageTitle: title }) %>
+<% const svcName = (slug) => (content.services.find(x => x.slug === slug) || {}).title || 'Без категории'; %>
+<div class="a-head"><div><h1>Работы</h1><p>Портфолио на странице «Работы». Отмеченные ★ показываются на главной. Новые добавляются в начало.</p></div>
+<a class="btn btn--primary" href="/admin/works/new"><svg><use href="#i-plus"/></svg>Добавить работу</a></div>
+<div class="list">
+<% items.forEach((it, i) => { %>
+  <div class="item<%= it.active === false ? ' is-off' : '' %>">
+    <img class="item__img" src="<%= it.image %>" alt="">
+    <div class="item__body"><b><%= it.title %><% if (it.featured) { %><span class="badge badge--blue">★ на главной</span><% } %><% if (it.before) { %><span class="badge badge--ok">до/после</span><% } %><% if (it.active === false) { %><span class="badge badge--off">скрыта</span><% } %></b><small><%= svcName(it.service) %><%= it.car ? ' · ' + it.car : '' %></small></div>
+    <%- include('_item-tools', { key: 'works', it, i, total: items.length, toggles: [['featured', '★ Убрать', 'Показывать на главной', '☆ На главную'], ['active', 'Скрыть', 'Показать/скрыть на сайте', 'Показать']] }) %>
+  </div>
+<% }) %>
+<% if (!items.length) { %><p class="muted">Пока нет работ — добавьте первую!</p><% } %>
+</div>
+<%- include('_bottom') %>

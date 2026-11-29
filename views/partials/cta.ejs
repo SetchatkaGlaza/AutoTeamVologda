@@ -1,0 +1,23 @@
+<section class="cta" id="call" data-cta>
+  <div class="cta__glow" aria-hidden="true"></div>
+  <div class="cta__lines" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="container cta__inner">
+    <p class="eyebrow" data-reveal>Запись и консультация</p>
+    <h2 class="cta__title" data-split>Позвоните — <br>и&nbsp;мы всё <em class="text-grad">посчитаем</em></h2>
+    <a href="<%= tel %>" class="cta__phone" data-call data-magnetic="0.25" data-cursor="Позвонить">
+      <span class="cta__phone-ico"><svg><use href="#i-phone"/></svg><i></i><i></i></span>
+      <span class="cta__phone-num" data-roll><%= s.phone %></span>
+    </a>
+    <p class="cta__sub" data-reveal>Ответим на вопросы, по фото сориентируем по цене и запишем на удобное время. Осмотр и смета — бесплатно.</p>
+    <div class="cta__row" data-reveal>
+      <% messengers.forEach(m => { %>
+      <a href="<%= m.href %>" target="_blank" rel="noopener" class="chip chip--lg chip--<%= m.id %>" data-magnetic="0.3"><svg><use href="#i-<%= m.id %>"/></svg>Написать в <%= m.name %></a>
+      <% }) %>
+    </div>
+    <div class="cta__info" data-reveal>
+      <% if (status.text) { %><span class="status <%= status.open ? 'status--open' : 'status--closed' %>"><i></i><span><%= status.text %></span></span><% } %>
+      <span><svg><use href="#i-pin"/></svg><%= s.city %>, <%= s.address %></span>
+      <% h.hoursSummary(s.hours).forEach(r => { %><span><svg><use href="#i-clock"/></svg><%= r.days %> <%= r.time %></span><% }) %>
+    </div>
+  </div>
+</section>

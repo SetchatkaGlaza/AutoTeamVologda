@@ -1,0 +1,17 @@
+<div class="map" data-map data-src="https://yandex.ru/map-widget/v1/?ll=<%= s.lng %>%2C<%= s.lat %>&z=16&pt=<%= s.lng %>%2C<%= s.lat %>%2Cpm2blm&l=map" data-reveal>
+  <div class="map__fake" aria-hidden="true">
+    <svg class="map__roads" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice">
+      <path d="M-20 300 C 120 280, 220 330, 330 300 S 520 220, 640 240" />
+      <path d="M180 -20 C 200 120, 160 220, 210 470" />
+      <path d="M420 -20 C 400 140, 460 260, 430 470" class="thin"/>
+      <path d="M-20 120 L 640 160" class="thin"/>
+      <path d="M-20 400 L 640 380" class="thin"/>
+      <path d="M60 -20 L 120 470" class="thin"/>
+      <path d="M540 -20 L 520 470" class="thin"/>
+    </svg>
+    <span class="map__pin"><i></i><i></i><svg><use href="#i-pin"/></svg></span>
+    <span class="map__label"><b><%= s.brandShort %></b><%= s.address %></span>
+  </div>
+  <button type="button" class="btn btn--glass map__load" data-map-load><span class="btn__ico"><svg><use href="#i-pin"/></svg></span><span class="btn__label">Показать на карте</span></button>
+  <p class="map__note">Карта загрузится с сервера Яндекса после нажатия</p>
+</div>

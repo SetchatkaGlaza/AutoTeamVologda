@@ -1,0 +1,14 @@
+<%- include('_top', { pageTitle: title }) %>
+<div class="a-head"><div><h1>Услуги и цены</h1><p>Порядок здесь = порядок на сайте. Скрытые услуги не видны посетителям.</p></div>
+<a class="btn btn--primary" href="/admin/services/new"><svg><use href="#i-plus"/></svg>Новая услуга</a></div>
+<div class="list">
+<% items.forEach((it, i) => { %>
+  <div class="item<%= it.active === false ? ' is-off' : '' %>">
+    <% if (it.image) { %><img class="item__img" src="<%= it.image %>" alt=""><% } else { %><span class="item__img"></span><% } %>
+    <div class="item__body"><b><%= it.title %><% if (it.active === false) { %><span class="badge badge--off">скрыта</span><% } %></b><small><%= (it.prices || []).length %> поз. в прайсе · /uslugi/<%= it.slug %></small></div>
+    <%- include('_item-tools', { key: 'services', it, i, total: items.length, toggles: [['active', 'Скрыть', 'Показать/скрыть на сайте', 'Показать']] }) %>
+  </div>
+<% }) %>
+<% if (!items.length) { %><p class="muted">Пока пусто.</p><% } %>
+</div>
+<%- include('_bottom') %>

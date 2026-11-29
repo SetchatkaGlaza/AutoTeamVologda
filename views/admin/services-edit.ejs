@@ -1,0 +1,50 @@
+<%- include('_top', { pageTitle: item ? item.title : 'Новая услуга' }) %>
+<% const it = item || { active: true, prices: [{}], features: [] }; %>
+<form method="post" action="/admin/services/<%= item ? item.id : 'new' %>" enctype="multipart/form-data" data-dirty-check>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="a-head"><div><h1><%= item ? item.title : 'Новая услуга' %></h1><% if (item) { %><p><a href="/uslugi/<%= item.slug %>" target="_blank">Открыть страницу услуги ↗</a></p><% } %></div></div>
+
+<div class="card">
+  <div class="grid">
+    <label class="field"><span>Название</span><input type="text" name="title" value="<%= it.title || '' %>" required></label>
+    <label class="field"><span>Адрес страницы</span><input type="text" name="slug" value="<%= it.slug || '' %>" placeholder="создастся из названия"><small>Латиница, например pokraska. Лучше не менять у существующих услуг.</small></label>
+    <label class="field field--full"><span>Коротко (для карточки)</span><textarea name="short" rows="2"><%= it.short || '' %></textarea></label>
+    <label class="field field--full"><span>Вступление (под заголовком страницы)</span><textarea name="lead" rows="3"><%= it.lead || '' %></textarea></label>
+    <label class="field field--full"><span>Подробное описание</span><textarea name="description" rows="8"><%= it.description || '' %></textarea><small>Пустая строка — новый абзац</small></label>
+    <label class="field"><span>Сроки</span><input type="text" name="duration" value="<%= it.duration || '' %>" placeholder="1–3 дня"></label>
+    <label class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" name="active"<%= it.active !== false ? ' checked' : '' %>>Показывать на сайте</label></label>
+    <label class="field field--full"><span>Что входит (по одному пункту в строке)</span><textarea name="features" rows="5"><%= (it.features || []).join('\n') %></textarea></label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Фото</h2>
+  <p class="hint">Горизонтальное, лучше 1600 px и шире. Сайт сам сожмёт и подготовит версии для телефонов.</p>
+  <div style="max-width:480px"><%- include('_upload', { field: 'image', label: 'Обложка услуги', current: it.image, hint: '', required: false }) %></div>
+</div>
+
+<div class="card" data-rows="tpl-price">
+  <h2>Прайс</h2>
+  <p class="hint">«До» можно оставить пустым — тогда цена покажется как «от …». Галочка «от» принудительно добавляет «от».</p>
+  <div class="rows" data-rows-list>
+    <% (it.prices || []).forEach(p => { %>
+    <div class="row" data-row><span class="row__num" data-row-num></span>
+      <div class="row__fields" style="--cols:4">
+        <label class="field wide"><span>Работа</span><input type="text" data-name="prices[][name]" value="<%= p.name || '' %>"></label>
+        <label class="field"><span>Цена от, ₽</span><input type="number" data-name="prices[][min]" value="<%= p.min ?? '' %>" min="0" step="50"></label>
+        <label class="field"><span>До, ₽</span><input type="number" data-name="prices[][max]" value="<%= p.max ?? '' %>" min="0" step="50"></label>
+        <label class="field"><span>Ед.</span><input type="text" data-name="prices[][unit]" value="<%= p.unit || '' %>" placeholder="деталь"></label>
+        <label class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" data-name="prices[][from]"<%= p.from ? ' checked' : '' %>>«от»</label></label>
+        <label class="field wide"><span>Примечание</span><input type="text" data-name="prices[][note]" value="<%= p.note || '' %>"></label>
+      </div>
+      <div class="row__tools"><button type="button" class="btn btn--ghost btn--sm btn--icon" data-up>↑</button><button type="button" class="btn btn--ghost btn--sm btn--icon" data-down>↓</button><button type="button" class="btn btn--danger btn--sm btn--icon" data-remove-row>✕</button></div>
+    </div>
+    <% }) %>
+  </div>
+  <button type="button" class="btn btn--ghost btn--sm" data-add-row><svg><use href="#i-plus"/></svg>Добавить позицию</button>
+  <template id="tpl-price"><div class="row" data-row><span class="row__num" data-row-num></span><div class="row__fields" style="--cols:4"><label class="field wide"><span>Работа</span><input type="text" data-name="prices[][name]"></label><label class="field"><span>Цена от, ₽</span><input type="number" data-name="prices[][min]" min="0" step="50"></label><label class="field"><span>До, ₽</span><input type="number" data-name="prices[][max]" min="0" step="50"></label><label class="field"><span>Ед.</span><input type="text" data-name="prices[][unit]"></label><label class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" data-name="prices[][from]">«от»</label></label><label class="field wide"><span>Примечание</span><input type="text" data-name="prices[][note]"></label></div><div class="row__tools"><button type="button" class="btn btn--ghost btn--sm btn--icon" data-up>↑</button><button type="button" class="btn btn--ghost btn--sm btn--icon" data-down>↓</button><button type="button" class="btn btn--danger btn--sm btn--icon" data-remove-row>✕</button></div></div></template>
+</div>
+<%- include('_edit-actions', { key: 'services' }) %>
+</form>
+<% if (item) { %><form method="post" action="/admin/services/<%= item.id %>/delete" data-confirm="Удалить услугу «<%= item.title %>»?" class="mt"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--danger btn--sm">Удалить услугу</button></form><% } %>
+<%- include('_bottom') %>

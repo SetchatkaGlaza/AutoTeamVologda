@@ -1,0 +1,12 @@
+<%- include('_top', { pageTitle: item ? 'Вопрос' : 'Новый вопрос' }) %>
+<% const it = item || {}; %>
+<form method="post" action="/admin/faq/<%= item ? item.id : 'new' %>" data-dirty-check>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="a-head"><div><h1><%= item ? 'Вопрос' : 'Новый вопрос' %></h1></div></div>
+<div class="card"><div class="grid" style="--cols:1">
+  <label class="field"><span>Вопрос</span><input type="text" name="q" value="<%= it.q || '' %>" required></label>
+  <label class="field"><span>Ответ</span><textarea name="a" rows="6"><%= it.a || '' %></textarea></label>
+</div></div>
+<%- include('_edit-actions', { key: 'faq' }) %>
+</form>
+<%- include('_bottom') %>

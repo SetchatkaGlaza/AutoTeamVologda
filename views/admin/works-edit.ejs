@@ -1,0 +1,28 @@
+<%- include('_top', { pageTitle: item ? item.title : 'Новая работа' }) %>
+<% const it = item || { active: true, featured: false }; %>
+<form method="post" action="/admin/works/<%= item ? item.id : 'new' %>" enctype="multipart/form-data" data-dirty-check>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="a-head"><div><h1><%= item ? item.title : 'Новая работа' %></h1><p>Можно загружать фото прямо с телефона.</p></div></div>
+<div class="card">
+  <h2>Фото</h2>
+  <p class="hint">Если добавить фото «до» — на сайте появится интерактивное сравнение со шторкой. Снимайте с одной точки и одного ракурса.</p>
+  <div class="grid">
+    <%- include('_upload', { field: 'image', label: 'Фото «после» (обязательно)', current: it.image, hint: '', required: true }) %>
+    <%- include('_upload', { field: 'before', label: 'Фото «до» (по желанию)', current: it.before, hint: '', required: false }) %>
+  </div>
+</div>
+<div class="card">
+  <div class="grid">
+    <label class="field"><span>Заголовок</span><input type="text" name="title" value="<%= it.title || '' %>" placeholder="Покраска переднего крыла" required></label>
+    <label class="field"><span>Услуга</span><select name="service"><option value="">— без категории —</option><% content.services.forEach(sv => { %><option value="<%= sv.slug %>"<%= sv.slug === it.service ? ' selected' : '' %>><%= sv.title %></option><% }) %></select><small>Для фильтра на странице «Работы»</small></label>
+    <label class="field"><span>Автомобиль</span><input type="text" name="car" value="<%= it.car || '' %>" placeholder="Kia Rio, 2019"></label>
+    <div class="field" style="justify-content:flex-end;gap:12px">
+      <label class="check"><input type="checkbox" name="featured"<%= it.featured ? ' checked' : '' %>>Показывать на главной</label>
+      <label class="check"><input type="checkbox" name="active"<%= it.active !== false ? ' checked' : '' %>>Показывать на сайте</label>
+    </div>
+    <label class="field field--full"><span>Что сделали</span><textarea name="text" rows="4"><%= it.text || '' %></textarea></label>
+  </div>
+</div>
+<%- include('_edit-actions', { key: 'works' }) %>
+</form>
+<%- include('_bottom') %>

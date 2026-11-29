@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+<%- include('../partials/page-hero', { crumbs: [{ label: 'Услуги и цены' }], heroTitle: 'Услуги <em class="text-grad">и цены</em>', heroLead: 'Ориентировочные цены на основные работы. Окончательную стоимость называем после бесплатного осмотра — и она не меняется без вашего согласия.' }) %>
+
+<section class="section svc-list">
+  <div class="container">
+    <nav class="svc-list__nav" data-reveal>
+      <% services.forEach((sv, i) => { %><a href="#<%= sv.slug %>" class="chip"><span>0<%= i + 1 %></span><%= sv.title %></a><% }) %>
+    </nav>
+    <% services.forEach((sv, i) => { %>
+    <article class="svc-row" id="<%= sv.slug %>">
+      <div class="svc-row__media" data-clip-reveal>
+        <div data-parallax="-10"><%- h.img(sv.image, sv.title, { sizes: '(max-width: 900px) 100vw, 40vw' }) %></div>
+        <span class="svc-row__num">0<%= i + 1 %></span>
+      </div>
+      <div class="svc-row__body">
+        <h2 class="h3" data-split><%= sv.title %></h2>
+        <p class="lead" data-reveal><%= sv.lead || sv.short %></p>
+        <div data-reveal><%- include('../partials/price-table', { sv }) %></div>
+        <div class="svc-row__actions" data-reveal>
+          <a href="/uslugi/<%= sv.slug %>" class="btn btn--ghost"><span class="btn__label">Подробнее об услуге</span><span class="btn__arrow"><svg><use href="#i-arrow"/></svg></span></a>
+          <a href="<%= tel %>" class="btn btn--primary" data-call data-magnetic><span class="btn__ico"><svg><use href="#i-phone"/></svg></span><span class="btn__label">Записаться</span></a>
+        </div>
+      </div>
+    </article>
+    <% }) %>
+    <p class="disclaimer" data-reveal>Цены указаны для ориентира и не являются публичной офертой. Итоговая стоимость зависит от состояния автомобиля и объёма работ и согласовывается с вами до начала ремонта.</p>
+  </div>
+</section>
+<%- include('../partials/foot') %>

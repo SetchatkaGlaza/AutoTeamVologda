@@ -1,0 +1,67 @@
+<%
+  const pageTitle = typeof title !== 'undefined' && title ? `${title} — ${s.brandShort || 'ATV'} · кузовное ателье в Вологде` : s.seoTitle;
+  const pageDesc = typeof description !== 'undefined' && description ? description : s.seoDescription;
+  const canonical = siteUrl + (path === '/' ? '/' : path);
+  const ogImage = siteUrl + '/images/og.jpg';
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'AutoBodyShop',
+    name: `${s.siteName} (${s.brandShort})`,
+    description: s.seoDescription,
+    url: siteUrl + '/',
+    telephone: tel.replace('tel:', ''),
+    image: ogImage,
+    logo: siteUrl + '/images/logo/atv-full.svg',
+    priceRange: '₽₽',
+    address: { '@type': 'PostalAddress', streetAddress: s.address, addressLocality: s.city, addressRegion: 'Вологодская область', addressCountry: 'RU' },
+    geo: { '@type': 'GeoCoordinates', latitude: s.lat, longitude: s.lng },
+    openingHoursSpecification: (s.hours || []).filter(x => !x.off).map((x, i) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][s.hours.indexOf(x)],
+      opens: x.open, closes: x.close
+    })),
+    sameAs: [s.vk].filter(Boolean)
+  };
+%><!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= pageDesc %>">
+  <link rel="canonical" href="<%= canonical %>">
+  <meta name="theme-color" content="#07080B">
+  <meta name="format-detection" content="telephone=yes">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="<%= s.siteName %>">
+  <meta property="og:title" content="<%= pageTitle %>">
+  <meta property="og:description" content="<%= pageDesc %>">
+  <meta property="og:url" content="<%= canonical %>">
+  <meta property="og:image" content="<%= ogImage %>">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <% if (page === 'home') { %>
+  <link rel="preload" as="image" href="/images/site/hero-poster-sm.webp" media="(max-width: 800px)">
+  <link rel="preload" as="image" href="/images/site/hero-poster.webp" media="(min-width: 801px)">
+  <% } %>
+  <link rel="stylesheet" href="/dist/main.css?v=<%= v %>">
+  <script nonce="<%= nonce %>">
+    (function(d){var c=d.documentElement.classList;c.remove('no-js');c.add('js');
+    try{if(!sessionStorage.getItem('atv-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){c.add('is-intro')}}catch(e){}})(document);
+  </script>
+  <script type="application/ld+json"><%- JSON.stringify(schema).replace(/</g, '\\u003c') %></script>
+  <% if (typeof extraSchema !== 'undefined' && extraSchema) { %><script type="application/ld+json"><%- JSON.stringify(extraSchema).replace(/</g, '\\u003c') %></script><% } %>
+</head>
+<body class="page-<%= page %>" data-page="<%= page %>">
+<%- include('icons') %>
+<%- include('logo-symbols') %>
+<a class="skip-link" href="#main">К содержимому</a>
+<%- include('preloader') %>
+<div class="cursor" aria-hidden="true"><div class="cursor__ring"><span class="cursor__label"></span></div><div class="cursor__dot"></div></div>
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
+<div class="grain" aria-hidden="true"></div>
+<%- include('header') %>
+<main id="main">

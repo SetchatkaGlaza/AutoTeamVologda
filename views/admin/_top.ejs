@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' — ' : '' %>Админка ATV</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/dist/admin.css?v=<%= v %>">
+</head>
+<body>
+<%- include('../partials/logo-symbols') %>
+<%- include('../partials/icons') %>
+<% if (flash) { %><div class="flash flash--<%= flash.type %>" data-flash role="status"><%= flash.text %></div><% } %>
+<% if (admin) {
+  const links = [
+    ['dashboard', '/admin', 'i-shine', 'Главная'],
+    ['settings', '/admin/settings', 'i-phone', 'Контакты и тексты'],
+    ['services', '/admin/services', 'i-spray', 'Услуги и цены'],
+    ['works', '/admin/works', 'i-camera', 'Работы (фото)'],
+    ['reviews', '/admin/reviews', 'i-star', 'Отзывы'],
+    ['faq', '/admin/faq', 'i-chat', 'Вопросы и ответы'],
+    ['calculator', '/admin/calculator', 'i-doc', 'Калькулятор'],
+    ['backups', '/admin/backups', 'i-shield', 'Резервные копии'],
+  ];
+%>
+<div class="a-topbar">
+  <a href="/admin" class="a-brand" style="border:0;padding:0;margin:0"><svg><use href="#logo-atv"/></svg><span>Админка</span></a>
+  <button class="a-burger" type="button" data-admin-burger aria-label="Меню"><svg><use href="#i-chevron"/></svg></button>
+</div>
+<div class="a-layout">
+  <aside class="a-side">
+    <a href="/admin" class="a-brand"><svg><use href="#logo-atv"/></svg><span>Панель<br>управления</span></a>
+    <% links.forEach(l => { %>
+    <a href="<%= l[1] %>" class="a-nav-link<%= section === l[0] ? ' is-active' : '' %>"><svg><use href="#<%= l[2] %>"/></svg><%= l[3] %></a>
+    <% }) %>
+    <div class="a-side__bottom">
+      <a href="/" target="_blank" class="a-nav-link"><svg><use href="#i-arrow-ur"/></svg>Открыть сайт</a>
+      <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="a-nav-link" style="width:100%;border:0;background:none;font:inherit;cursor:pointer" type="submit"><svg><use href="#i-close"/></svg>Выйти</button></form>
+    </div>
+  </aside>
+  <main class="a-main">
+<% } %>

@@ -1,80 +1,126 @@
-// src/app.js
-const express = require('express');
+const fs = require('fs');
 const path = require('path');
-const app = express();
+const crypto = require('crypto');
+const express = require('express');
+const helmet = require('helmet');
+const compression = require('compression');
+const cookieSession = require('cookie-session');
 
-// ============================================
-// ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ДЛЯ EJS (ВСЕГДА ПЕРВЫМ!)
-// ============================================
-app.use((req, res, next) => {
-  res.locals.currentUrl = req.originalUrl;
-  res.locals.isDev = process.env.NODE_ENV === 'development';
-  res.locals.appUrl = process.env.APP_URL || 'http://localhost:3000';
-  res.locals.currentYear = new Date().getFullYear();
-  next();
-});
-
-// Импортируем middleware
-const securityMiddleware = require('./middlewares/security');
-const corsMiddleware = require('./middlewares/cors');
-const { globalLimiter } = require('./middlewares/rateLimiter');
-const requestLogger = require('./middlewares/requestLogger');
-const securityLoggerMiddleware = require('./middlewares/securityLogger');
-const { sessionMiddleware } = require('./middlewares/session');
-const sessionHelpers = require('./middlewares/sessionHelpers');
-const { csrfMiddleware, csrfTokenToLocals } = require('./middlewares/csrf');
-const loadSettings = require('./middlewares/loadSettings');
-
-// ============================================
-// MIDDLEWARE ЛОГИРОВАНИЯ
-// ============================================
-app.use(requestLogger);
-app.use(securityLoggerMiddleware);
-
-// ============================================
-// MIDDLEWARE БЕЗОПАСНОСТИ
-// ============================================
-app.use(securityMiddleware);
-app.use(corsMiddleware);
-app.use(globalLimiter);
-
-// ============================================
-// MIDDLEWARE СЕССИЙ
-// ============================================
-app.use(sessionMiddleware);
-app.use(sessionHelpers);
-
-// ============================================
-// ПАРСЕРЫ BODY
-// ============================================
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-
-// ============================================
-// СТАТИЧЕСКИЕ ФАЙЛЫ (СТРОГО ДО РОУТОВ!)
-// ============================================
-app.use(express.static(path.join(__dirname, '../public')));
-
-// ============================================
-// MIDDLEWARE ЗАГРУЗКИ НАСТРОЕК САЙТА
-// ============================================
-app.use(loadSettings);
-
-// ============================================
-// MIDDLEWARE CSRF-ЗАЩИТЫ
-// ============================================
-app.use(csrfTokenToLocals);
-app.use(csrfMiddleware);
-
-// ============================================
-// ИМПОРТ И ПОДКЛЮЧЕНИЕ РОУТЕРОВ (СТРОГО ПОСЛЕ ВСЕХ MIDDLEWARE!)
-// ============================================
+const store = require('./store');
+const helpers = require('./helpers');
 const publicRoutes = require('./routes/public');
 const adminRoutes = require('./routes/admin');
-const apiRoutes = require('./routes/api');
 
-app.use('/api', apiRoutes);
-app.use('/admin', adminRoutes);
-app.use('/', publicRoutes);
+const ROOT = path.join(__dirname, '..');
+const isProd = process.env.NODE_ENV === 'production';
 
-module.exports = app;
+function sessionSecret() {
+  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  const file = path.join(store.DATA_DIR, '.session-secret');
+  if (!fs.existsSync(file)) fs.writeFileSync(file, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
+  return fs.readFileSync(file, 'utf8').trim();
+}
+
+// Версия ассетов для сброса кеша браузера после пересборки
+function assetVersion() {
+  try {
+    return Math.round(fs.statSync(path.join(ROOT, 'public', 'dist', 'main.js')).mtimeMs).toString(36);
+  } catch {
+    return 'dev';
+  }
+}
+
+function createApp() {
+  const app = express();
+  store.load();
+
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(ROOT, 'views'));
+  app.set('trust proxy', process.env.TRUST_PROXY === 'false' ? false : 1);
+  app.disable('x-powered-by');
+
+  app.use((req, res, next) => {
+    res.locals.nonce = crypto.randomBytes(16).toString('base64');
+    next();
+  });
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          'default-src': ["'self'"],
+          'script-src': ["'self'", (req, res) => `'nonce-${res.locals.nonce}'`, 'https://mc.yandex.ru', 'https://yastatic.net'],
+          'style-src': ["'self'", "'unsafe-inline'"],
+          'img-src': ["'self'", 'data:', 'blob:', 'https://mc.yandex.ru', 'https://*.yandex.ru'],
+          'connect-src': ["'self'", 'https://mc.yandex.ru', 'wss://mc.yandex.ru'],
+          'frame-src': ["'self'", 'https://yandex.ru', 'https://*.yandex.ru', 'https://yandex.com'],
+          'font-src': ["'self'", 'data:'],
+          'media-src': ["'self'"],
+          'frame-ancestors': process.env.FRAME_ANCESTORS ? process.env.FRAME_ANCESTORS.split(' ') : isProd ? ["'self'"] : ['*'],
+          'upgrade-insecure-requests': isProd ? [] : null,
+        },
+      },
+      frameguard: false,
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      crossOriginEmbedderPolicy: false,
+      crossOriginResourcePolicy: { policy: 'same-site' },
+    })
+  );
+  app.use(compression());
+
+  const staticOpts = { maxAge: isProd ? '30d' : 0, etag: true };
+  app.use('/dist', express.static(path.join(ROOT, 'public', 'dist'), staticOpts));
+  app.use('/uploads', express.static(store.UPLOAD_DIR, staticOpts));
+  app.use(express.static(path.join(ROOT, 'public'), { ...staticOpts, maxAge: isProd ? '7d' : 0 }));
+
+  // Технический cookie сессии нужен ТОЛЬКО для входа в админку.
+  app.use(
+    '/admin',
+    cookieSession({
+      name: 'atv_admin',
+      secret: sessionSecret(),
+      maxAge: 1000 * 60 * 60 * 24 * 14,
+      httpOnly: true,
+      sameSite: process.env.COOKIE_SAMESITE || 'lax',
+      secure: process.env.COOKIE_SECURE === 'true',
+    })
+  );
+
+  const version = assetVersion();
+  app.use((req, res, next) => {
+    const content = store.get();
+    const s = content.settings;
+    res.locals.h = helpers;
+    res.locals.content = content;
+    res.locals.s = s;
+    res.locals.v = isProd ? version : assetVersion();
+    res.locals.path = req.path;
+    res.locals.tel = helpers.telHref(s.phone);
+    res.locals.messengers = helpers.messengers(s);
+    res.locals.status = helpers.openStatus(s.hours);
+    res.locals.siteUrl = (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+    next();
+  });
+
+  app.use('/admin', adminRoutes);
+  app.use('/', publicRoutes);
+
+  app.use((req, res) => {
+    res.status(404).render('pages/404', { title: 'Страница не найдена', page: '404' });
+  });
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    console.error(err);
+    const status = err.status || 500;
+    if (req.path.startsWith('/admin') && req.session?.admin) {
+      return res.status(status).send(`<pre style="font:14px monospace;padding:24px">Ошибка: ${helpers.escapeAttr(err.message)}\n\n<a href="javascript:history.back()">← Назад</a></pre>`);
+    }
+    res.status(status).render('pages/404', { title: 'Что-то пошло не так', page: '404', error: true });
+  });
+
+  return app;
+}
+
+module.exports = { createApp };

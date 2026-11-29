@@ -1,0 +1,12 @@
+<%- include('_top', { pageTitle: title }) %>
+<div class="a-head"><div><h1>Вопросы и ответы</h1><p>Отвечайте на то, что чаще всего спрашивают по телефону — это экономит время и вам, и клиентам.</p></div>
+<a class="btn btn--primary" href="/admin/faq/new"><svg><use href="#i-plus"/></svg>Добавить вопрос</a></div>
+<div class="list">
+<% items.forEach((it, i) => { %>
+  <div class="item">
+    <div class="item__body"><b><%= it.q %></b><small><%= it.a %></small></div>
+    <%- include('_item-tools', { key: 'faq', it, i, total: items.length, toggles: [] }) %>
+  </div>
+<% }) %>
+</div>
+<%- include('_bottom') %>

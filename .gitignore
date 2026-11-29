@@ -1,9 +1,14 @@
-cat << 'EOF' > .gitignore
 node_modules/
-.env
-logs/*.log
 public/dist/
-public/uploads/
-.DS_Store
+.env
 *.log
-EOF
+.DS_Store
+
+# Рабочие данные сайта (контент из админки, фото, копии) — живут только на сервере
+data/content.json
+data/backups/
+data/uploads/
+data/.session-secret
+
+# Исходники картинок в высоком качестве (в репозитории — уже оптимизированные WebP)
+assets-src/

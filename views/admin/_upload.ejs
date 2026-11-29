@@ -1,0 +1,8 @@
+<%# locals: field, label, current, hint, required %>
+<div class="upload<%= current ? ' has-image' : '' %>">
+  <span style="font-size:13px;font-weight:700;color:var(--text-2)"><%= label %></span>
+  <div class="upload__box"><img id="pv-<%= field %>" src="<%= current || '' %>" alt=""><span>Фото не выбрано</span></div>
+  <input type="file" name="<%= field %>" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-preview="pv-<%= field %>"<%= required && !current ? ' required' : '' %>>
+  <% if (hint) { %><small class="muted"><%= hint %></small><% } %>
+  <% if (current && !required) { %><label class="check"><input type="checkbox" name="<%= field %>_remove">Удалить фото</label><% } %>
+</div>
