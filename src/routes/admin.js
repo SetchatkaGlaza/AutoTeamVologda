@@ -56,10 +56,7 @@ router.use((req, res, next) => {
 });
 
 router.use(express.urlencoded({ extended: true, limit: '2mb' }));
-const files = upload.fields([
-  { name: 'image', maxCount: 1 },
-  { name: 'before', maxCount: 1 },
-]);
+const files = upload.fields([{ name: 'image', maxCount: 1 }]);
 
 function verifyCsrf(req, res, next) {
   // Доп. защита: если браузер прислал Origin — он должен совпадать с нашим хостом.
@@ -173,34 +170,6 @@ router.post('/settings', verifyCsrf, (req, res) => {
   });
   flash(req, 'ok', 'Настройки сохранены');
   res.redirect('/admin/settings');
-});
-
-// ---------- калькулятор ----------
-router.get('/calculator', (req, res) => res.render('admin/calculator', { section: 'calculator' }));
-
-router.post('/calculator', verifyCsrf, (req, res) => {
-  const b = req.body;
-  store.update((c) => {
-    const calc = c.calculator;
-    toArray(b.classes).forEach((x, i) => {
-      if (!calc.classes[i]) return;
-      calc.classes[i].name = str(x.name, 40) || calc.classes[i].name;
-      calc.classes[i].hint = str(x.hint, 60);
-      calc.classes[i].k = num(x.k) ?? calc.classes[i].k;
-    });
-    if (b.works !== undefined) {
-      const works = toArray(b.works)
-        .map((x, i) => ({ id: calc.works[i]?.id || store.newId('cw'), name: str(x.name, 60), min: num(x.min) || 0, max: num(x.max) || num(x.min) || 0 }))
-        .filter((x) => x.name);
-      if (works.length) calc.works = works;
-    }
-    toArray(b.parts).forEach((x, i) => {
-      if (!calc.parts[i]) return;
-      calc.parts[i].k = num(x.k) ?? calc.parts[i].k;
-    });
-  });
-  flash(req, 'ok', 'Калькулятор обновлён');
-  res.redirect('/admin/calculator');
 });
 
 // ---------- универсальный CRUD для коллекций ----------
@@ -334,12 +303,12 @@ collection({
       featured: bool(b.featured),
       active: bool(b.active),
       image,
-      before: await imageField(f, 'before', existing, b),
+      before: '',
     };
   },
   onDelete: (item) => {
     removeImage(item.image);
-    removeImage(item.before);
+    if (item.before) removeImage(item.before);
   },
 });
 

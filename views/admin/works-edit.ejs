@@ -5,10 +5,9 @@
 <div class="a-head"><div><h1><%= item ? item.title : 'Новая работа' %></h1><p>Можно загружать фото прямо с телефона.</p></div></div>
 <div class="card">
   <h2>Фото</h2>
-  <p class="hint">Если добавить фото «до» — на сайте появится интерактивное сравнение со шторкой. Снимайте с одной точки и одного ракурса.</p>
-  <div class="grid">
-    <%- include('_upload', { field: 'image', label: 'Фото «после» (обязательно)', current: it.image, hint: '', required: true }) %>
-    <%- include('_upload', { field: 'before', label: 'Фото «до» (по желанию)', current: it.before, hint: '', required: false }) %>
+  <p class="hint">Горизонтальное фото готовой работы. Подойдёт обычное фото с телефона при хорошем свете.</p>
+  <div style="max-width:520px">
+    <%- include('_upload', { field: 'image', label: 'Фото работы (обязательно)', current: it.image, hint: '', required: true }) %>
   </div>
 </div>
 <div class="card">

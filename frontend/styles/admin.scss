@@ -24,7 +24,7 @@ h1, h2, h3, p { margin: 0; }
   @media (max-width: 900px) { position: fixed; inset: 0 30% 0 0; z-index: 50; transform: translateX(-105%); transition: transform .35s; .nav-open & { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.6); } }
 }
 .a-brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 20px; margin-bottom: 8px; border-bottom: 1px solid var(--line); text-decoration: none;
-  svg { width: 56px; height: auto; aspect-ratio: 252/108; color: #fff; }
+  svg { width: 56px; height: auto; aspect-ratio: 246/99.9; color: #fff; }
   span { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 }
 .a-nav-link { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; color: var(--text-2); font-weight: 600; transition: background .2s, color .2s;
@@ -135,7 +135,7 @@ textarea { resize: vertical; min-height: 110px; line-height: 1.55; }
 .login { min-height: 100vh; display: grid; place-items: center; padding: 20px;
   background: radial-gradient(50% 40% at 50% 30%, rgba(46,123,255,.2), transparent 70%), var(--bg);
   &__card { width: min(400px, 100%); padding: 36px 30px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line-2); display: grid; gap: 16px;
-    svg { width: 96px; height: auto; aspect-ratio: 252/108; color: #fff; margin: 0 auto 6px; }
+    svg { width: 96px; height: auto; aspect-ratio: 246/99.9; color: #fff; margin: 0 auto 6px; }
     h1 { text-align: center; font-size: 18px; font-weight: 800; }
     p { text-align: center; color: var(--muted); font-size: 14px; }
   }

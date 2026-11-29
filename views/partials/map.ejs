@@ -1,17 +1,17 @@
-<section class="section mapblock" id="contacts">
-  <div class="container mapblock__grid">
-    <div class="mapblock__info">
-      <div class="section-label" data-reveal><span>09</span>Как нас найти</div>
-      <h2 class="h2" data-split><%= s.address %></h2>
-      <p class="lead" data-reveal><%= s.city %>. <%= s.addressNote %></p>
-      <ul class="mapblock__list" data-stagger>
+<section class="section" id="contacts">
+  <div class="container mapblock">
+    <div class="mapblock__info" data-reveal>
+      <p class="kicker">Как нас найти</p>
+      <h2 class="h2"><%= s.address %></h2>
+      <p class="lead"><%= s.city %>. <%= s.addressNote %></p>
+      <ul class="mapblock__list">
         <li><svg><use href="#i-phone"/></svg><div><small>Телефон</small><a href="<%= tel %>" data-call><%= s.phone %></a></div></li>
         <li><svg><use href="#i-clock"/></svg><div><small>Режим работы</small><% h.hoursSummary(s.hours).forEach(r => { %><span><%= r.days %>: <%= r.time %></span><% }) %></div></li>
         <% if (messengers.length) { %><li><svg><use href="#i-chat"/></svg><div><small>Мессенджеры</small><span class="mapblock__msg"><% messengers.forEach(m => { %><a href="<%= m.href %>" target="_blank" rel="noopener"><%= m.name %></a><% }) %></span></div></li><% } %>
       </ul>
-      <div class="mapblock__btns" data-reveal>
-        <a class="btn btn--primary" href="https://yandex.ru/maps/?rtext=~<%= s.lat %>,<%= s.lng %>&rtt=auto" target="_blank" rel="noopener" data-magnetic><span class="btn__ico"><svg><use href="#i-route"/></svg></span><span class="btn__label">Маршрут в Яндекс Картах</span></a>
-        <a class="btn btn--ghost" href="https://2gis.ru/geo/<%= s.lng %>,<%= s.lat %>" target="_blank" rel="noopener"><span class="btn__label">Открыть в 2ГИС</span><span class="btn__arrow"><svg><use href="#i-arrow-ur"/></svg></span></a>
+      <div class="mapblock__btns">
+        <a class="btn btn--primary" href="https://yandex.ru/maps/?rtext=~<%= s.lat %>,<%= s.lng %>&rtt=auto" target="_blank" rel="noopener"><svg><use href="#i-route"/></svg><span>Маршрут в Яндекс Картах</span></a>
+        <a class="btn btn--outline" href="https://2gis.ru/geo/<%= s.lng %>,<%= s.lat %>" target="_blank" rel="noopener"><span>Открыть в 2ГИС</span></a>
       </div>
     </div>
     <%- include('map-frame') %>

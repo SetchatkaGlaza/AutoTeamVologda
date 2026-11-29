@@ -4,59 +4,45 @@
 <footer class="footer">
   <div class="container">
     <div class="footer__top">
-      <div class="footer__brand">
-        <a href="/" class="logo logo--lg" aria-label="На главную">
-          <svg class="logo__mark"><use href="#logo-atv"/></svg>
-          <span class="logo__text"><b>AutoTeam</b><span>Vologda</span></span>
-        </a>
-        <p><%= s.tagline %>. Покраска, сварка, полировка и ремонт бамперов — с честной сметой и гарантией.</p>
-      </div>
+      <a href="/" class="footer__logo" aria-label="На главную"><%- include('logo-lockup') %></a>
       <div class="footer__col">
         <h3>Услуги</h3>
         <% content.services.filter(x => x.active !== false).forEach(x => { %><a href="/uslugi/<%= x.slug %>"><%= x.title %></a><% }) %>
       </div>
       <div class="footer__col">
         <h3>Сайт</h3>
-        <a href="/uslugi">Цены</a><a href="/#calc">Калькулятор</a><a href="/raboty">Работы</a><a href="/kontakty">Контакты</a>
+        <a href="/uslugi">Цены</a><a href="/raboty">Работы</a><a href="/#reviews">Отзывы</a><a href="/kontakty">Контакты</a>
       </div>
       <div class="footer__col">
         <h3>Связь</h3>
         <a href="<%= tel %>" class="footer__phone" data-call><%= s.phone %></a>
         <% messengers.forEach(m => { %><a href="<%= m.href %>" target="_blank" rel="noopener"><%= m.name %></a><% }) %>
         <span><%= s.city %>, <%= s.address %></span>
+        <% h.hoursSummary(s.hours).forEach(r => { %><span><%= r.days %>: <%= r.time %></span><% }) %>
       </div>
     </div>
-    <div class="footer__giant" aria-hidden="true"><svg><use href="#logo-atv"/></svg></div>
     <div class="footer__bottom">
       <span>© <%= new Date().getFullYear() %> <%= s.siteName %></span>
-      <span>Цены на сайте — ориентировочные и не являются публичной офертой</span>
+      <span>Цены на сайте ориентировочные и не являются публичной офертой</span>
       <a href="/politika">Сайт не собирает персональные данные</a>
     </div>
   </div>
 </footer>
 
-<!-- Нижняя панель на мобильных: всегда под пальцем -->
-<nav class="dock" aria-label="Быстрая связь" data-dock>
-  <a href="<%= tel %>" class="dock__call" data-call><span class="dock__pulse"></span><svg><use href="#i-phone"/></svg><span>Позвонить</span></a>
+<nav class="dock" aria-label="Быстрая связь">
+  <a href="<%= tel %>" class="dock__call" data-call><svg><use href="#i-phone"/></svg><span>Позвонить</span></a>
   <% const firstMsg = messengers[0]; if (firstMsg) { %>
   <a href="<%= firstMsg.href %>" target="_blank" rel="noopener" class="dock__btn"><svg><use href="#i-<%= firstMsg.id %>"/></svg><span><%= firstMsg.name %></span></a>
   <% } %>
   <a href="https://yandex.ru/maps/?rtext=~<%= s.lat %>,<%= s.lng %>&rtt=auto" target="_blank" rel="noopener" class="dock__btn"><svg><use href="#i-route"/></svg><span>Маршрут</span></a>
 </nav>
 
-<!-- Плавающая кнопка звонка (десктоп) -->
-<a href="<%= tel %>" class="fab" data-fab data-call aria-label="Позвонить <%= s.phone %>">
-  <span class="fab__ring"></span><span class="fab__ring"></span>
-  <svg><use href="#i-phone"/></svg>
-  <span class="fab__tip"><small>Звоните, ответим</small><b><%= s.phone %></b></span>
-</a>
-
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
 <% if (s.metrikaId) { %>
 <div class="consent" data-consent data-metrika="<%= s.metrikaId %>" hidden>
   <p>Мы используем Яндекс.Метрику, чтобы понимать, какие страницы полезны. Она использует cookie. <a href="/politika">Подробнее</a></p>
-  <div><button type="button" class="btn btn--primary btn--sm" data-consent-yes>Разрешить</button><button type="button" class="btn btn--ghost btn--sm" data-consent-no>Отказаться</button></div>
+  <div><button type="button" class="btn btn--primary btn--sm" data-consent-yes>Разрешить</button><button type="button" class="btn btn--outline btn--sm" data-consent-no>Отказаться</button></div>
 </div>
 <% } %>
 

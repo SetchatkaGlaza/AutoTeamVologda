@@ -27,6 +27,24 @@ function withDefaults(target, defaults) {
   return out;
 }
 
+// Встроенные картинки сайта (/images/site/…) могли смениться в новой версии.
+// Если файла больше нет — подставляем картинку из контента по умолчанию (по id), иначе убираем ссылку.
+const PUBLIC_DIR = path.join(ROOT, 'public');
+const missingSiteImage = (src) =>
+  typeof src === 'string' && src.startsWith('/images/site/') && !fs.existsSync(path.join(PUBLIC_DIR, src));
+
+function fixSiteImages(content, defaults) {
+  for (const key of ['services', 'works']) {
+    const byId = new Map((defaults[key] || []).map((x) => [x.id, x]));
+    for (const item of content[key] || []) {
+      for (const field of ['image', 'before']) {
+        if (missingSiteImage(item[field])) item[field] = (byId.get(item.id) || {})[field] || '';
+      }
+    }
+  }
+  return content;
+}
+
 let cache = null;
 
 function readDefaults() {
@@ -41,7 +59,7 @@ function load() {
     return cache;
   }
   try {
-    cache = withDefaults(JSON.parse(fs.readFileSync(CONTENT_FILE, 'utf8')), defaults);
+    cache = fixSiteImages(withDefaults(JSON.parse(fs.readFileSync(CONTENT_FILE, 'utf8')), defaults), defaults);
   } catch (err) {
     console.error('[store] content.json повреждён, используется контент по умолчанию:', err.message);
     cache = defaults;

@@ -1,16 +1,14 @@
-<%- include('../partials/head', { title: typeof title !== 'undefined' ? title : 'Страница не найдена' }) %>
-<section class="nf" data-nf>
-  <div class="nf__glow" aria-hidden="true"></div>
+<%- include('../partials/head') %>
+<section class="nf">
   <div class="container nf__inner">
-    <p class="eyebrow" data-hero-in><%= typeof error !== 'undefined' && error ? 'Ошибка сервера' : 'Ошибка 404' %></p>
-    <div class="nf__code" aria-hidden="true"><span>4</span><span class="nf__wheel"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="8"/><path d="M50 20v22M50 58v22M20 50h22M58 50h22M29 29l15 15M56 56l15 15M29 71l15-15M56 44l15-15"/></svg></span><span>4</span></div>
-    <h1 class="nf__title" data-hero-title>Похоже, мы <em class="text-grad">свернули не туда</em></h1>
-    <p class="nf__text" data-hero-in>Такой страницы нет — но машину мы всё равно починим. Вернитесь на главную или просто позвоните.</p>
-    <div class="nf__actions" data-hero-in>
-      <a href="/" class="btn btn--glass" data-magnetic><span class="btn__label">На главную</span><span class="btn__arrow"><svg><use href="#i-arrow"/></svg></span></a>
-      <a href="<%= tel %>" class="btn btn--primary" data-call data-magnetic><span class="btn__ico"><svg><use href="#i-phone"/></svg></span><span class="btn__label"><%= s.phone %></span></a>
+    <svg class="nf__logo hero__in" style="--d:0" aria-hidden="true"><use href="#logo-car"/></svg>
+    <p class="kicker hero__in" style="--d:1"><%= typeof error !== 'undefined' && error ? 'Ошибка сервера' : 'Ошибка 404' %></p>
+    <h1 class="nf__title hero__in" style="--d:2">Похоже, мы свернули не туда</h1>
+    <p class="nf__text hero__in" style="--d:3">Такой страницы нет, но машину мы всё равно починим. Вернитесь на главную или просто позвоните.</p>
+    <div class="nf__actions hero__in" style="--d:4">
+      <a href="/" class="btn btn--outline"><span>На главную</span></a>
+      <a href="<%= tel %>" class="btn btn--primary" data-call><svg><use href="#i-phone"/></svg><span><%= s.phone %></span></a>
     </div>
-    <div class="nf__road" aria-hidden="true"><svg class="nf__car"><use href="#logo-car"/></svg></div>
   </div>
 </section>
 <%- include('../partials/foot', { noCta: true }) %>

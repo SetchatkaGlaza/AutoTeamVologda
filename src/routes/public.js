@@ -4,7 +4,7 @@ const store = require('../store');
 const router = express.Router();
 
 const activeServices = () => store.get().services.filter((s) => s.active !== false);
-const activeWorks = () => store.get().works.filter((w) => w.active !== false);
+const activeWorks = () => store.get().works.filter((w) => w.active !== false && w.image);
 const activeReviews = () => store.get().reviews.filter((r) => r.active !== false);
 
 router.get('/', (req, res) => {
@@ -13,7 +13,6 @@ router.get('/', (req, res) => {
     page: 'home',
     services: activeServices(),
     featured: works.filter((w) => w.featured).slice(0, 6),
-    beforeAfter: works.filter((w) => w.before),
     reviews: activeReviews(),
   });
 });
@@ -45,7 +44,7 @@ router.get('/raboty', (req, res) => {
   res.render('pages/works', {
     page: 'works',
     title: 'Наши работы',
-    description: 'Фото работ кузовного ателье ATV: покраска, сварка, полировка, ремонт бамперов. До и после.',
+    description: 'Фото работ кузовного ателье ATV: покраска, сварка, полировка, ремонт бамперов.',
     works: activeWorks(),
     services: activeServices(),
   });
