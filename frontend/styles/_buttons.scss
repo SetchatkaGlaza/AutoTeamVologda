@@ -1,109 +1,30 @@
 @use 'tokens' as *;
 
 .btn {
-  --h: 56px;
-  position: relative;
-  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-  height: var(--h);
-  padding: 0 26px 0 8px;
-  border-radius: 99px;
-  font-weight: 700; font-size: 15px; letter-spacing: -0.005em;
-  white-space: nowrap;
-  isolation: isolate;
-  overflow: hidden;
-  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), background-color 0.3s, color 0.3s, border-color 0.3s;
-  will-change: transform;
-  &:not(:has(.btn__ico)) { padding-left: 26px; }
-  &:has(.btn__arrow) { padding-right: 8px; }
-
-  &__ico, &__arrow {
-    display: grid; place-items: center;
-    width: calc(var(--h) - 16px); height: calc(var(--h) - 16px);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.16);
-    transition: transform 0.5s var(--ease), background 0.3s;
-    svg { width: 18px; height: 18px; }
-  }
-  &__label { position: relative; z-index: 1; }
-  &__label--stack { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15;
-    small { font-size: 11.5px; font-weight: 600; opacity: 0.8; letter-spacing: 0.02em; }
-    b { font-size: 17px; font-weight: 800; font-family: var(--f-text); letter-spacing: 0.01em; }
-  }
-
-  // блик, пробегающий по кнопке
-  &::after {
-    content: ''; position: absolute; inset: 0; z-index: 0;
-    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
-    transform: translateX(-120%);
-    transition: transform 0.9s var(--ease);
-  }
-  @include hover {
-    &:hover::after { transform: translateX(120%); }
-    &:hover .btn__ico { transform: rotate(-12deg) scale(1.06); }
-    &:hover .btn__arrow { transform: translateX(3px) rotate(-45deg); }
-  }
-  &:active { transform: scale(0.97); }
-
-  &--primary {
-    background: var(--grad); color: #fff;
-    box-shadow: 0 10px 30px -10px rgba(46, 123, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    @include hover { &:hover { box-shadow: 0 18px 44px -12px rgba(60, 170, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.3); } }
-  }
-  &--glass {
-    background: rgba(255, 255, 255, 0.06); color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    @include hover { &:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); } }
-  }
-  &--ghost {
-    background: transparent; color: var(--text);
-    border: 1px solid var(--line-2);
-    .btn__ico, .btn__arrow { background: rgba(255, 255, 255, 0.07); }
-    @include hover { &:hover { border-color: var(--accent); background: rgba(46, 123, 255, 0.08); } }
-  }
-  &--dark { background: var(--light-text); color: #fff; .btn__ico { background: var(--grad); } }
-  &--sm { --h: 46px; font-size: 14px; padding-right: 20px; &:not(:has(.btn__ico)) { padding-left: 20px; } }
-  &--xl { --h: 68px; font-size: 16px; padding-right: 32px; &:has(.btn__arrow) { padding-right: 10px; } &:not(:has(.btn__ico)) { padding-left: 32px; } }
-  &--block { width: 100%; justify-content: flex-start; }
-  &--icon { width: var(--h); padding: 0 !important; svg { width: 20px; height: 20px; position: relative; z-index: 1; } }
-}
-
-.chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 40px; padding: 0 16px;
-  border-radius: 99px;
-  border: 1px solid var(--line-2);
-  background: rgba(255, 255, 255, 0.03);
-  font-size: 14px; font-weight: 600; color: var(--text);
-  transition: background 0.3s, border-color 0.3s, transform 0.3s var(--ease), color 0.3s;
+  --h: 50px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: var(--h); padding: 0 22px; border-radius: 999px;
+  font: 700 15px/1.1 var(--f-text); white-space: nowrap; text-align: center;
+  border: 1px solid transparent;
+  transition: background-color .2s, color .2s, border-color .2s, transform .2s var(--ease), box-shadow .2s;
   svg { width: 18px; height: 18px; }
-  span { font-family: var(--f-mono); font-size: 11px; color: var(--accent-2); }
-  @include hover { &:hover { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.07); } }
-  &--lg { height: 52px; padding: 0 22px; font-size: 15px; svg { width: 20px; height: 20px; } }
-  &--whatsapp svg { color: #25d366; }
-  &--telegram svg { color: #2aabee; }
-  &--vk svg { color: #4c8dff; }
-  &--max svg { color: #a77bff; }
+  &:active { transform: scale(.98); }
+
+  &--primary { background: var(--accent); color: #fff; box-shadow: 0 8px 20px -10px rgba(31, 91, 255, .7);
+    @include hover { &:hover { background: var(--accent-ink); } }
+  }
+  &--outline { border-color: var(--line-2); background: var(--white); color: var(--ink);
+    @include hover { &:hover { border-color: var(--ink); } }
+  }
+  &--light { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .18);
+    @include hover { &:hover { background: #fff; color: var(--ink); } }
+  }
+  &--sm { --h: 42px; padding: 0 16px; font-size: 14px; svg { width: 16px; height: 16px; } }
+  &--lg { --h: 58px; padding: 0 26px; font-size: 16px; }
+  &--block { width: 100%; }
 }
 
-.round-btn {
-  display: grid; place-items: center;
-  width: 56px; height: 56px; border-radius: 50%;
-  border: 1px solid var(--line-2);
-  transition: background 0.3s, border-color 0.3s, transform 0.3s var(--ease);
-  svg { width: 20px; height: 20px; }
-  @include hover { &:hover { background: var(--accent); border-color: var(--accent); } }
-  &:active { transform: scale(0.94); }
-  &:disabled { opacity: 0.35; pointer-events: none; }
-}
-
-.link-arrow {
-  display: inline-flex; align-items: center; gap: 10px;
-  font-weight: 700; font-size: 15px;
-  padding-bottom: 6px;
-  background: linear-gradient(var(--accent-2), var(--accent-2)) left bottom / 0 1px no-repeat,
-    linear-gradient(var(--line-2), var(--line-2)) left bottom / 100% 1px no-repeat;
-  transition: background-size 0.5s var(--ease), color 0.3s;
-  svg { width: 18px; height: 18px; transition: transform 0.4s var(--ease); }
-  @include hover { &:hover { background-size: 100% 1px, 100% 1px; color: var(--accent-2); svg { transform: translateX(4px); } } }
+.btn__stack { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left;
+  small { font-size: 12px; font-weight: 600; opacity: .8; }
+  b { font-size: 17px; letter-spacing: .01em; }
 }

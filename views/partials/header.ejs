@@ -1,7 +1,6 @@
 <%
   const nav = [
     { href: '/uslugi', label: 'Услуги и цены', key: 'services' },
-    { href: '/#calc', label: 'Калькулятор', key: 'calc' },
     { href: '/raboty', label: 'Работы', key: 'works' },
     { href: '/#reviews', label: 'Отзывы', key: 'reviews' },
     { href: '/kontakty', label: 'Контакты', key: 'contacts' },
@@ -9,53 +8,41 @@
   const isActive = (n) => (n.key === page) || (n.key === 'services' && page === 'service');
 %>
 <% if (s.announcement && s.announcement.enabled && s.announcement.text) { %>
-<div class="announce">
-  <div class="announce__track"><% for (let i = 0; i < 6; i++) { %><span><%= s.announcement.text %></span><i>✦</i><% } %></div>
-</div>
+<div class="announce"><div class="container"><%= s.announcement.text %></div></div>
 <% } %>
 <header class="header" data-header>
   <div class="header__inner container">
-    <a href="/" class="logo" aria-label="<%= s.siteName %> — на главную">
-      <svg class="logo__mark"><use href="#logo-atv"/></svg>
-      <span class="logo__text"><b>AutoTeam</b><span>Vologda</span></span>
+    <a href="/" class="brand" aria-label="<%= s.siteName %> — на главную">
+      <svg class="brand__atv" aria-hidden="true"><use href="#logo-atv"/></svg>
+      <span class="brand__side" aria-hidden="true">
+        <svg class="brand__word"><use href="#logo-word"/></svg>
+        <svg class="brand__car"><use href="#logo-car"/></svg>
+      </span>
     </a>
     <nav class="nav" aria-label="Основная навигация">
-      <% nav.forEach(n => { %>
-      <a href="<%= n.href %>" class="nav__link<%= isActive(n) ? ' is-active' : '' %>"><span data-text="<%= n.label %>"><%= n.label %></span></a>
-      <% }) %>
+      <% nav.forEach(n => { %><a href="<%= n.href %>" class="nav__link<%= isActive(n) ? ' is-active' : '' %>"><%= n.label %></a><% }) %>
     </nav>
     <div class="header__actions">
-      <% if (status.text) { %>
-      <span class="status <%= status.open ? 'status--open' : 'status--closed' %>" data-open-status><i></i><span><%= status.text %></span></span>
-      <% } %>
-      <a href="<%= tel %>" class="header__phone" data-call><%= s.phone %></a>
-      <a href="<%= tel %>" class="btn btn--primary btn--sm header__call" data-call data-magnetic>
-        <span class="btn__ico"><svg><use href="#i-phone"/></svg></span><span class="btn__label">Позвонить</span>
-      </a>
+      <div class="header__contact">
+        <a href="<%= tel %>" class="header__phone" data-call><%= s.phone %></a>
+        <% if (status.text) { %><span class="status <%= status.open ? 'status--open' : 'status--closed' %>"><i></i><%= status.text %></span><% } %>
+      </div>
+      <a href="<%= tel %>" class="btn btn--primary btn--sm header__call" data-call><svg><use href="#i-phone"/></svg><span>Позвонить</span></a>
       <button class="burger" type="button" data-burger aria-label="Открыть меню" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
     </div>
   </div>
 </header>
 
 <div class="menu" id="menu" data-menu aria-hidden="true">
-  <div class="menu__bg"></div>
-  <div class="menu__inner container">
-    <nav class="menu__nav">
-      <a href="/" class="menu__link"><small>00</small><span>Главная</span></a>
-      <% nav.forEach((n, i) => { %>
-      <a href="<%= n.href %>" class="menu__link"><small>0<%= i + 1 %></small><span><%= n.label %></span></a>
-      <% }) %>
-    </nav>
-    <div class="menu__aside">
-      <p class="eyebrow">Звоните — ответим сразу</p>
-      <a href="<%= tel %>" class="menu__phone" data-call><%= s.phone %></a>
-      <div class="menu__msg">
-        <% messengers.forEach(m => { %>
-        <a href="<%= m.href %>" target="_blank" rel="noopener" class="chip chip--<%= m.id %>"><svg><use href="#i-<%= m.id %>"/></svg><%= m.name %></a>
-        <% }) %>
-      </div>
-      <p class="menu__addr"><svg><use href="#i-pin"/></svg><%= s.city %>, <%= s.address %></p>
-      <% h.hoursSummary(s.hours).forEach(r => { %><p class="menu__hours"><svg><use href="#i-clock"/></svg><%= r.days %> · <%= r.time %></p><% }) %>
+  <nav class="menu__nav container">
+    <a href="/" class="menu__link">Главная</a>
+    <% nav.forEach(n => { %><a href="<%= n.href %>" class="menu__link"><%= n.label %></a><% }) %>
+  </nav>
+  <div class="menu__foot container">
+    <a href="<%= tel %>" class="btn btn--primary btn--lg btn--block" data-call><svg><use href="#i-phone"/></svg><span><%= s.phone %></span></a>
+    <div class="menu__msg">
+      <% messengers.forEach(m => { %><a href="<%= m.href %>" target="_blank" rel="noopener" class="btn btn--outline btn--sm"><svg><use href="#i-<%= m.id %>"/></svg><span><%= m.name %></span></a><% }) %>
     </div>
+    <p class="menu__addr"><%= s.city %>, <%= s.address %> · <% h.hoursSummary(s.hours).forEach((r, i) => { %><%= i ? ', ' : '' %><%= r.days %> <%= r.time %><% }) %></p>
   </div>
 </div>

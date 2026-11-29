@@ -4,26 +4,26 @@
 <section class="section svc-detail">
   <div class="container svc-detail__grid">
     <div class="svc-detail__main">
-      <div class="section-label" data-reveal><span>01</span>Об услуге</div>
+      <p class="kicker" data-reveal>Об услуге</p>
       <div class="prose" data-reveal><%- h.paragraphs(service.description) %></div>
       <% if ((service.features || []).length) { %>
-      <ul class="feat-list" data-stagger>
+      <ul class="feat-list" data-reveal>
         <% service.features.forEach(f => { %><li><span><svg><use href="#i-check"/></svg></span><%= f %></li><% }) %>
       </ul>
       <% } %>
-      <div class="section-label section-label--mt" data-reveal><span>02</span>Цены</div>
+      <p class="kicker kicker--mt" data-reveal>Цены</p>
       <div data-reveal><%- include('../partials/price-table', { sv: service }) %></div>
       <p class="disclaimer" data-reveal>Цены ориентировочные. Точную стоимость назовём после бесплатного осмотра.</p>
     </div>
     <aside class="svc-detail__aside">
       <div class="side-card" data-reveal>
         <% const mp = h.minPrice(service); if (mp) { %><p class="side-card__price"><small>Стоимость</small>от <%= h.fmtNum(mp) %>&nbsp;₽</p><% } %>
-        <% if (service.duration) { %><p class="side-card__row"><svg><use href="#i-clock"/></svg>Срок: <b><%= service.duration %></b></p><% } %>
-        <p class="side-card__row"><svg><use href="#i-doc"/></svg>Осмотр и смета — <b>бесплатно</b></p>
-        <p class="side-card__row"><svg><use href="#i-shield"/></svg>Гарантия на работы</p>
-        <a href="<%= tel %>" class="btn btn--primary btn--block" data-call data-magnetic><span class="btn__ico"><svg><use href="#i-phone"/></svg></span><span class="btn__label btn__label--stack"><small>Позвонить</small><b><%= s.phone %></b></span></a>
+        <% if (service.duration) { %><p class="side-card__row"><svg><use href="#i-clock"/></svg><span>Срок: <b><%= service.duration %></b></span></p><% } %>
+        <p class="side-card__row"><svg><use href="#i-doc"/></svg><span>Осмотр и смета — <b>бесплатно</b></span></p>
+        <p class="side-card__row"><svg><use href="#i-shield"/></svg><span>Гарантия на работы</span></p>
+        <a href="<%= tel %>" class="btn btn--primary btn--block" data-call><svg><use href="#i-phone"/></svg><span class="btn__stack"><small>Позвонить</small><b><%= s.phone %></b></span></a>
         <% messengers.slice(0, 2).forEach(m => { %>
-        <a href="<%= m.href %>" target="_blank" rel="noopener" class="btn btn--ghost btn--block"><span class="btn__ico"><svg><use href="#i-<%= m.id %>"/></svg></span><span class="btn__label">Прислать фото в <%= m.name %></span></a>
+        <a href="<%= m.href %>" target="_blank" rel="noopener" class="btn btn--outline btn--block"><svg><use href="#i-<%= m.id %>"/></svg><span>Прислать фото в <%= m.name %></span></a>
         <% }) %>
         <% if (status.text) { %><p class="side-card__status status <%= status.open ? 'status--open' : 'status--closed' %>"><i></i><span><%= status.text %></span></p><% } %>
       </div>
@@ -32,11 +32,11 @@
 </section>
 
 <% if (works.length) { %>
-<section class="section works-home">
+<section class="section section--white">
   <div class="container">
-    <div class="works-home__head">
-      <div><div class="section-label" data-reveal><span>03</span>Работы</div><h2 class="h2" data-split>Примеры <em class="text-grad">работ</em></h2></div>
-      <a href="/raboty" class="link-arrow" data-reveal>Все работы<svg><use href="#i-arrow"/></svg></a>
+    <div class="sec-head" data-reveal>
+      <div><p class="kicker">Работы</p><h2 class="h2">Примеры работ</h2></div>
+      <a href="/raboty" class="link">Все работы<svg><use href="#i-arrow"/></svg></a>
     </div>
     <div class="works-grid" data-lightbox-group>
       <% works.slice(0, 6).forEach((w, i) => { %><%- include('../partials/work-card', { w, i, services: [service] }) %><% }) %>
@@ -48,12 +48,12 @@
 
 <section class="section others">
   <div class="container">
-    <div class="section-label" data-reveal><span>04</span>Другие услуги</div>
-    <div class="others__grid" data-stagger>
+    <div class="sec-head" data-reveal><div><p class="kicker">Ещё</p><h2 class="h2">Другие услуги</h2></div></div>
+    <div class="others__grid" data-reveal>
       <% others.forEach(o => { const mp2 = h.minPrice(o); %>
-      <a href="/uslugi/<%= o.slug %>" class="ocard" data-spotlight>
+      <a href="/uslugi/<%= o.slug %>" class="ocard">
         <div class="ocard__img"><%- h.img(o.image, o.title, { sizes: '(max-width: 900px) 100vw, 33vw' }) %></div>
-        <div class="ocard__body"><h3><%= o.title %></h3><% if (mp2) { %><span>от <%= h.fmtNum(mp2) %>&nbsp;₽</span><% } %><svg><use href="#i-arrow-ur"/></svg></div>
+        <div class="ocard__body"><h3><%= o.title %></h3><% if (mp2) { %><span>от <%= h.fmtNum(mp2) %>&nbsp;₽</span><% } %><svg><use href="#i-arrow"/></svg></div>
       </a>
       <% }) %>
     </div>

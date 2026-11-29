@@ -1,12 +1,13 @@
-<div class="lightbox" data-lb aria-hidden="true" role="dialog" aria-modal="true" aria-label="Просмотр работы">
+<div class="lightbox" data-lb hidden role="dialog" aria-modal="true" aria-label="Просмотр фото">
   <div class="lightbox__bg" data-lb-close></div>
   <button type="button" class="lightbox__close" data-lb-close aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
   <button type="button" class="lightbox__nav lightbox__nav--prev" data-lb-prev aria-label="Предыдущая"><svg style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
   <button type="button" class="lightbox__nav lightbox__nav--next" data-lb-next aria-label="Следующая"><svg><use href="#i-arrow"/></svg></button>
-  <div class="lightbox__stage" data-lb-stage></div>
-  <div class="lightbox__info">
-    <span class="lightbox__count" data-lb-count></span>
-    <div><p class="lightbox__meta" data-lb-meta></p><h3 class="lightbox__title" data-lb-title></h3><p class="lightbox__text" data-lb-text></p></div>
-    <a href="<%= tel %>" class="btn btn--primary btn--sm" data-call><span class="btn__ico"><svg><use href="#i-phone"/></svg></span><span class="btn__label">Хочу так же</span></a>
-  </div>
+  <figure class="lightbox__fig">
+    <img data-lb-img alt="">
+    <figcaption class="lightbox__info">
+      <div><p class="lightbox__meta"><span data-lb-count></span> <span data-lb-meta></span></p><h3 class="lightbox__title" data-lb-title></h3><p class="lightbox__text" data-lb-text></p></div>
+      <a href="<%= tel %>" class="btn btn--primary btn--sm" data-call><svg><use href="#i-phone"/></svg><span>Хочу так же</span></a>
+    </figcaption>
+  </figure>
 </div>

@@ -9,9 +9,9 @@
       <path d="M60 -20 L 120 470" class="thin"/>
       <path d="M540 -20 L 520 470" class="thin"/>
     </svg>
-    <span class="map__pin"><i></i><i></i><svg><use href="#i-pin"/></svg></span>
-    <span class="map__label"><b><%= s.brandShort %></b><%= s.address %></span>
+    <span class="map__pin"><svg><use href="#i-pin"/></svg></span>
+    <span class="map__label"><svg><use href="#logo-atv"/></svg><%= s.address %></span>
   </div>
-  <button type="button" class="btn btn--glass map__load" data-map-load><span class="btn__ico"><svg><use href="#i-pin"/></svg></span><span class="btn__label">Показать на карте</span></button>
+  <button type="button" class="btn btn--primary map__load" data-map-load><svg><use href="#i-pin"/></svg><span class="btn__label">Показать на карте</span></button>
   <p class="map__note">Карта загрузится с сервера Яндекса после нажатия</p>
 </div>

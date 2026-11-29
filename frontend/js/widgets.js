@@ -1,77 +1,24 @@
-import { $, $$, gsap, Flip, ScrollTrigger, reduced, toast } from './core.js';
+import { $, $$, toast } from './core.js';
 
-// ---------- Отзывы: перетаскивание мышью + кнопки + прогресс ----------
+// ---------- Отзывы: нативная горизонтальная прокрутка со snap + кнопки ----------
 export function initReviews() {
   const slider = $('[data-reviews]');
   if (!slider) return;
-  const bar = $('[data-reviews-bar]');
   const prev = $('[data-reviews-prev]');
   const next = $('[data-reviews-next]');
-  const card = () => slider.querySelector('.rcard');
-  const step = () => (card()?.offsetWidth || 400) + 18;
-
+  const step = () => (slider.querySelector('.rcard')?.offsetWidth || 360) + 16;
+  let ticking = false;
   const update = () => {
     const max = slider.scrollWidth - slider.clientWidth;
-    const ratio = slider.clientWidth / slider.scrollWidth;
-    const p = max > 0 ? slider.scrollLeft / max : 0;
-    if (bar) {
-      bar.style.width = `${Math.max(ratio * 100, 12)}%`;
-      bar.style.transform = `translateX(${p * (100 / Math.max(ratio, 0.12) - 100)}%)`;
-    }
     if (prev) prev.disabled = slider.scrollLeft < 5;
     if (next) next.disabled = slider.scrollLeft > max - 5;
+    ticking = false;
   };
-  slider.addEventListener('scroll', update, { passive: true });
+  slider.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   window.addEventListener('resize', update);
   update();
   prev?.addEventListener('click', () => slider.scrollBy({ left: -step(), behavior: 'smooth' }));
   next?.addEventListener('click', () => slider.scrollBy({ left: step(), behavior: 'smooth' }));
-
-  let down = false;
-  let sx = 0;
-  let sl = 0;
-  let moved = false;
-  slider.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    down = true; moved = false; sx = e.clientX; sl = slider.scrollLeft;
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!down) return;
-    const dx = e.clientX - sx;
-    if (Math.abs(dx) > 4 && !moved) { moved = true; slider.classList.add('is-dragging'); }
-    if (moved) slider.scrollLeft = sl - dx;
-  });
-  window.addEventListener('pointerup', () => {
-    if (!down) return;
-    down = false;
-    if (moved) {
-      slider.classList.remove('is-dragging');
-      // докатываем до ближайшей карточки
-      const s = step();
-      slider.scrollTo({ left: Math.round(slider.scrollLeft / s) * s, behavior: 'smooth' });
-    }
-  });
-}
-
-// ---------- FAQ: плавное раскрытие ----------
-export function initAccordion() {
-  $$('[data-acc]').forEach((d) => {
-    const summary = d.querySelector('summary');
-    const body = d.querySelector('.acc__body');
-    if (d.open) d.classList.add('is-open');
-    summary.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (d.classList.contains('is-open')) {
-        d.classList.remove('is-open');
-        const done = () => { if (!d.classList.contains('is-open')) d.open = false; };
-        if (reduced) done(); else body.addEventListener('transitionend', done, { once: true });
-      } else {
-        d.open = true;
-        requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('is-open')));
-      }
-      setTimeout(() => ScrollTrigger.refresh(), 550);
-    });
-  });
 }
 
 // ---------- Карта по клику (до клика — никаких запросов к Яндексу) ----------
@@ -91,54 +38,25 @@ export function initMap() {
   });
 }
 
-// ---------- Фильтр работ с FLIP-анимацией ----------
+// ---------- Фильтр работ: простое мягкое переключение ----------
 export function initFilters() {
   const bar = $('[data-filters]');
   const grid = $('[data-works-grid]');
   if (!bar || !grid) return;
   const btns = $$('[data-filter]', bar);
-  const ink = $('.filters__ink', bar);
   const cards = $$('[data-work]', grid);
-  const moveInk = (b) => {
-    if (!ink || !b) return;
-    ink.style.width = `${b.offsetWidth}px`;
-    ink.style.height = `${b.offsetHeight}px`;
-    ink.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
-  };
   btns.forEach((b) => b.addEventListener('click', () => {
     btns.forEach((x) => x.classList.toggle('is-active', x === b));
-    moveInk(b);
     const f = b.dataset.filter;
-    const state = Flip.getState(cards);
-    cards.forEach((c) => c.classList.toggle('is-hidden', f !== 'all' && c.dataset.service !== f));
-    Flip.from(state, {
-      duration: reduced ? 0 : 0.7,
-      ease: 'power3.inOut',
-      scale: true,
-      absolute: true,
-      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.6 }),
-      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.85, duration: 0.4 }),
-      onComplete: () => ScrollTrigger.refresh(),
-    });
+    grid.classList.add('is-switching');
+    setTimeout(() => {
+      cards.forEach((c) => {
+        c.classList.toggle('is-hidden', f !== 'all' && c.dataset.service !== f);
+        c.classList.add('is-in');
+      });
+      grid.classList.remove('is-switching');
+    }, 160);
   }));
-  const place = () => moveInk(btns.find((b) => b.classList.contains('is-active')));
-  place();
-  window.addEventListener('resize', place);
-  document.fonts?.ready.then(place);
-}
-
-// ---------- «Перекатывающийся» номер телефона ----------
-export function initRoll() {
-  $$('[data-roll]').forEach((el) => {
-    const text = el.textContent.trim();
-    el.setAttribute('aria-label', text);
-    el.innerHTML = Array.from(text)
-      .map((ch, i) => {
-        const c = ch === ' ' ? '&nbsp;' : ch;
-        return `<span class="roll" aria-hidden="true"><span style="transition-delay:${i * 18}ms"><span>${c}</span><span>${c}</span></span></span>`;
-      })
-      .join('');
-  });
 }
 
 // ---------- Сегодняшний день в расписании ----------

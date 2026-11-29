@@ -1,4 +1,4 @@
-// ===== Дизайн-токены ATV =====
+// ===== Дизайн-токены ATV v3: «бумага и тушь», как в логотипе =====
 $bp-sm: 640px;
 $bp-md: 900px;
 $bp-lg: 1200px;
@@ -10,48 +10,44 @@ $bp-lg: 1200px;
 @mixin hover { @media (hover: hover) and (pointer: fine) { @content; } }
 
 :root {
-  --bg: #07080b;
-  --bg-2: #0b0d12;
-  --surface: #11141b;
-  --surface-2: #171b24;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-2: rgba(255, 255, 255, 0.14);
-  --text: #eef0f4;
-  --text-2: #b4bccb;
-  --muted: #7d8699;
-  --accent: #2e7bff;
-  --accent-2: #3cd3ff;
-  --accent-deep: #1a4fd6;
-  --spark: #ff8a3d;
-  --ok: #34d399;
-  --danger: #ff5a5f;
-  --grad: linear-gradient(115deg, #2e7bff 0%, #3cd3ff 100%);
-  --grad-soft: linear-gradient(115deg, rgba(46, 123, 255, 0.18), rgba(60, 211, 255, 0.08));
+  --bg: #f4f4f1;          // тёплая «бумага»
+  --white: #ffffff;
+  --ink: #0f1013;         // цвет логотипа
+  --ink-2: #393c43;
+  --muted: #6c7079;
+  --line: rgba(15, 16, 19, 0.1);
+  --line-2: rgba(15, 16, 19, 0.18);
+  --accent: #1f5bff;      // фирменный синий — только для действий
+  --accent-ink: #1747cc;
+  --accent-soft: rgba(31, 91, 255, 0.08);
+  --ok: #15a150;
+  --danger: #d6453d;
 
-  --light-bg: #eef1f6;
-  --light-text: #0b0e14;
-  --light-muted: #5b6475;
-
-  --f-display: 'Unbounded', 'Arial Black', sans-serif;
+  --f-display: 'Unbounded', 'Arial', sans-serif;
   --f-text: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --container: 1360px;
-  --gutter: clamp(20px, 4vw, 48px);
-  --header-h: 84px;
-  --radius: 22px;
-  --radius-sm: 14px;
+  --container: 1240px;
+  --gutter: clamp(18px, 4vw, 40px);
+  --header-h: 76px;
+  --radius: 20px;
+  --radius-sm: 12px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --shadow: 0 1px 2px rgba(15, 16, 19, 0.04), 0 8px 24px -12px rgba(15, 16, 19, 0.12);
+  --shadow-lg: 0 2px 4px rgba(15, 16, 19, 0.04), 0 24px 48px -20px rgba(15, 16, 19, 0.22);
 
-  --fs-hero: clamp(2.6rem, 7.4vw, 7.4rem);
-  --fs-h1: clamp(2.4rem, 6vw, 5.6rem);
-  --fs-h2: clamp(2rem, 4.4vw, 4rem);
-  --fs-h3: clamp(1.5rem, 2.6vw, 2.25rem);
-  --fs-lead: clamp(1.05rem, 1.3vw, 1.25rem);
+  --fs-h1: clamp(2.1rem, 4.6vw, 3.9rem);
+  --fs-h2: clamp(1.65rem, 3.1vw, 2.6rem);
+  --fs-h3: clamp(1.25rem, 1.9vw, 1.6rem);
+  --fs-lead: clamp(1.02rem, 1.2vw, 1.15rem);
+
+  // Курсор: аккуратная стрелка в стиле логотипа. Рисуется системой — ноль задержки.
+  --cur: url('/images/cursor/arrow.png') 4 2, auto;
+  --cur-hd: image-set(url('/images/cursor/arrow.png') 1x, url('/images/cursor/arrow@2x.png') 2x) 4 2, auto;
+  --cur-link: url('/images/cursor/pointer.png') 4 2, pointer;
+  --cur-link-hd: image-set(url('/images/cursor/pointer.png') 1x, url('/images/cursor/pointer@2x.png') 2x) 4 2, pointer;
 
   @include md {
-    --header-h: 68px;
-    --radius: 18px;
+    --header-h: 64px;
+    --radius: 16px;
   }
 }

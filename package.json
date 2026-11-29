@@ -1,6 +1,6 @@
 {
   "name": "autoteamvologda",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Сайт кузовного ателье AutoTeamVologda (ATV) — Вологда",
   "main": "src/server.js",
@@ -26,11 +26,8 @@
   },
   "devDependencies": {
     "@fontsource-variable/manrope": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/unbounded": "^5.3.0",
     "concurrently": "^10.0.7",
-    "gsap": "^3.15.1",
-    "lenis": "^1.3.29",
     "sass": "^1.108.2",
     "vite": "^8.4.0"
   }

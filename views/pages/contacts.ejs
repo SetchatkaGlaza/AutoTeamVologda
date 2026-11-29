@@ -1,22 +1,22 @@
 <%- include('../partials/head') %>
-<%- include('../partials/page-hero', { crumbs: [{ label: 'Контакты' }], heroTitle: 'Приезжайте <em class="text-grad">на осмотр</em>', heroLead: 'Осмотр и смета — бесплатно. Позвоните заранее, чтобы мы вас встретили и сразу уделили время.' }) %>
+<%- include('../partials/page-hero', { crumbs: [{ label: 'Контакты' }], heroTitle: 'Приезжайте на осмотр', heroLead: 'Осмотр и смета — бесплатно. Позвоните заранее, чтобы мы вас встретили и сразу уделили время.' }) %>
 <section class="section contacts">
   <div class="container contacts__grid">
-    <div class="contacts__cards" data-stagger>
-      <a href="<%= tel %>" class="ccard ccard--main" data-call data-spotlight>
+    <div class="contacts__cards" >
+      <a href="<%= tel %>" class="ccard ccard--main" data-call data-reveal>
         <span class="ccard__ico"><svg><use href="#i-phone"/></svg></span>
         <small>Телефон — звоните, ответим сразу</small>
         <b class="ccard__big"><%= s.phone %></b>
         <% if (status.text) { %><span class="status <%= status.open ? 'status--open' : 'status--closed' %>"><i></i><span><%= status.text %></span></span><% } %>
       </a>
-      <div class="ccard" data-spotlight>
+      <div class="ccard" data-reveal>
         <span class="ccard__ico"><svg><use href="#i-pin"/></svg></span>
         <small>Адрес</small>
         <b><%= s.city %>, <%= s.address %></b>
         <p><%= s.addressNote %></p>
-        <a class="link-arrow" href="https://yandex.ru/maps/?rtext=~<%= s.lat %>,<%= s.lng %>&rtt=auto" target="_blank" rel="noopener">Построить маршрут<svg><use href="#i-arrow-ur"/></svg></a>
+        <a class="link" href="https://yandex.ru/maps/?rtext=~<%= s.lat %>,<%= s.lng %>&rtt=auto" target="_blank" rel="noopener">Построить маршрут<svg><use href="#i-arrow"/></svg></a>
       </div>
-      <div class="ccard" data-spotlight>
+      <div class="ccard" data-reveal>
         <span class="ccard__ico"><svg><use href="#i-clock"/></svg></span>
         <small>Режим работы</small>
         <ul class="hours">
@@ -24,10 +24,10 @@
         </ul>
       </div>
       <% if (messengers.length) { %>
-      <div class="ccard" data-spotlight>
+      <div class="ccard" data-reveal>
         <span class="ccard__ico"><svg><use href="#i-chat"/></svg></span>
         <small>Мессенджеры — пришлите фото повреждений</small>
-        <div class="ccard__msg"><% messengers.forEach(m => { %><a href="<%= m.href %>" target="_blank" rel="noopener" class="chip chip--lg chip--<%= m.id %>"><svg><use href="#i-<%= m.id %>"/></svg><%= m.name %></a><% }) %></div>
+        <div class="ccard__msg"><% messengers.forEach(m => { %><a href="<%= m.href %>" target="_blank" rel="noopener" class="btn btn--outline btn--sm"><svg><use href="#i-<%= m.id %>"/></svg><span><%= m.name %></span></a><% }) %></div>
       </div>
       <% } %>
     </div>
