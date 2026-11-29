@@ -1,0 +1,57 @@
+// ===== Дизайн-токены ATV =====
+$bp-sm: 640px;
+$bp-md: 900px;
+$bp-lg: 1200px;
+
+@mixin sm { @media (max-width: #{$bp-sm - 1}) { @content; } }
+@mixin md { @media (max-width: #{$bp-md - 1}) { @content; } }
+@mixin lg { @media (max-width: #{$bp-lg - 1}) { @content; } }
+@mixin up-md { @media (min-width: $bp-md) { @content; } }
+@mixin hover { @media (hover: hover) and (pointer: fine) { @content; } }
+
+:root {
+  --bg: #07080b;
+  --bg-2: #0b0d12;
+  --surface: #11141b;
+  --surface-2: #171b24;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --text: #eef0f4;
+  --text-2: #b4bccb;
+  --muted: #7d8699;
+  --accent: #2e7bff;
+  --accent-2: #3cd3ff;
+  --accent-deep: #1a4fd6;
+  --spark: #ff8a3d;
+  --ok: #34d399;
+  --danger: #ff5a5f;
+  --grad: linear-gradient(115deg, #2e7bff 0%, #3cd3ff 100%);
+  --grad-soft: linear-gradient(115deg, rgba(46, 123, 255, 0.18), rgba(60, 211, 255, 0.08));
+
+  --light-bg: #eef1f6;
+  --light-text: #0b0e14;
+  --light-muted: #5b6475;
+
+  --f-display: 'Unbounded', 'Arial Black', sans-serif;
+  --f-text: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --container: 1360px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --header-h: 84px;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --fs-hero: clamp(2.6rem, 7.4vw, 7.4rem);
+  --fs-h1: clamp(2.4rem, 6vw, 5.6rem);
+  --fs-h2: clamp(2rem, 4.4vw, 4rem);
+  --fs-h3: clamp(1.5rem, 2.6vw, 2.25rem);
+  --fs-lead: clamp(1.05rem, 1.3vw, 1.25rem);
+
+  @include md {
+    --header-h: 68px;
+    --radius: 18px;
+  }
+}

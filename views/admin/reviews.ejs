@@ -1,0 +1,14 @@
+<%- include('_top', { pageTitle: title }) %>
+<div class="a-head"><div><h1>Отзывы</h1><p>Публикуйте только настоящие отзывы — лучше со ссылкой на источник (ВК, Яндекс Карты, 2ГИС).</p></div>
+<a class="btn btn--primary" href="/admin/reviews/new"><svg><use href="#i-plus"/></svg>Добавить отзыв</a></div>
+<% if (items.some(r => r.demo)) { %><div class="notice">Отзывы с пометкой <b>«демо»</b> — примеры для макета. Замените их настоящими или скройте перед запуском сайта. На сайте они подписаны как «Пример отзыва».</div><% } %>
+<div class="list">
+<% items.forEach((it, i) => { %>
+  <div class="item<%= it.active === false ? ' is-off' : '' %>">
+    <div class="item__body"><b><%= it.name %> <span style="color:#ffc94d"><%= '★'.repeat(it.rating || 5) %></span><% if (it.demo) { %><span class="badge badge--warn">демо</span><% } %><% if (it.active === false) { %><span class="badge badge--off">скрыт</span><% } %></b><small><%= it.car ? it.car + ' · ' : '' %><%= it.text %></small></div>
+    <%- include('_item-tools', { key: 'reviews', it, i, total: items.length, toggles: [['active', 'Скрыть', 'Показать/скрыть на сайте', 'Показать']] }) %>
+  </div>
+<% }) %>
+<% if (!items.length) { %><p class="muted">Отзывов пока нет. Блок отзывов на сайте скрыт, пока список пуст.</p><% } %>
+</div>
+<%- include('_bottom') %>

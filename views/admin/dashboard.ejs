@@ -1,189 +1,28 @@
-<!-- views/admin/dashboard.ejs -->
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= typeof title !== 'undefined' ? title : 'Админ-панель' %> | ATV Admin</title>
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/dist/admin.css">
-</head>
-<body>
-  <div class="admin-layout">
-    <%- include('./partials/sidebar.ejs') %>
-    <%- include('./partials/topbar.ejs') %>
-    
-    <main class="admin-content">
-      <div class="admin-content__header">
-        <h1 class="admin-content__title">Добро пожаловать, <%= userName.split(' ')[0] %>!</h1>
-        <p class="admin-content__subtitle">Обзор состояния мастерской на <%= new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) %></p>
-      </div>
+<%- include('_top', { pageTitle: 'Главная' }) %>
+<div class="a-head"><div><h1>Привет!</h1><p>Здесь можно обновлять цены, фото работ, отзывы и контакты. Изменения появляются на сайте сразу.</p></div>
+<a class="btn btn--primary" href="/admin/works/new"><svg><use href="#i-plus"/></svg>Добавить работу</a></div>
 
-      <!-- Блок 1: Карточки метрик -->
-      <div class="admin-grid admin-grid--4" style="margin-bottom: 32px;">
-        
-        <!-- Новые заявки -->
-        <div class="admin-metric-card">
-          <div class="admin-metric-card__icon" style="background: #E0F2FE; color: #0EA5E9;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
-            </svg>
-          </div>
-          <div class="admin-metric-card__value" style="color: #0EA5E9;"><%= stats.newBookings %></div>
-          <div class="admin-metric-card__label">Новых заявок</div>
-          <div class="admin-metric-card__trend">Ожидают обработки</div>
-        </div>
+<% if (counts.demoReviews) { %>
+<div class="notice">На сайте <b><%= counts.demoReviews %> <%= h.plural(counts.demoReviews, ['примерный отзыв', 'примерных отзыва', 'примерных отзывов']) %></b> (помечены «демо»). Перед запуском замените их настоящими отзывами клиентов — например, перенесите из ВКонтакте или Яндекс Карт — или выключите. <a href="/admin/reviews">Перейти к отзывам →</a></div>
+<% } %>
+<div class="notice notice--info">Фото на сайте сейчас — <b>демонстрационные</b> (сгенерированы для макета). Загрузите настоящие фото мастерской и работ в разделах «Работы» и «Услуги» — это сильнее всего влияет на доверие и звонки.</div>
 
-        <!-- В работе -->
-        <div class="admin-metric-card">
-          <div class="admin-metric-card__icon" style="background: #FEF3C7; color: #D97706;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="12 6 12 12 16 14"/>
-            </svg>
-          </div>
-          <div class="admin-metric-card__value" style="color: #D97706;"><%= stats.inProgress %></div>
-          <div class="admin-metric-card__label">В работе / Подтверждено</div>
-          <div class="admin-metric-card__trend">На текущей неделе</div>
-        </div>
+<div class="stats-row">
+  <a href="/admin/services"><b><%= counts.services %></b><span>услуг</span></a>
+  <a href="/admin/works"><b><%= counts.works %></b><span>работ в портфолио</span></a>
+  <a href="/admin/reviews"><b><%= counts.reviews %></b><span>отзывов</span></a>
+  <a href="/admin/faq"><b><%= counts.faq %></b><span>вопросов</span></a>
+</div>
 
-        <!-- Выполнено -->
-        <div class="admin-metric-card">
-          <div class="admin-metric-card__icon" style="background: #D1FAE5; color: #059669;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-          </div>
-          <div class="admin-metric-card__value" style="color: #059669;"><%= stats.completedThisMonth %></div>
-          <div class="admin-metric-card__label">Выполнено</div>
-          <div class="admin-metric-card__trend">В этом месяце</div>
-        </div>
-
-        <!-- На модерации -->
-        <div class="admin-metric-card">
-          <div class="admin-metric-card__icon" style="background: #FEE2E2; color: #DC2626;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            </svg>
-          </div>
-          <div class="admin-metric-card__value" style="color: #DC2626;"><%= stats.pendingReviews %></div>
-          <div class="admin-metric-card__label">Отзывов на модерации</div>
-          <div class="admin-metric-card__trend">Требуют проверки</div>
-        </div>
-      </div>
-
-      <!-- Блок 2: Последние заявки -->
-      <div class="admin-card" style="margin-bottom: 32px;">
-        <div class="admin-card__header">
-          <h2 class="admin-card__title">Последние заявки</h2>
-          <a href="/admin/bookings" class="admin-link">Все заявки →</a>
-        </div>
-        
-        <% if (recentBookings && recentBookings.length > 0) { %>
-          <div class="admin-table-wrapper">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Клиент</th>
-                  <th>Телефон</th>
-                  <th>Услуга</th>
-                  <th>Статус</th>
-                  <th>Дата</th>
-                  <th>Действия</th>
-                </tr>
-              </thead>
-              <tbody>
-                <% recentBookings.forEach(function(booking) { %>
-                  <tr>
-                    <td class="admin-table__cell--bold"><%= booking.customer_name %></td>
-                    <td>
-                      <a href="tel:<%= booking.phone.replace(/\D/g, '') %>" class="admin-table__phone">
-                        <%= booking.phone %>
-                      </a>
-                    </td>
-                    <td><%= booking.service_title || 'Не указана' %></td>
-                    <td>
-                      <% 
-                        var statusClass = 'badge--new';
-                        var statusText = 'Новая';
-                        if (booking.status === 'contacted') { statusClass = 'badge--pending'; statusText = 'На связи'; }
-                        else if (booking.status === 'confirmed') { statusClass = 'badge--confirmed'; statusText = 'Подтверждена'; }
-                        else if (booking.status === 'completed') { statusClass = 'badge--completed'; statusText = 'Завершена'; }
-                        else if (booking.status === 'cancelled') { statusClass = 'badge--cancelled'; statusText = 'Отменена'; }
-                      %>
-                      <span class="admin-badge <%= statusClass %>"><%= statusText %></span>
-                    </td>
-                    <td class="admin-table__cell--muted">
-                      <%= new Date(booking.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
-                    </td>
-                    <td>
-                      <a href="/admin/bookings/<%= booking.id %>" class="admin-table__action">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                          <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                      </a>
-                    </td>
-                  </tr>
-                <% }); %>
-              </tbody>
-            </table>
-          </div>
-        <% } else { %>
-          <div class="admin-empty-state">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
-            </svg>
-            <p>Заявок пока нет. Как только кто-то оставит заявку, она появится здесь.</p>
-          </div>
-        <% } %>
-      </div>
-
-      <!-- Блок 3: Быстрые действия -->
-      <h3 class="admin-section-title">Быстрые действия</h3>
-      <div class="admin-grid admin-grid--3">
-        <a href="/admin/gallery" class="admin-quick-action">
-          <div class="admin-quick-action__icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
-            </svg>
-          </div>
-          <div class="admin-quick-action__title">Добавить работу</div>
-          <div class="admin-quick-action__desc">Загрузить фото До/После в галерею</div>
-        </a>
-        
-        <a href="/admin/services" class="admin-quick-action">
-          <div class="admin-quick-action__icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-            </svg>
-          </div>
-          <div class="admin-quick-action__title">Управление услугами</div>
-          <div class="admin-quick-action__desc">Редактировать цены и описания</div>
-        </a>
-        
-        <a href="/admin/settings" class="admin-quick-action">
-          <div class="admin-quick-action__icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
-          </div>
-          <div class="admin-quick-action__title">Настройки сайта</div>
-          <div class="admin-quick-action__desc">Контакты, режим работы, SEO</div>
-        </a>
-      </div>
-
-    </main>
-  </div>
-  <script type="module" src="/dist/admin.js"></script>
-</body>
-</html>
+<div class="card">
+  <h2>Как получать больше звонков</h2>
+  <p class="hint">Пара простых привычек, которые реально работают</p>
+  <ul class="tips">
+    <li>Добавляйте 1–2 свежие работы в неделю — фото с телефона подойдут, сайт сам их сожмёт и повернёт.</li>
+    <li>Работы с фото «до» автоматически становятся интерактивными сравнениями «до/после» — это самый сильный контент.</li>
+    <li>Просите довольных клиентов оставить отзыв в ВК или Яндекс Картах, а потом переносите его сюда со ссылкой.</li>
+    <li>Если меняется график или номер — поправьте в «Контакты и тексты», всё обновится по всему сайту.</li>
+    <li>Хотите акцию? Включите бегущую строку-объявление там же, в «Контакты и тексты».</li>
+  </ul>
+</div>
+<%- include('_bottom') %>

@@ -1,0 +1,14 @@
+<%- include('_top', { pageTitle: 'Резервные копии' }) %>
+<div class="a-head"><div><h1>Резервные копии</h1><p>Перед каждым сохранением сайт автоматически делает копию контента (хранятся последние 30).</p></div>
+<a class="btn btn--primary" href="/admin/backups/download"><svg><use href="#i-doc"/></svg>Скачать текущий контент</a></div>
+<div class="notice notice--info">Фотографии хранятся отдельно в папке <b>data/uploads</b> — при переносе сайта на другой сервер скопируйте всю папку <b>data</b>.</div>
+<div class="list">
+<% backups.forEach(b => { %>
+  <div class="item">
+    <div class="item__body"><b><%= new Date(b.mtime).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' }) %></b><small><%= b.file %></small></div>
+    <div class="item__tools"><form method="post" action="/admin/backups/restore" data-confirm="Вернуть контент к состоянию из этой копии? Текущее состояние тоже сохранится в копию."><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="file" value="<%= b.file %>"><button class="btn btn--ghost btn--sm">Восстановить</button></form></div>
+  </div>
+<% }) %>
+<% if (!backups.length) { %><p class="muted">Копий пока нет — они появятся после первого сохранения.</p><% } %>
+</div>
+<%- include('_bottom') %>

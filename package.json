@@ -1,42 +1,37 @@
 {
-  "dependencies": {
-    "bcrypt": "^6.0.0",
-    "connect-pg-simple": "^10.0.0",
-    "cookie-parser": "^1.4.7",
-    "cors": "^2.8.6",
-    "csurf": "^1.11.0",
-    "dotenv": "^17.4.2",
-    "ejs": "^6.0.1",
-    "express": "^5.2.1",
-    "express-rate-limit": "^8.6.0",
-    "express-session": "^1.19.0",
-    "helmet": "^8.2.0",
-    "joi": "^18.2.3",
-    "knex": "^3.3.0",
-    "multer": "^2.2.0",
-    "node-telegram-bot-api": "^1.1.2",
-    "nodemailer": "^9.0.3",
-    "pg": "^8.22.0",
-    "sharp": "^0.35.3",
-    "uuid": "^14.0.1",
-    "winston": "^3.19.0",
-    "winston-daily-rotate-file": "^5.0.0"
-  },
-  "devDependencies": {
-    "concurrently": "^10.0.3",
-    "nodemon": "^3.1.14",
-    "sass": "^1.101.0",
-    "vite": "^5.4.11"
+  "name": "autoteamvologda",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Сайт кузовного ателье AutoTeamVologda (ATV) — Вологда",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
   },
   "scripts": {
-    "dev": "concurrently \"nodemon src/server.js\" \"vite build --watch\"",
+    "dev": "concurrently -k -n server,vite \"node --watch-path=src --watch-path=views src/server.js\" \"vite build --watch\"",
     "build": "vite build",
     "start": "node src/server.js",
-    "db:migrate": "knex migrate:latest --knexfile knexfile.js",
-    "db:migrate:rollback": "knex migrate:rollback --knexfile knexfile.js",
-    "db:seed": "knex seed:run --knexfile knexfile.js",
-    "db:reset": "node src/scripts/db-reset.js",
-    "db:check": "node src/scripts/db-check.js",
-    "db:setup": "npm run db:migrate && npm run db:seed && npm run db:check"
+    "images": "node tools/optimize-images.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "cookie-session": "^2.1.1",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/unbounded": "^5.3.0",
+    "concurrently": "^10.0.7",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.29",
+    "sass": "^1.108.2",
+    "vite": "^8.4.0"
   }
 }

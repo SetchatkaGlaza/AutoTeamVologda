@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<%- include('../partials/page-hero', { crumbs: [{ label: 'Работы' }], heroTitle: 'Наши <em class="text-grad">работы</em>', heroLead: 'Покраска, сварка, полировка и ремонт бамперов. Нажмите на фото, чтобы посмотреть ближе, а на работах с пометкой «До / После» — сравнить результат.' }) %>
+<section class="section works-page">
+  <div class="container">
+    <div class="filters" data-filters data-reveal>
+      <button type="button" class="filters__btn is-active" data-filter="all">Все <sup><%= works.length %></sup></button>
+      <% services.forEach(sv => { const n = works.filter(w => w.service === sv.slug).length; if (n) { %>
+      <button type="button" class="filters__btn" data-filter="<%= sv.slug %>"><%= sv.title %> <sup><%= n %></sup></button>
+      <% } }) %>
+      <span class="filters__ink" aria-hidden="true"></span>
+    </div>
+    <div class="works-grid works-grid--page" data-lightbox-group data-works-grid>
+      <% works.forEach((w, i) => { %><%- include('../partials/work-card', { w, i, services }) %><% }) %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/lightbox') %>
+<%- include('../partials/foot') %>

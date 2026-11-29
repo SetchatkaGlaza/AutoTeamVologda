@@ -1,0 +1,110 @@
+<%- include('_top', { pageTitle: 'Контакты и тексты' }) %>
+<form method="post" action="/admin/settings" data-dirty-check>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<input type="hidden" name="_lists" value="1">
+<div class="a-head"><div><h1>Контакты и тексты</h1><p>Всё, что меняется здесь, обновляется на всех страницах сайта.</p></div></div>
+
+<div class="card">
+  <h2>Связь</h2>
+  <p class="hint">Телефон — главная кнопка сайта. Пустые мессенджеры просто не показываются.</p>
+  <div class="grid">
+    <label class="field"><span>Телефон</span><input type="tel" name="phone" value="<%= s.phone %>" required><small>Как показывать на сайте, например +7 (999) 790-90-91</small></label>
+    <label class="field"><span>WhatsApp (номер)</span><input type="tel" name="whatsapp" value="<%= s.whatsapp %>"><small>Номер, на который откроется чат. Пусто — кнопки не будет</small></label>
+    <label class="field"><span>Telegram</span><input type="text" name="telegram" value="<%= s.telegram %>" placeholder="@username"><small>Имя пользователя или ссылка t.me/…</small></label>
+    <label class="field"><span>MAX</span><input type="url" name="max" value="<%= s.max %>" placeholder="https://max.ru/…"><small>Ссылка на профиль/чат в MAX</small></label>
+    <label class="field"><span>ВКонтакте</span><input type="url" name="vk" value="<%= s.vk %>"><small>Ссылка на группу — кнопка откроет сообщения группы</small></label>
+    <label class="field"><span>Название</span><input type="text" name="siteName" value="<%= s.siteName %>"></label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Адрес и карта</h2>
+  <div class="grid">
+    <label class="field"><span>Город</span><input type="text" name="city" value="<%= s.city %>"></label>
+    <label class="field"><span>Адрес</span><input type="text" name="address" value="<%= s.address %>"></label>
+    <label class="field field--full"><span>Как добраться</span><textarea name="addressNote" rows="2"><%= s.addressNote %></textarea></label>
+    <label class="field"><span>Широта</span><input type="text" name="lat" value="<%= s.lat %>"><small>Узнать: Яндекс Карты → клик по точке → координаты (первое число)</small></label>
+    <label class="field"><span>Долгота</span><input type="text" name="lng" value="<%= s.lng %>"><small>Второе число</small></label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Режим работы</h2>
+  <p class="hint">Используется для статуса «Открыто до …» и в контактах. Время — московское.</p>
+  <div class="hours-grid">
+    <% s.hours.forEach((d, i) => { %>
+    <div class="h-row">
+      <b><%= d.day %></b>
+      <input type="time" name="hours[<%= i %>][open]" value="<%= d.open %>">
+      <input type="time" name="hours[<%= i %>][close]" value="<%= d.close %>">
+      <label class="check"><input type="checkbox" name="hours[<%= i %>][off]"<%= d.off ? ' checked' : '' %>>Выходной</label>
+    </div>
+    <% }) %>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Объявление (бегущая строка вверху)</h2>
+  <p class="hint">Для акций и важных новостей: «Работаем 31 декабря до 15:00», «Скидка на полировку фар» и т.п.</p>
+  <label class="check"><input type="checkbox" name="announcementEnabled"<%= s.announcement.enabled ? ' checked' : '' %>>Показывать объявление</label>
+  <label class="field mt"><span>Текст</span><input type="text" name="announcementText" value="<%= s.announcement.text %>" maxlength="200"></label>
+</div>
+
+<div class="card">
+  <h2>Первый экран</h2>
+  <div class="grid">
+    <label class="field field--full"><span>Надпись над заголовком</span><input type="text" name="heroEyebrow" value="<%= s.heroEyebrow %>"></label>
+    <label class="field field--full"><span>Главный заголовок</span><input type="text" name="heroTitle" value="<%= s.heroTitle %>"><small>Последние два слова подсвечиваются фирменным градиентом</small></label>
+    <label class="field field--full"><span>Подзаголовок</span><textarea name="heroSubtitle" rows="2"><%= s.heroSubtitle %></textarea></label>
+    <label class="field field--full"><span>О мастерской (крупный текст)</span><textarea name="manifesto" rows="3"><%= s.manifesto %></textarea></label>
+  </div>
+</div>
+
+<div class="card" data-rows="tpl-stat">
+  <h2>Цифры</h2>
+  <p class="hint">До 4 штук. Указывайте только то, за что готовы ответить — клиенты это ценят.</p>
+  <div class="rows" data-rows-list>
+    <% (s.stats || []).forEach(st => { %>
+    <div class="row" data-row><span class="row__num" data-row-num></span>
+      <div class="row__fields" style="--cols:3">
+        <label class="field"><span>Число</span><input type="text" data-name="stats[][value]" value="<%= st.value %>"></label>
+        <label class="field"><span>После числа</span><input type="text" data-name="stats[][suffix]" value="<%= st.suffix %>" placeholder="+, %, ₽"></label>
+        <label class="field"><span>Подпись</span><input type="text" data-name="stats[][label]" value="<%= st.label %>"></label>
+      </div>
+      <div class="row__tools"><button type="button" class="btn btn--ghost btn--sm btn--icon" data-up title="Выше">↑</button><button type="button" class="btn btn--ghost btn--sm btn--icon" data-down title="Ниже">↓</button><button type="button" class="btn btn--danger btn--sm btn--icon" data-remove-row title="Удалить">✕</button></div>
+    </div>
+    <% }) %>
+  </div>
+  <button type="button" class="btn btn--ghost btn--sm" data-add-row><svg><use href="#i-plus"/></svg>Добавить</button>
+  <template id="tpl-stat"><div class="row" data-row><span class="row__num" data-row-num></span><div class="row__fields" style="--cols:3"><label class="field"><span>Число</span><input type="text" data-name="stats[][value]"></label><label class="field"><span>После числа</span><input type="text" data-name="stats[][suffix]"></label><label class="field"><span>Подпись</span><input type="text" data-name="stats[][label]"></label></div><div class="row__tools"><button type="button" class="btn btn--ghost btn--sm btn--icon" data-up>↑</button><button type="button" class="btn btn--ghost btn--sm btn--icon" data-down>↓</button><button type="button" class="btn btn--danger btn--sm btn--icon" data-remove-row>✕</button></div></div></template>
+</div>
+
+<div class="card" data-rows="tpl-adv">
+  <h2>Преимущества</h2>
+  <div class="rows" data-rows-list>
+    <% (s.advantages || []).forEach(a => { %>
+    <div class="row" data-row><span class="row__num" data-row-num></span>
+      <div class="row__fields" style="--cols:1">
+        <label class="field"><span>Заголовок</span><input type="text" data-name="advantages[][title]" value="<%= a.title %>"></label>
+        <label class="field"><span>Текст</span><textarea data-name="advantages[][text]" rows="2"><%= a.text %></textarea></label>
+      </div>
+      <div class="row__tools"><button type="button" class="btn btn--ghost btn--sm btn--icon" data-up>↑</button><button type="button" class="btn btn--ghost btn--sm btn--icon" data-down>↓</button><button type="button" class="btn btn--danger btn--sm btn--icon" data-remove-row>✕</button></div>
+    </div>
+    <% }) %>
+  </div>
+  <button type="button" class="btn btn--ghost btn--sm" data-add-row><svg><use href="#i-plus"/></svg>Добавить</button>
+  <template id="tpl-adv"><div class="row" data-row><span class="row__num" data-row-num></span><div class="row__fields" style="--cols:1"><label class="field"><span>Заголовок</span><input type="text" data-name="advantages[][title]"></label><label class="field"><span>Текст</span><textarea data-name="advantages[][text]" rows="2"></textarea></label></div><div class="row__tools"><button type="button" class="btn btn--ghost btn--sm btn--icon" data-up>↑</button><button type="button" class="btn btn--ghost btn--sm btn--icon" data-down>↓</button><button type="button" class="btn btn--danger btn--sm btn--icon" data-remove-row>✕</button></div></div></template>
+</div>
+
+<div class="card">
+  <h2>Поисковики (SEO) и статистика</h2>
+  <div class="grid" style="--cols:1">
+    <label class="field"><span>Заголовок главной для поиска</span><input type="text" name="seoTitle" value="<%= s.seoTitle %>" maxlength="120"></label>
+    <label class="field"><span>Описание для поиска</span><textarea name="seoDescription" rows="2" maxlength="300"><%= s.seoDescription %></textarea></label>
+    <label class="field"><span>Номер счётчика Яндекс.Метрики (необязательно)</span><input type="text" name="metrikaId" value="<%= s.metrikaId %>" inputmode="numeric"><small>Если указать — посетителям покажется запрос согласия на cookie, и Метрика загрузится только после «Разрешить». Звонки будут считаться целью «call».</small></label>
+  </div>
+</div>
+
+<div class="actions-bar"><button class="btn btn--primary" type="submit">Сохранить изменения</button><a class="btn btn--ghost" href="/" target="_blank">Посмотреть сайт</a></div>
+</form>
+<%- include('_bottom') %>

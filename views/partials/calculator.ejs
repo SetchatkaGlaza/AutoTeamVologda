@@ -1,0 +1,105 @@
+<%
+  const calc = content.calculator;
+  const L = {
+    fenderFL: 'M56 64 L82 64 Q76 124 84 194 L48 194 Q41 140 43 100 Q46 74 56 64 Z',
+    doorFL: 'M47 200 L85 200 Q91 246 92 298 L46 298 Q43 248 47 200 Z',
+    doorRL: 'M46 304 L92 304 Q92 356 87 402 L47 402 Q44 352 46 304 Z',
+    quarterL: 'M47 408 L86 408 Q81 462 86 512 L54 512 Q43 476 44 444 Q44 422 47 408 Z',
+    sillL: 'M32 208 L40 208 L40 398 L32 398 Q29 303 32 208 Z',
+  };
+  const mirrorId = { fenderFL: 'fenderFR', doorFL: 'doorFR', doorRL: 'doorRR', quarterL: 'quarterR', sillL: 'sillR' };
+  const C = {
+    bumperF: 'M58 58 Q62 32 88 22 Q150 6 212 22 Q238 32 242 58 Z',
+    hood: 'M88 64 L212 64 Q218 126 210 192 Q150 182 90 192 Q82 126 88 64 Z',
+    roof: 'M101 256 Q150 248 199 256 L199 370 Q150 377 101 370 Z',
+    trunk: 'M90 418 Q150 427 210 418 Q216 468 210 512 L90 512 Q84 468 90 418 Z',
+    bumperR: 'M56 518 L244 518 Q242 560 214 574 Q150 588 86 574 Q58 560 56 518 Z',
+  };
+  const partName = (id) => (calc.parts.find(p => p.id === id) || {}).name || id;
+  const calcData = { classes: calc.classes, works: calc.works, parts: calc.parts, whatsapp: (messengers.find(m => m.id === 'whatsapp') || {}).href || '', messengers: messengers.filter(m => m.id !== 'whatsapp') };
+%>
+<section class="section calc" id="calc" data-calc>
+  <div class="calc__bgword" aria-hidden="true">PRICE</div>
+  <div class="container">
+    <div class="calc__head">
+      <div class="section-label" data-reveal><span>04</span>Калькулятор</div>
+      <h2 class="h2" data-split>Посчитайте стоимость <em class="text-grad">за минуту</em></h2>
+      <p class="lead" data-reveal>Нажмите на детали, которые нужно отремонтировать — мы сразу покажем ориентировочную цену.</p>
+    </div>
+
+    <div class="calc__grid">
+      <div class="calc__car" data-reveal>
+        <div class="carmap-wrap">
+          <svg class="carmap" viewBox="0 0 300 600" role="group" aria-label="Схема автомобиля: выберите детали">
+            <defs>
+              <linearGradient id="cm-sel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E7BFF"/><stop offset="1" stop-color="#3CD3FF"/></linearGradient>
+              <filter id="cm-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <g class="carmap__deco">
+              <rect x="33" y="92" width="12" height="66" rx="5"/><rect x="33" y="438" width="12" height="66" rx="5"/>
+              <rect x="255" y="92" width="12" height="66" rx="5"/><rect x="255" y="438" width="12" height="66" rx="5"/>
+              <path d="M44 204 Q28 202 26 212 Q33 219 46 214 Z"/><path d="M256 204 Q272 202 274 212 Q267 219 254 214 Z"/>
+              <path class="glass" d="M92 198 Q150 188 208 198 L200 250 Q150 242 100 250 Z"/>
+              <path class="glass" d="M101 376 Q150 383 199 376 L207 412 Q150 421 93 412 Z"/>
+            </g>
+            <% Object.entries(C).forEach(([id, d]) => { %>
+            <path class="cp" d="<%= d %>" data-part="<%= id %>" tabindex="0" role="checkbox" aria-checked="false" aria-label="<%= partName(id) %>"/>
+            <% }) %>
+            <% Object.entries(L).forEach(([id, d]) => { %>
+            <path class="cp" d="<%= d %>" data-part="<%= id %>" tabindex="0" role="checkbox" aria-checked="false" aria-label="<%= partName(id) %>"/>
+            <path class="cp" d="<%= d %>" transform="matrix(-1 0 0 1 300 0)" data-part="<%= mirrorId[id] %>" tabindex="0" role="checkbox" aria-checked="false" aria-label="<%= partName(mirrorId[id]) %>"/>
+            <% }) %>
+            <g class="carmap__lights" aria-hidden="true">
+              <path class="hl" d="M70 46 Q78 32 104 26"/><path class="hl" d="M230 46 Q222 32 196 26"/>
+              <path class="tl" d="M66 528 Q72 548 96 556"/><path class="tl" d="M234 528 Q228 548 204 556"/>
+            </g>
+            <line class="carmap__scan" x1="20" x2="280" y1="0" y2="0"/>
+          </svg>
+          <div class="carmap__tip" data-calc-tip></div>
+        </div>
+        <div class="calc__quick">
+          <button type="button" class="chip" data-calc-all>Выбрать всё</button>
+          <button type="button" class="chip" data-calc-reset>Сбросить</button>
+        </div>
+      </div>
+
+      <div class="calc__panel" data-reveal>
+        <div class="calc__step">
+          <div class="calc__step-title"><span>1</span>Класс автомобиля</div>
+          <div class="seg seg--grid" data-calc-classes>
+            <% calc.classes.forEach((c, i) => { %>
+            <label class="seg__opt"><input type="radio" name="calc-class" value="<%= c.id %>"<%= i === 1 ? ' checked' : '' %>><span><b><%= c.name %></b><small><%= c.hint %></small></span></label>
+            <% }) %>
+          </div>
+        </div>
+        <div class="calc__step">
+          <div class="calc__step-title"><span>2</span>Что нужно сделать</div>
+          <div class="seg seg--grid" data-calc-works>
+            <% calc.works.forEach((w, i) => { %>
+            <label class="seg__opt"><input type="radio" name="calc-work" value="<%= w.id %>"<%= i === 0 ? ' checked' : '' %>><span><b><%= w.name %></b><small>от <%= h.fmtNum(w.min) %> ₽ / деталь</small></span></label>
+            <% }) %>
+          </div>
+        </div>
+        <div class="calc__step">
+          <div class="calc__step-title"><span>3</span>Детали <em data-calc-count></em></div>
+          <div class="calc__parts" data-calc-parts><p class="calc__empty">Нажмите на детали на схеме автомобиля</p></div>
+        </div>
+        <div class="calc__result">
+          <div>
+            <small>Ориентировочная стоимость</small>
+            <div class="calc__sum"><span data-calc-min>0</span><i>–</i><span data-calc-max>0</span><em>₽</em></div>
+            <p class="calc__note">Точную цену назовём после бесплатного осмотра</p>
+          </div>
+          <div class="calc__actions">
+            <a href="<%= tel %>" class="btn btn--primary" data-call data-magnetic><span class="btn__ico"><svg><use href="#i-phone"/></svg></span><span class="btn__label">Позвонить и записаться</span></a>
+            <% if (calcData.whatsapp) { %>
+            <button type="button" class="btn btn--ghost" data-calc-send><span class="btn__ico"><svg><use href="#i-whatsapp"/></svg></span><span class="btn__label">Отправить расчёт в WhatsApp</span></button>
+            <% } %>
+            <button type="button" class="btn btn--ghost btn--icon" data-calc-copy aria-label="Скопировать расчёт" title="Скопировать расчёт"><svg><use href="#i-copy"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="calc-data"><%- JSON.stringify(calcData).replace(/</g, '\\u003c') %></script>
+</section>

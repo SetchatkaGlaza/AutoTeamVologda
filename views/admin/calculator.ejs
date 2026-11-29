@@ -1,0 +1,50 @@
+<%- include('_top', { pageTitle: 'Калькулятор' }) %>
+<% const calc = content.calculator; %>
+<form method="post" action="/admin/calculator" data-dirty-check>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="a-head"><div><h1>Калькулятор стоимости</h1><p>Цена = цена работы × коэффициент детали × коэффициент класса авто.</p></div></div>
+
+<div class="card" data-rows="tpl-work">
+  <h2>Виды работ</h2>
+  <p class="hint">Цена за одну деталь «среднего» размера для седана.</p>
+  <div class="rows" data-rows-list>
+    <% calc.works.forEach(w => { %>
+    <div class="row" data-row><span class="row__num" data-row-num></span>
+      <div class="row__fields" style="--cols:3">
+        <label class="field"><span>Название</span><input type="text" data-name="works[][name]" value="<%= w.name %>"></label>
+        <label class="field"><span>От, ₽</span><input type="number" data-name="works[][min]" value="<%= w.min %>" min="0" step="100"></label>
+        <label class="field"><span>До, ₽</span><input type="number" data-name="works[][max]" value="<%= w.max %>" min="0" step="100"></label>
+      </div>
+      <div class="row__tools"><button type="button" class="btn btn--ghost btn--sm btn--icon" data-up>↑</button><button type="button" class="btn btn--ghost btn--sm btn--icon" data-down>↓</button><button type="button" class="btn btn--danger btn--sm btn--icon" data-remove-row>✕</button></div>
+    </div>
+    <% }) %>
+  </div>
+  <button type="button" class="btn btn--ghost btn--sm" data-add-row><svg><use href="#i-plus"/></svg>Добавить вид работ</button>
+  <template id="tpl-work"><div class="row" data-row><span class="row__num" data-row-num></span><div class="row__fields" style="--cols:3"><label class="field"><span>Название</span><input type="text" data-name="works[][name]"></label><label class="field"><span>От, ₽</span><input type="number" data-name="works[][min]" min="0" step="100"></label><label class="field"><span>До, ₽</span><input type="number" data-name="works[][max]" min="0" step="100"></label></div><div class="row__tools"><button type="button" class="btn btn--ghost btn--sm btn--icon" data-up>↑</button><button type="button" class="btn btn--ghost btn--sm btn--icon" data-down>↓</button><button type="button" class="btn btn--danger btn--sm btn--icon" data-remove-row>✕</button></div></div></template>
+</div>
+
+<div class="card">
+  <h2>Классы автомобилей</h2>
+  <div class="list">
+    <% calc.classes.forEach((c, i) => { %>
+    <div class="grid" style="--cols:3">
+      <label class="field"><span>Название</span><input type="text" name="classes[<%= i %>][name]" value="<%= c.name %>"></label>
+      <label class="field"><span>Примеры</span><input type="text" name="classes[<%= i %>][hint]" value="<%= c.hint %>"></label>
+      <label class="field"><span>Коэффициент</span><input type="number" name="classes[<%= i %>][k]" value="<%= c.k %>" min="0.1" max="5" step="0.05"></label>
+    </div>
+    <% }) %>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Коэффициенты деталей</h2>
+  <p class="hint">1 — обычная деталь (дверь). Капот и крыша больше — коэффициент выше.</p>
+  <div class="grid" style="--cols:3">
+    <% calc.parts.forEach((p, i) => { %>
+    <label class="field"><span><%= p.name %></span><input type="number" name="parts[<%= i %>][k]" value="<%= p.k %>" min="0.1" max="5" step="0.05"></label>
+    <% }) %>
+  </div>
+</div>
+<div class="actions-bar"><button class="btn btn--primary" type="submit">Сохранить</button><a class="btn btn--ghost" href="/#calc" target="_blank">Проверить на сайте</a></div>
+</form>
+<%- include('_bottom') %>
