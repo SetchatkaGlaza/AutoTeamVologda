@@ -4,7 +4,10 @@
 <footer class="footer">
   <div class="container">
     <div class="footer__top">
-      <a href="/" class="footer__logo" aria-label="На главную"><%- include('logo-lockup') %></a>
+      <div class="footer__brand">
+        <a href="/" class="footer__logo" aria-label="На главную"><%- include('logo-lockup') %></a>
+        <% if (s.siteNameRu) { %><p class="footer__name">Кузовное ателье «<%= s.siteNameRu %>»</p><% } %>
+      </div>
       <div class="footer__col">
         <h3>Услуги</h3>
         <% content.services.filter(x => x.active !== false).forEach(x => { %><a href="/uslugi/<%= x.slug %>"><%= x.title %></a><% }) %>
@@ -22,7 +25,7 @@
       </div>
     </div>
     <div class="footer__bottom">
-      <span>© <%= new Date().getFullYear() %> <%= s.siteName %></span>
+      <span>© <%= new Date().getFullYear() %> <%= s.siteName %><% if (s.siteNameRu) { %> («<%= s.siteNameRu %>»)<% } %><% if (s.legalInfo) { %> · <%= s.legalInfo %><% } %></span>
       <span>Цены на сайте ориентировочные и не являются публичной офертой</span>
       <a href="/politika">Сайт не собирает персональные данные</a>
       <a href="/admin" class="footer__owner" rel="nofollow"><svg><use href="#i-shield"/></svg>Вход для владельца</a>

@@ -2,10 +2,22 @@
 <div class="a-head"><div><h1>Привет!</h1><p>Здесь можно обновлять цены, фото работ, отзывы и контакты. Изменения появляются на сайте сразу.</p></div>
 <a class="btn btn--primary" href="/admin/works/new"><svg><use href="#i-plus"/></svg>Добавить работу</a></div>
 
-<% if (counts.demoReviews) { %>
-<div class="notice">На сайте <b><%= counts.demoReviews %> <%= h.plural(counts.demoReviews, ['примерный отзыв', 'примерных отзыва', 'примерных отзывов']) %></b> (помечены «демо»). Перед запуском замените их настоящими отзывами клиентов — например, перенесите из ВКонтакте или Яндекс Карт — или выключите. <a href="/admin/reviews">Перейти к отзывам →</a></div>
+<% const need = launch.filter(x => !x.done && !x.optional).length; %>
+<% if (need) { %>
+<div class="card launch">
+  <h2>Готовность к запуску <span class="launch__count"><%= launch.filter(x => x.done).length %> из <%= launch.length %></span></h2>
+  <p class="hint">Пройдитесь по пунктам — когда всё зелёное, этот блок исчезнет</p>
+  <ul class="launch__list">
+    <% launch.forEach(x => { %>
+    <li class="<%= x.done ? 'is-done' : (x.optional ? 'is-opt' : '') %>">
+      <span class="launch__mark"><svg><use href="#i-<%= x.done ? 'check' : 'plus' %>"/></svg></span>
+      <div><b><%= x.title %></b><% if (!x.done && x.text) { %><small><%= x.text %></small><% } %></div>
+      <% if (!x.done && x.href) { %><a class="btn btn--ghost btn--sm" href="<%= x.href %>">Открыть</a><% } %>
+    </li>
+    <% }) %>
+  </ul>
+</div>
 <% } %>
-<div class="notice notice--info">Фото на сайте сейчас — <b>демонстрационные</b> (сгенерированы для макета). Загрузите настоящие фото мастерской и работ в разделах «Работы» и «Услуги» — это сильнее всего влияет на доверие и звонки.</div>
 
 <div class="quick">
   <a href="/admin/works/new"><svg><use href="#i-camera"/></svg><b>Добавить работу</b><span>Фото готовой машины, срок и цена</span></a>

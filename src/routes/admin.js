@@ -127,6 +127,24 @@ router.use((req, res, next) => {
 });
 
 // ---------- дашборд ----------
+// Чек-лист «Готовность к запуску»: что ещё осталось сделать владельцу/разработчику
+function launchChecklist(c) {
+  const s = c.settings;
+  const isDemo = (src) => typeof src === 'string' && src.startsWith('/images/site/');
+  const works = c.works.filter((w) => w.active !== false);
+  const demoWorks = works.filter((w) => isDemo(w.image)).length;
+  const demoReviews = c.reviews.filter((r) => r.demo && r.active !== false).length;
+  const siteUrl = (process.env.SITE_URL || '').trim();
+  return [
+    { done: auth.source() === 'owner', title: 'Пароль сменён на свой', text: 'Раздел «Сменить пароль». Пока действует выданный пароль.', href: '/admin/password' },
+    { done: demoReviews === 0, title: 'Настоящие отзывы вместо примеров', text: demoReviews ? `Осталось примеров: ${demoReviews}. Замените отзывами клиентов (из ВК, Яндекс Карт) или выключите — выдуманные отзывы на рабочем сайте недопустимы.` : '', href: '/admin/reviews' },
+    { done: demoWorks === 0, title: 'Фото настоящих работ', text: demoWorks ? `Демонстрационных фото в работах: ${demoWorks} из ${works.length}. Добавьте свои работы, а примеры выключите.` : '', href: '/admin/works' },
+    { done: Boolean(siteUrl) && !/localhost|127\.0\.0\.1|amvera\.(io|tech)/.test(siteUrl), title: 'Свой домен подключён', text: siteUrl ? `Сейчас адрес: ${siteUrl}` : 'Делает разработчик: переменная SITE_URL на хостинге (см. DEPLOY.md).', href: null },
+    { done: Boolean(s.yandexVerification), title: 'Сайт добавлен в Яндекс Вебмастер', text: 'Код подтверждения вставляется в «Контакты и тексты» → «Поисковики».', href: '/admin/settings' },
+    { done: Boolean(s.legalInfo), optional: true, title: 'Реквизиты ИП/ООО (если есть)', text: 'Необязательно, но повышает доверие.', href: '/admin/settings' },
+  ];
+}
+
 router.get('/', (req, res) => {
   const c = store.get();
   res.render('admin/dashboard', {
@@ -138,6 +156,7 @@ router.get('/', (req, res) => {
       demoReviews: c.reviews.filter((r) => r.demo).length,
       faq: c.faq.length,
     },
+    launch: launchChecklist(c),
   });
 });
 
@@ -162,10 +181,14 @@ router.post('/settings', verifyCsrf, (req, res) => {
   const b = req.body;
   store.update((c) => {
     const s = c.settings;
-    for (const key of ['siteName', 'tagline', 'phone', 'whatsapp', 'telegram', 'max', 'vk', 'email', 'city', 'address', 'addressNote', 'heroEyebrow', 'heroTitle', 'heroSubtitle', 'manifesto', 'seoTitle', 'seoDescription']) {
+    for (const key of ['siteName', 'siteNameRu', 'legalInfo', 'tagline', 'phone', 'whatsapp', 'telegram', 'max', 'vk', 'email', 'city', 'address', 'addressNote', 'heroEyebrow', 'heroTitle', 'heroSubtitle', 'manifesto', 'seoTitle', 'seoDescription']) {
       if (b[key] !== undefined) s[key] = str(b[key]);
     }
     if (b.metrikaId !== undefined) s.metrikaId = str(b.metrikaId).replace(/\D/g, '');
+    // Коды подтверждения поисковиков: можно вставить и сам код, и весь тег <meta … content="код">
+    const verif = (v) => { const m = String(v || '').match(/content=["']([^"']+)["']/i); return str(m ? m[1] : v, 100).replace(/[^\w-]/g, ''); };
+    if (b.yandexVerification !== undefined) s.yandexVerification = verif(b.yandexVerification);
+    if (b.googleVerification !== undefined) s.googleVerification = verif(b.googleVerification);
     if (num(b.lat) !== null) s.lat = num(b.lat);
     if (num(b.lng) !== null) s.lng = num(b.lng);
     // Поля-списки обновляем, только если они пришли в форме (защита от затирания)

@@ -1,6 +1,7 @@
 {
   "settings": {
     "siteName": "AutoTeamVologda",
+    "siteNameRu": "АвтоТим Вологда",
     "brandShort": "ATV",
     "tagline": "Кузовное ателье в Вологде",
     "phone": "+7 (999) 790-90-91",
@@ -108,7 +109,10 @@
     },
     "seoTitle": "Кузовной ремонт и покраска авто в Вологде — AutoTeamVologda (ATV)",
     "seoDescription": "Кузовное ателье ATV в Вологде: покраска автомобиля, сварочные работы, полировка кузова и фар, ремонт бамперов. Смета до начала работ, гарантия. Звоните: +7 (999) 790-90-91.",
-    "metrikaId": ""
+    "metrikaId": "",
+    "legalInfo": "",
+    "yandexVerification": "",
+    "googleVerification": ""
   },
   "services": [
     {

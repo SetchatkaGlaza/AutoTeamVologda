@@ -14,6 +14,8 @@
     <label class="field"><span>MAX</span><input type="url" name="max" value="<%= s.max %>" placeholder="https://max.ru/…"><small>Ссылка на профиль/чат в MAX</small></label>
     <label class="field"><span>ВКонтакте</span><input type="url" name="vk" value="<%= s.vk %>"><small>Ссылка на группу — кнопка откроет сообщения группы</small></label>
     <label class="field"><span>Название</span><input type="text" name="siteName" value="<%= s.siteName %>"></label>
+    <label class="field"><span>Название по-русски</span><input type="text" name="siteNameRu" value="<%= s.siteNameRu %>" maxlength="60"><small>Показывается рядом с латинским названием. Так требует закон о русском языке (с 1 марта 2026), пока название не зарегистрировано как товарный знак</small></label>
+    <label class="field field--full"><span>Реквизиты (необязательно)</span><input type="text" name="legalInfo" value="<%= s.legalInfo %>" maxlength="200" placeholder="ИП Иванов Вадим Сергеевич, ИНН 350000000000, ОГРНИП 300000000000000"><small>Если мастерская оформлена как ИП или ООО — впишите, и строка появится внизу сайта. Это повышает доверие и соответствует закону о защите прав потребителей</small></label>
   </div>
 </div>
 
@@ -101,7 +103,9 @@
   <div class="grid" style="--cols:1">
     <label class="field"><span>Заголовок главной для поиска</span><input type="text" name="seoTitle" value="<%= s.seoTitle %>" maxlength="120"></label>
     <label class="field"><span>Описание для поиска</span><textarea name="seoDescription" rows="2" maxlength="300"><%= s.seoDescription %></textarea></label>
-    <label class="field"><span>Номер счётчика Яндекс.Метрики (необязательно)</span><input type="text" name="metrikaId" value="<%= s.metrikaId %>" inputmode="numeric"><small>Если указать — посетителям покажется запрос согласия на cookie, и Метрика загрузится только после «Разрешить». Звонки будут считаться целью «call».</small></label>
+    <label class="field"><span>Номер счётчика Яндекс.Метрики (необязательно)</span><input type="text" name="metrikaId" value="<%= s.metrikaId %>" inputmode="numeric"><small>Если указать — посетителям покажется запрос согласия на cookie, и Метрика загрузится только после «Разрешить». Звонки будут считаться целью «call».<br><b>Важно:</b> с Метрикой сайт по закону начинает обрабатывать персональные данные (cookie, IP) — нужно подать уведомление в Роскомнадзор (бесплатно, на pd.rkn.gov.ru или через Госуслуги). Пока поле пустое — уведомление не требуется.</small></label>
+    <label class="field"><span>Код подтверждения Яндекс Вебмастера</span><input type="text" name="yandexVerification" value="<%= s.yandexVerification %>" placeholder="например 1a2b3c4d5e6f7a8b"><small>webmaster.yandex.ru → «Добавить сайт» → способ «Мета-тег»: скопируйте код (или весь тег целиком) сюда, сохраните и нажмите «Проверить» в Вебмастере</small></label>
+    <label class="field"><span>Код подтверждения Google Search Console</span><input type="text" name="googleVerification" value="<%= s.googleVerification %>"><small>Необязательно. search.google.com/search-console → «Тег HTML» → вставьте код или весь тег</small></label>
   </div>
 </div>
 

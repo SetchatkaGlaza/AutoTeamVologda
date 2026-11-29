@@ -34,7 +34,9 @@ function telHref(phone) {
 function messengers(s) {
   const list = [];
   const wa = digits(s.whatsapp).replace('+', '');
-  if (wa) list.push({ id: 'whatsapp', name: 'WhatsApp', href: `https://wa.me/${wa}`, prefill: true });
+  // Готовое приветствие: клиенту проще начать, владелец видит, что человек пришёл с сайта
+  const waText = encodeURIComponent('Здравствуйте! Пишу с сайта. Хочу узнать стоимость ремонта — сейчас пришлю фото.');
+  if (wa) list.push({ id: 'whatsapp', name: 'WhatsApp', href: `https://wa.me/${wa}?text=${waText}` });
   if (s.telegram) {
     const tg = String(s.telegram).trim();
     const href = /^https?:/.test(tg) ? tg : `https://t.me/${tg.replace(/^@/, '')}`;
